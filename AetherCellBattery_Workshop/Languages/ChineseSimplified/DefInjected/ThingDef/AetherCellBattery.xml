@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <AetherCellBattery.label>天宫聚能电池</AetherCellBattery.label>
+  <AetherCellBattery.description>一枚按照天宫档案制造的蓝色能量芯，被封存在精工雕琢的不可燃机壳之中。它无需任何燃料，输出功率为 8,000&#160;W，可持续为殖民地供能。
+
+它不会储存多余电量，也不会被点燃。机壳本身就是一件堪比大师级巨型雕塑的艺术品。无需研究或建造技能；具体造价与建造工作量由游戏设置中的「天宫科技」难度预设决定，拆除时会全额返还材料。</AetherCellBattery.description>
+
+  <AetherCellBattery_Blueprint.label>天宫聚能电池（蓝图）</AetherCellBattery_Blueprint.label>
+  <AetherCellBattery_Blueprint.description>天宫聚能电池的建造蓝图。殖民者会按当前「天宫科技」难度预设准备材料并将其建成；完工后输出功率为 8,000&#160;W，外观堪比大师级巨型雕塑。</AetherCellBattery_Blueprint.description>
+  <AetherCellBattery_Blueprint_Install.label>天宫聚能电池（蓝图）</AetherCellBattery_Blueprint_Install.label>
+  <AetherCellBattery_Blueprint_Install.description>天宫聚能电池的建造蓝图。殖民者会按当前「天宫科技」难度预设准备材料并将其建成；完工后输出功率为 8,000&#160;W，外观堪比大师级巨型雕塑。</AetherCellBattery_Blueprint_Install.description>
+
+  <AetherCellBattery_Frame.label>天宫聚能电池（在建）</AetherCellBattery_Frame.label>
+  <AetherCellBattery_Frame.description>正在施工的天宫聚能电池。完工后输出功率为 8,000&#160;W，外观堪比大师级巨型雕塑，并且不会被点燃。</AetherCellBattery_Frame.description>
+</LanguageData>

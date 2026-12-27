@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# .NET
+bin/
+obj/
+.vs/
+*.pdb
+*.user
+
+# Local build tooling and harness output
+.dotnet/
+.build-tools/
+.verification-*/
+.ptc-repl-*.js
+.vscode/
+
+# Generated release archives
+dist/
+*.zip
+*.sha256
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Tiangong_Settings.Category>Tiangong Tech</Tiangong_Settings.Category>
+  <Tiangong_Settings.Title>Tiangong Tech · Energy Difficulty</Tiangong_Settings.Title>
+  <Tiangong_Settings.Intro>Difficulty changes the build cost, work to build, and deconstruction refund of the Tiangong Aether Cell Battery. Output remains 8,000 W; beauty and nonflammability are unchanged. These global settings are defaults for new colonies; each colony locks its difficulty when created.</Tiangong_Settings.Intro>
+  <Tiangong_Settings.ColonyLocked>Current colony is locked: {0} steel / {1} industrial components / {2} advanced components / {3} work / {4}% deconstruction refund.</Tiangong_Settings.ColonyLocked>
+  <Tiangong_Settings.GlobalHeader>Defaults for new colonies</Tiangong_Settings.GlobalHeader>
+  <Tiangong_Settings.PresetHeader>Difficulty preset</Tiangong_Settings.PresetHeader>
+  <Tiangong_Settings.Preset.Easy>Easy</Tiangong_Settings.Preset.Easy>
+  <Tiangong_Settings.Preset.Easy.Tooltip>For colonies that want to expand their power grid early and rebuild freely.\n\n30 steel + 4 industrial components\nWork to build: 600\nDeconstruction refund: 100%</Tiangong_Settings.Preset.Easy.Tooltip>
+  <Tiangong_Settings.Preset.Standard>Standard</Tiangong_Settings.Preset.Standard>
+  <Tiangong_Settings.Preset.Standard.Tooltip>Recommended survival pace; industrial components are the main investment, and deconstruction has some loss.\n\n80 steel + 12 industrial components\nWork to build: 2,400\nDeconstruction refund: 75%</Tiangong_Settings.Preset.Standard.Tooltip>
+  <Tiangong_Settings.Preset.Hardcore>Hardcore</Tiangong_Settings.Preset.Hardcore>
+  <Tiangong_Settings.Preset.Hardcore.Tooltip>A high-investment module for mid-to-late-game colonies, with only half the materials refunded.\n\n180 steel + 24 industrial components + 6 advanced components\nWork to build: 6,000\nDeconstruction refund: 50%</Tiangong_Settings.Preset.Hardcore.Tooltip>
+  <Tiangong_Settings.Preset.Custom>Custom</Tiangong_Settings.Preset.Custom>
+  <Tiangong_Settings.Preset.Custom.Tooltip>Use the sliders below to set material amounts, work to build, and deconstruction refund.</Tiangong_Settings.Preset.Custom.Tooltip>
+  <Tiangong_Settings.Custom.Header>Custom cost (sliders apply immediately)</Tiangong_Settings.Custom.Header>
+  <Tiangong_Settings.Custom.Steel>Steel: {0}</Tiangong_Settings.Custom.Steel>
+  <Tiangong_Settings.Custom.Industrial>Industrial components: {0}</Tiangong_Settings.Custom.Industrial>
+  <Tiangong_Settings.Custom.Advanced>Advanced components: {0}</Tiangong_Settings.Custom.Advanced>
+  <Tiangong_Settings.Custom.Work>Work to build: {0}</Tiangong_Settings.Custom.Work>
+  <Tiangong_Settings.Custom.Refund>Deconstruction refund: {0}%</Tiangong_Settings.Custom.Refund>
+  <Tiangong_Settings.CostSummary>Current: {0} steel / {1} industrial components / {2} advanced components / {3} work</Tiangong_Settings.CostSummary>
+  <Tiangong_Settings.RefundSummary>Deconstruction refund: {0}% — {1} steel / {2} industrial components / {3} advanced components</Tiangong_Settings.RefundSummary>
+  <Tiangong_Settings.FixedCore>Fixed: 8,000 W, no local power storage, flammability 0; beauty comparable to a masterwork grand sculpture.</Tiangong_Settings.FixedCore>
+  <Tiangong_Settings.ApplyNote>These global settings affect only colonies created later. The current save's costs and refund rate are locked and will not change here.</Tiangong_Settings.ApplyNote>
+  <Tiangong_Settings.Reset>Restore Standard preset</Tiangong_Settings.Reset>
+</LanguageData>
