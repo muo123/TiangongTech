@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Tiangong_Recipe.AlloyBillSummary>Mineral input (target market value {0}): {1}</Tiangong_Recipe.AlloyBillSummary>
+  <Tiangong_Recipe.AlloyRatioLine>Each batch yields 2 tiangong alloy and needs roughly: 2 plasteel / 10 steel / 3 uranium / 18 silver / 2 gold / 4 jade (converted automatically by market value; mixing minerals is allowed).</Tiangong_Recipe.AlloyRatioLine>
+</LanguageData>

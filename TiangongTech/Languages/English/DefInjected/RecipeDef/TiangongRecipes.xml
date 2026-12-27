@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Make_TiangongAlloy.label>smelt tiangong alloy</Make_TiangongAlloy.label>
+  <Make_TiangongAlloy.description>Smelt minerals together in a tiangong alloy furnace, following the archival value ratios to form dense tiangong alloy.</Make_TiangongAlloy.description>
+  <Make_TiangongAlloy.jobString>Smelting tiangong alloy.</Make_TiangongAlloy.jobString>
+
+  <Destroy_TiangongAlloy.label>destroy surplus alloy</Destroy_TiangongAlloy.label>
+  <Destroy_TiangongAlloy.description>Use intense arc heat to ionize and completely destroy surplus alloy. Faster than smelting minerals, and leaves no residue or reusable material.</Destroy_TiangongAlloy.description>
+  <Destroy_TiangongAlloy.jobString>Destroying surplus alloy.</Destroy_TiangongAlloy.jobString>
+</LanguageData>

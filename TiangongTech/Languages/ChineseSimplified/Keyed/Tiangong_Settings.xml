@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Tiangong_Settings.Category>天宫科技</Tiangong_Settings.Category>
+  <Tiangong_Settings.Title>天宫科技 · 通用难度设置</Tiangong_Settings.Title>
+  <Tiangong_Settings.Intro>难度统一控制所有天宫建筑（聚能电源、档案终端、合金熔炉等）的天宫合金用量倍率与拆除返还比例；建造工作量与固有发电/研究特性保持不变。全局设置只作为新殖民地的默认值，每个殖民地会在创建时锁定自己的难度。</Tiangong_Settings.Intro>
+  <Tiangong_Settings.ColonyLocked>当前殖民地已锁定：材料用量 {0}% / 拆除返还 {1}%。下方全局设置仅影响以后新建的殖民地。</Tiangong_Settings.ColonyLocked>
+  <Tiangong_Settings.GlobalHeader>新殖民地默认设置</Tiangong_Settings.GlobalHeader>
+  <Tiangong_Settings.PresetHeader>难度预设</Tiangong_Settings.PresetHeader>
+  <Tiangong_Settings.Preset.Easy>轻松</Tiangong_Settings.Preset.Easy>
+  <Tiangong_Settings.Preset.Easy.Tooltip>较少材料投入，拆除全额返还，适合自由调整布局。\n\n材料用量 50%\n拆除返还 100%</Tiangong_Settings.Preset.Easy.Tooltip>
+  <Tiangong_Settings.Preset.Standard>标准</Tiangong_Settings.Preset.Standard>
+  <Tiangong_Settings.Preset.Standard.Tooltip>标准材料投入与少量拆除损耗，推荐的生存节奏。\n\n材料用量 100%\n拆除返还 75%</Tiangong_Settings.Preset.Standard.Tooltip>
+  <Tiangong_Settings.Preset.Hardcore>硬核</Tiangong_Settings.Preset.Hardcore>
+  <Tiangong_Settings.Preset.Hardcore.Tooltip>双倍材料投入，拆除只返还一半，建造需慎重规划。\n\n材料用量 200%\n拆除返还 50%</Tiangong_Settings.Preset.Hardcore.Tooltip>
+  <Tiangong_Settings.Preset.Custom>自定义</Tiangong_Settings.Preset.Custom>
+  <Tiangong_Settings.Preset.Custom.Tooltip>使用下方滑块分别设置材料用量倍率与拆除返还比例。</Tiangong_Settings.Preset.Custom.Tooltip>
+  <Tiangong_Settings.Custom.Header>自定义参数</Tiangong_Settings.Custom.Header>
+  <Tiangong_Settings.Custom.Material>材料用量倍率：{0}%</Tiangong_Settings.Custom.Material>
+  <Tiangong_Settings.Custom.Refund>拆除返还比例：{0}%</Tiangong_Settings.Custom.Refund>
+  <Tiangong_Settings.CurrentSummary>当前全局预设预览（材料用量 {0}%，拆除返还 {1}%）：</Tiangong_Settings.CurrentSummary>
+  <Tiangong_Settings.BuildingLine>· {0}：造价 {1}；拆除返还约 {2}</Tiangong_Settings.BuildingLine>
+  <Tiangong_Settings.RefundNone>无</Tiangong_Settings.RefundNone>
+  <Tiangong_Settings.ApplyNote>造价中的天宫合金数量按「基础造价 × 材料倍率」向上取整（至少 1）。拆除时按当前造价 × 返还比例结算，小数部分按原版机制概率取整（例如 7.5 有 50% 概率为 8、50% 概率为 7），且不超过造价。天宫合金熔炉的配方不受难度影响。</Tiangong_Settings.ApplyNote>
+  <Tiangong_Settings.Reset>恢复标准预设</Tiangong_Settings.Reset>
+</LanguageData>

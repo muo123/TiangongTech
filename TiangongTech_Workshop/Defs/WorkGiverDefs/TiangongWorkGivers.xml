@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    Dedicated WorkGiver for TiangongAlloyFurnace bills.
+    Vanilla WorkGiver_DoBill matches bill givers via fixedBillGiverDefs; without this
+    the furnace has no WorkGiver ("Can't find a WorkGiver for a BillGiver" error).
+    Uses Crafting work type, mirroring vanilla DoBillsSmelter.
+  -->
+  <WorkGiverDef>
+    <defName>DoBillsTiangongAlloyFurnace</defName>
+    <label>smelt tiangong alloy</label>
+    <giverClass>WorkGiver_DoBill</giverClass>
+    <workType>Crafting</workType>
+    <priorityInType>80</priorityInType>
+    <fixedBillGiverDefs>
+      <li>TiangongAlloyFurnace</li>
+    </fixedBillGiverDefs>
+    <verb>smelt at</verb>
+    <gerund>smelting at</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+</Defs>

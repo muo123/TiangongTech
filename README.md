@@ -1,55 +1,99 @@
-# TiangongTech · 天宫科技
+﻿# TiangongTech · 天宫科技
 
-为 **RimWorld 1.7** 开发的原创科技 Mod 系列仓库。当前包含能源科技模块 **天宫聚能电池**，后续计划沿「能源科技」「生物科技」等方向继续扩展。
+为 **RimWorld 1.7** 开发的原创科技 Mod 系列仓库。以「沉默的轨道科研联合体」为世界观背景，沿能源、物质与生命方向逐步扩展模块化科技。
 
-## 当前模块 · 天宫聚能电池
+## 当前模块（v1.3.0 · 纯闭环制造版）
 
-「天宫」是一座早已沉默的轨道科研联合体。旧频段里反复播送的模块化技术档案，被边缘世界的殖民者称为「天宫科技」。天宫聚能电池是多数殖民地最先复原的能源模块。
+![天宫科技预览](TiangongTech/About/Preview.png)
 
-![天宫聚能电池预览](AetherCellBattery/About/Preview.png)
+### 纯闭环体系：只用自己的合金
 
-- 占地 `1×1`，持续向电网输出 **8,000 W**，无需燃料，不储存多余电量。
-- 可燃性为 `0`，不会被点燃。
-- 精雕机壳的美观度固定为大师级巨型雕塑水准。
-- 内置四档难度，并在每个殖民地创建时锁定该存档的难度。
+- 所有天宫建筑（聚能电源、天宫合金熔炉、档案终端）**只消耗「天宫合金」建造**。
+- 天宫合金 `MarketValue = 0`、不可交易、不可打包成商品、无交易标签、不能作为超凡方块（Archonexus）供奉物，不会出现在商人库存、任务奖励或常规遗迹战利品中，也无法回炉炼成普通金属。
+- 三座建筑均设置 `tradeability = None` 与不可打包（空 `minifiedDef`），杜绝打包倒卖。
 
-| 难度 | 钢铁 | 工业零部件 | 高级零部件 | 建造工作量 | 拆除返还 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 轻松 | 30 | 4 | 0 | 600 | 100% |
-| 标准（默认） | 80 | 12 | 0 | 2,400 | 75% |
-| 硬核 | 180 | 24 | 6 | 6,000 | 50% |
-| 自定义 | 1–500 | 0–50 | 0–20 | 200–10,000 | 0–100% |
+### 开局自带科技与专属熔炉
 
-全局难度设置只作为新殖民地的默认值。已有存档首次载入时锁定当前设置，之后修改全局设置不会改变该殖民地的造价与返还比例，避免通过切换难度套取材料。
+- 开局（以及载入旧存档时）由 `TiangongGameComponent` 调用原生 `ResearchManager.FinishProject` 静默解锁 **「天宫合金冶炼」**（无弹窗，所有剧本通用，研究页中显示为已完成）。
+- 每个新殖民地会在玩家起始点附近空地自动放置 **一台成品「天宫合金熔炉」**（存档记录标记 `starterAlloyFurnaceSpawned`，只放置一次，不覆盖周围物品与建筑）。这样即使熔炉自身也只耗合金建造，也绝不会有“第一台熔炉造不出来”的死锁。
+
+### 专属设备：天宫合金熔炉（不使用原版电熔炉）
+
+- `2×2` 独立工作台，位于「生产」分类（uiOrder 2615），**内置自持电弧核心，0 耗电**，无研究前置。
+- 标准基础造价 **10 天宫合金**（工作量 2,000、建造技能 4）。
+- 配方 **「熔炼天宫合金」** 只挂在这座专属熔炉上，不使用原版电熔炉；无制作技能门槛，工作量 1,200，允许混用多种矿物。
+- 配方采用自定义 `TiangongAlloyValueGetter`（继承原版 `IngredientValueGetter`），按各矿物的原版基础市场价值自动换算每批投入量（每批目标点值 18，产出 **2 天宫合金**）：
+
+| 矿物 | 原版市场价值 | 每批消耗（产出 2 合金） | 折合每 1 合金 |
+| --- | ---: | ---: | ---: |
+| 玻璃钢（Plasteel） | 9.0 | **2** | 1 玻璃钢 |
+| 钢铁（Steel） | 1.9 | **10** | 5 钢铁 |
+| 铀（Uranium） | 6.0 | **3** | 1.5 铀 |
+| 白银（Silver） | 1.0 | **18** | 9 白银 |
+| 黄金（Gold） | 10.0 | **2** | 1 黄金 |
+| 翡翠（Jade） | 5.0 | **4** | 2 翡翠 |
+
+### 模块 01 · 天宫聚能电源
+
+- 占地 `1×1`，持续输出 **8,000 W**，无需燃料、不储电、可燃性为 0，美观度固定 **+50**（与原版小型雕塑基准一致）。
+- 标准基础造价 **20 天宫合金**（工作量 2,400、建造技能 0），位于「电力」分类，不可交易、不可打包。
+- 需研究 **天宫聚能电源**（`TiangongPowerSupplyTech`）解锁：前置为原版**电力**（`Electricity`）与**天宫合金冶炼**（`TiangongAlloySmelting`），**800 研究点**，任意研究台可研究。研究完成前电池不在「电力」建筑栏显示；旧存档已建好的电源不受影响继续供电。
+
+### 模块 03 · 天宫档案终端
+
+- `2×2` 研究设施（「生产」分类，uiOrder 2620），标准基础造价 **40 天宫合金**（工作量 5,000、建造 6 级），耗电 **500 W**。
+- 连接到附近（≤8 格、视线无遮挡）的原版**高级研究台**，提供 **+0.25 研究速度**；每台高级研究台最多连一台，可与多分析仪共存叠加（合计研究速度 1.35）。
+- 通过研究 **天宫档案终端**（前置：微电子基础，2,400 研究点，需在高级研究台研究）解锁；不可交易、不可打包。
+
+### 通用难度（作用于所有天宫建筑）
+
+在 Mod 设置「天宫科技」中选择四档难度，统一缩放所有天宫建筑（熔炉、聚能电源、档案终端）的**天宫合金用量**与**拆除返还比例**：
+
+| 难度 | 合金用量倍率 | 拆除返还 | 熔炉 / 电池 / 终端造价（合金） |
+| --- | ---: | ---: | --- |
+| 轻松 | 50% | 100% | 5 / 10 / 20 |
+| 标准（默认） | 100% | 75% | 10 / 20 / 40 |
+| 硬核 | 200% | 50% | 20 / 40 / 80 |
+| 自定义 | 10%–500% | 0%–100% | 按滑块实时预览（向上取整） |
+
+- 每个殖民地创建时锁定难度；建造工作量、合金熔炼配方、聚能电源 8,000 W 发电与美观/不可燃特性均不随难度变化。
+
+### 研究与补丁
+
+- 新增独立研究页签 **「天宫科技」**（`TiangongTechTab`）：「天宫合金冶炼」开局即完成；「天宫聚能电源」（前置：电力、天宫合金冶炼，800 点）与「天宫档案终端」需正常研究。
+- 含一项标准补丁 `Patches/TiangongResearchBenchFacilities.xml`：通过 `PatchOperationAdd` 向原版高级研究台的可连接设施列表追加终端，不覆盖原版定义；**不修改原版电熔炉**。
 
 ## 仓库结构
 
-- [AetherCellBattery_Workshop](AetherCellBattery_Workshop)：可直接复制到 `RimWorld/Mods` 或用于 Steam 创意工坊上传的纯运行目录。
-- [AetherCellBattery](AetherCellBattery)：完整开发模块，包含相同的运行文件，以及 C# 源码、工具、开发文档与创意工坊文案。
-  - [Source/Tiangong.AetherCellBattery](AetherCellBattery/Source/Tiangong.AetherCellBattery)：Mod 设置界面、四档难度、殖民地存档锁定与建筑定义调整逻辑。
-  - [Assemblies/Tiangong.AetherCellBattery.dll](AetherCellBattery/Assemblies/Tiangong.AetherCellBattery.dll)：编译后的发布程序集；运行不需要单独安装 RimWorld 或 Unity 程序集。
-  - [Tools](AetherCellBattery/Tools)：离线校验、打包与素材生成脚本。
-  - [README.md](AetherCellBattery/README.md)：完整功能、数值依据、构建方式与开发说明。
-  - [SteamWorkshop_Description.bbcode.txt](AetherCellBattery/SteamWorkshop_Description.bbcode.txt)：可直接粘贴到 Steam 创意工坊页面的 BBCode 描述。
+- [TiangongTech_Workshop](TiangongTech_Workshop)：可直接复制到 `RimWorld/Mods` 或用于 Steam 创意工坊上传的纯运行目录。
+- [TiangongTech](TiangongTech)：完整开发模块，包含相同的运行文件，以及 C# 源码、工具、开发文档与创意工坊文案。
+  - [Source/TiangongTech](TiangongTech/Source/TiangongTech)：C# 源码与项目 `TiangongTech.csproj`（编译输出 `Assemblies/TiangongTech.dll`，命名空间 `TiangongTech`），包含 Mod 通用难度设置界面、材料倍率与返还比例、殖民地存档锁定与建筑定义调整、开局解锁科技/放置熔炉组件（`TiangongGameComponent`）、按价值换算的 `TiangongAlloyValueGetter`。
+  - [Defs](TiangongTech/Defs) 与 [Patches](TiangongTech/Patches)：全部 XML 定义与设施连接补丁。
+  - [Tools](TiangongTech/Tools)：素材生成、离线校验与打包脚本。
+  - [README.md](TiangongTech/README.md)：完整功能、数值、兼容性与验证说明。
+
+> Mod 显示名与品牌统一为「天宫科技」（`TiangongTech`），`packageId` 为 `muo.tiangong.tech`，程序集为 `TiangongTech.dll`，C# 命名空间为 `TiangongTech`（与旧版电池命名完全脱钩）。
 
 ## 构建与校验
 
 重新编译设置程序集（需要 .NET 10 SDK，并安装 RimWorld 1.7）：
 
 ```powershell
-dotnet build AetherCellBattery/Source/Tiangong.AetherCellBattery/Tiangong.AetherCellBattery.csproj -c Release
+dotnet build TiangongTech/Source/TiangongTech/TiangongTech.csproj -c Release
 ```
 
-校验纯运行目录：
+生成贴图并校验纯运行目录（需要 Python 3、Pillow、numpy）：
 
 ```powershell
-python AetherCellBattery/Tools/validate_mod.py AetherCellBattery_Workshop --game "D:\Steam\steamapps\common\RimWorld"
+python TiangongTech/Tools/generate_assets.py
+python TiangongTech/Tools/validate_mod.py TiangongTech_Workshop --game "D:\Steam\steamapps\common\RimWorld"
 ```
 
 ## 开发状态
 
-- 当前版本：`1.0.26`
+- 当前版本：`1.3.0`
 - 作者：`muo`
-- Mod 包标识：`muo.tiangong.aethercellbattery`
-- 离线校验、资源检查、程序集编译与四档难度冒烟测试已通过。
-- 实机界面与存档/读档轮次仍待人工确认；设置页、返还滑块与殖民地锁定逻辑已编译并安装到游戏 `Mods` 目录。
+- Mod 包标识：`muo.tiangong.tech`
+- 已通过：Python 离线校验（`-W error` 无警告）、RimWorld 原生 XML 解析器加载全部 8 个自定义 Def 并成功实例化自定义 `ingredientValueGetterClass`、原生 `PatchOperationAdd` 对原版高级研究台应用验证、原生 `IngredientCount.CountRequiredOfFor` 实测 6 种矿物消耗数量（2/10/3/18/2/4）、程序集版本 `1.3.0.0`、三座建筑纯合金造价在真实 `DefDatabase` 上的四档难度与防叠乘测试。
+- **重要经验**：RimWorld `GenTypes.IgnoredNamespaceNames` 仅含 `RimWorld`/`Verse` 等内置命名空间，自定义命名空间的 XML `Class`/`ingredientValueGetterClass` 引用必须写**完整命名空间限定名**。
+- **待人工实机确认**：游戏内研究页签排版、专属熔炉账单换算显示与取料、开局赠送熔炉落点、终端连线与研究加速效果，以及存档/读档轮次。

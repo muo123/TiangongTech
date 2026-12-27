@@ -22,6 +22,10 @@ dist/
 *.zip
 *.sha256
 
+# Steam Workshop per-upload metadata and RimWorld local asset caches
+PublishedFileId.txt
+Assets.zip*
+
 # OS files
 .DS_Store
 Thumbs.db
