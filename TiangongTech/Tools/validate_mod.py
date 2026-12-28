@@ -444,26 +444,32 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     for needle in ("closed-loop", "untradeable", "Tiangong Alloy Furnace", "10 Tiangong Alloy", "20 Tiangong Alloy", "30 Tiangong Alloy", "40 Tiangong Alloy", "2 Plasteel", "10 Steel", "3 Uranium", "18 Silver", "2 Gold", "4 Jade", "Starting package", "8,000 W", "2,000 Wd", "Tiangong Superconducting Ring", "clockwise", "Hi-tech research bench", "Easy", "Standard", "Hardcore", "Custom", "C#", "patch", "no external mod or DLC", "RimWorld 1.7", PACKAGE_ID):
         require(needle in desc, f"About English description missing {needle!r}")
 
-    # Standalone CN/EN companion text files are repo authoring aids (like the bbcode file):
-    # they are checked in the dev checkout and kept out of pure runtime directories.
+    # Store-page copy lives outside the Mod source folder under docs/workshop/ alongside the
+    # workshop icons and overview banner. Checked in the dev checkout only, never shipped in the mod.
     if (root / "Source").is_dir():
+        ws_dir = root.parent / "docs" / "workshop"
+
         # Separate standalone CN About intro version (About.xml carries EN name and EN description).
-        cn_about_path = root / "About_Description_CN.txt"
-        require(cn_about_path.is_file(), "About_Description_CN.txt (standalone Chinese About intro) missing")
+        cn_about_path = ws_dir / "About_Description_CN.txt"
+        require(cn_about_path.is_file(), "docs/workshop/About_Description_CN.txt missing")
         if cn_about_path.is_file():
             cn_desc = cn_about_path.read_text(encoding="utf-8")
             for cn_needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "30 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "8,000 W", "2,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
                 require(cn_needle in cn_desc, f"Chinese About_Description_CN.txt missing {cn_needle!r}")
 
-        # English Workshop bbcode counterpart of the Chinese SteamWorkshop_Description.bbcode.txt.
-        en_bb_path = root / "SteamWorkshop_Description_EN.bbcode.txt"
-        require(en_bb_path.is_file(), "SteamWorkshop_Description_EN.bbcode.txt missing")
-        if en_bb_path.is_file():
-            en_bb = en_bb_path.read_text(encoding="utf-8")
-            require(en_bb.count("[img]") == 5 and en_bb.count("[/img]") == 5, "English Workshop bbcode must contain 5 balanced [img] tags")
-            require(en_bb.count("[list]") == en_bb.count("[/list]") and en_bb.count("[b]") == en_bb.count("[/b]"), "English Workshop bbcode tags must be balanced")
-            for en_needle in ("Tiangong Tech", "Tiangong Alloy", "8,000 W", "2,000 Wd", "95%", "clockwise", "1.4.0", "muo.tiangong.tech"):
-                require(en_needle in en_bb, f"English Workshop bbcode missing {en_needle!r}")
+        # CN and EN Workshop bbcode pair in docs/workshop/.
+        for fname, needles in (
+            ("SteamWorkshop_Description_CN.bbcode.txt", ("天宫科技", "天宫合金", "8,000 W", "2,000 Wd", "顺时针", "1.4.0", "muo.tiangong.tech")),
+            ("SteamWorkshop_Description_EN.bbcode.txt", ("Tiangong Tech", "Tiangong Alloy", "8,000 W", "2,000 Wd", "95%", "clockwise", "1.4.0", "muo.tiangong.tech")),
+        ):
+            bb_path = ws_dir / fname
+            require(bb_path.is_file(), f"docs/workshop/{fname} missing")
+            if bb_path.is_file():
+                bb = bb_path.read_text(encoding="utf-8")
+                require(bb.count("[img]") == 5 and bb.count("[/img]") == 5, f"{fname} must contain 5 balanced [img] tags")
+                require(bb.count("[list]") == bb.count("[/list]") and bb.count("[b]") == bb.count("[/b]"), f"{fname} BBCode tags must be balanced")
+                for needle in needles:
+                    require(needle in bb, f"{fname} missing {needle!r}")
 
     with Image.open(root / "About" / "Preview.png") as p:
         require(p.format == "PNG" and p.size == (1234, 500) and p.mode == "RGB", "Preview must be 1234x500 RGB")
@@ -544,7 +550,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
         # which the game creates inside Mods/<mod> on launch when the user has the game open.
         if rel.name.startswith("Assets.zip"):
             continue
-        if rel.parts[0] in {"Tools", "Source"} or rel.as_posix() in {"README.md", "SteamWorkshop_Description.bbcode.txt", "SteamWorkshop_Description_EN.bbcode.txt", "About_Description_CN.txt"}:
+        if rel.parts[0] in {"Tools", "Source"} or rel.as_posix() == "README.md":
             continue
         runtime_files.append(item)
     require(not any(i.suffix.lower() in {".exe", ".cs", ".pdb"} for i in runtime_files), "no exe/cs/pdb in runtime")

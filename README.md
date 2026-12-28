@@ -81,7 +81,7 @@
   - [Tools](TiangongTech/Tools)：素材生成、离线校验与打包脚本。
   - [README.md](TiangongTech/README.md)：完整功能、数值、兼容性与验证说明。
 
-> Mod 显示名（`About.xml` 的 `<name>`）已统一为英文 **Tiangong Tech**（所有语言下 Mod 列表均显示英文名）；中文本地化下建筑/研究/设置分类仍显示中文「天宫科技」等名称，英文本地化完整覆盖全部物品、研究、页签与设置。`packageId` 为 `muo.tiangong.tech` 保持不变，程序集为 `TiangongTech.dll`。简介与工坊文案中英各一份独立版本：`About.xml` 内置英文简介、中文版存于 `TiangongTech/About_Description_CN.txt`；中文工坊文案为 `TiangongTech/SteamWorkshop_Description.bbcode.txt`，英文工坊文案为 `TiangongTech/SteamWorkshop_Description_EN.bbcode.txt`。
+> Mod 显示名（`About.xml` 的 `<name>`）已统一为英文 **Tiangong Tech**（所有语言下 Mod 列表均显示英文名）；中文本地化下建筑/研究/设置分类仍显示中文「天宫科技」等名称，英文本地化完整覆盖全部物品、研究、页签与设置。`packageId` 为 `muo.tiangong.tech` 保持不变，程序集为 `TiangongTech.dll`。简介与工坊文案中英各一份独立版本：`About.xml` 内置英文简介，中文版存于 `docs/workshop/About_Description_CN.txt`；中文工坊文案为 `docs/workshop/SteamWorkshop_Description_CN.bbcode.txt`，英文工坊文案为 `docs/workshop/SteamWorkshop_Description_EN.bbcode.txt`（与工坊图鉴和图标统一放在 `docs/workshop/` 物料目录下，不进入 Mod 目录）。
 
 ## 构建与校验
 
