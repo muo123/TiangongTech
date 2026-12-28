@@ -816,6 +816,18 @@ def main() -> None:
     workshop_dir.mkdir(parents=True, exist_ok=True)
     workshop_overview = workshop_dir / "Modules_Overview.png"
     make_workshop_modules_overview(icon, alloy, terminal, furnace, ring).save(workshop_overview, format="PNG", optimize=True)
+    # Uniform 160x160 module icons for inline Steam Workshop [img] links (native size on Steam, no text scaling).
+    icons_dir = workshop_dir / "icons"
+    icons_dir.mkdir(parents=True, exist_ok=True)
+    inline_icons = [
+        ("TiangongAlloyFurnace.png", furnace),
+        ("TiangongAlloy.png", alloy),
+        ("TiangongPowerSupply.png", icon),
+        ("TiangongSuperconductingRing.png", ring),
+        ("TiangongArchiveTerminal.png", terminal),
+    ]
+    for fname, sprite in inline_icons:
+        sprite.resize((160, 160), Image.Resampling.LANCZOS).save(icons_dir / fname, format="PNG", optimize=True)
     for path in (texture_path, alloy_path, terminal_path, furnace_path, ring_path, preview_path, icon_path, workshop_overview):
         with Image.open(path) as im:
             print(f"Wrote {path} ({im.size[0]}x{im.size[1]}, {im.mode})")
