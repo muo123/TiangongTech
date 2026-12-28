@@ -179,4 +179,14 @@ dotnet build Source/TiangongTech/TiangongTech.csproj -c Release
 
 **尚未人工实机验证**：真实游戏界面中的研究页签坐标排版、熔炉账单页混合矿物显示与小人取料、开局赠送熔炉落点、终端连线与增益生效、存读档轮次仍需在 RimWorld 1.7 中运行确认。
 
-> **开发经验备忘**：原版 `GenTypes.IgnoredNamespaceNames` 只包含 `RimWorld`、`Verse`、`LudeonTK`、`System` 等内置命名空间，因此 XML 中引用自定义命名空间下的 `Type`（例如 `ingredientValueGetterClass`）必须写**完整命名空间限定名** `TiangongTech.TiangongAlloyValueGetter`；写裸类名会在运行期解析为 null。校验器已对此做硬性断言。
+## 后续开发规划与 1.7 避坑清单
+
+后续版本的模块方案、数值建议与推荐开发顺序（`v1.4 储能进阶 → v1.5 物质循环 → v1.6 生命回响 → v2.0 深空回音`）已整理在仓库根目录的 [ROADMAP.md](../ROADMAP.md)。
+
+以下为真机日志与程序集验证沉淀的硬性规则，新增内容前务必核对：
+
+1. **工作台必须有 `WorkGiverDef`**：带 `<recipes>` 的 `Building_WorkTable` 必须被某个 `WorkGiver_DoBill` 类型的 `WorkGiverDef` 在 `<fixedBillGiverDefs>` 中点名（本 Mod 熔炉由 `DoBillsTiangongAlloyFurnace` 负责），否则报 `Can't find a WorkGiver for a BillGiver` 并提示「没有人能使用」。同熔炉新增配方自动沿用该 WorkGiver。
+2. **自定义 C# `Type` 的 XML 引用写完整命名空间限定名**：原版 `GenTypes.IgnoredNamespaceNames` 只含 `RimWorld`、`Verse`、`LudeonTK`、`System` 等内置命名空间。例如 `ingredientValueGetterClass` 必须写 `TiangongTech.TiangongAlloyValueGetter`；写裸类名会解析为 null（校验器已对此做硬性断言）。
+3. **研究坐标 `researchViewX / Y` 必须 ≥ 0**：默认「未设置」值为 `-1`，负数会报 `researchViewX and/or researchViewY not set`（小数允许，不能为负；校验器已硬性检查）。
+4. **不可打包建筑三件套**：`<minifiedDef />` 配 `<thingCategories Inherit="false" />`；`passability` 用 `PassThroughOnly`（`fillPercent` 0.5）而非 `Impassable`；`graphicData/shadowData` 不与 `staticSunShadowHeight > 0` 同时出现（校验器已硬性检查）。
+5. **物品与配方描述保持原版式纯文字**：只写外观/原理/来历，不写「不可交易 / 不可打包 / 没有市场价值」等元机制词，也不写数值单位（禁交易由 XML 字段与原版 UI 承担；校验器已硬性检查）。

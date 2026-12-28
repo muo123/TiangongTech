@@ -1,4 +1,4 @@
-﻿# TiangongTech · 天宫科技
+# TiangongTech · 天宫科技
 
 为 **RimWorld 1.7** 开发的原创科技 Mod 系列仓库。以「沉默的轨道科研联合体」为世界观背景，沿能源、物质与生命方向逐步扩展模块化科技。
 
@@ -94,6 +94,16 @@ python TiangongTech/Tools/validate_mod.py TiangongTech_Workshop --game "D:\Steam
 - 当前版本：`1.3.0`
 - 作者：`muo`
 - Mod 包标识：`muo.tiangong.tech`
-- 已通过：Python 离线校验（`-W error` 无警告）、RimWorld 原生 XML 解析器加载全部 8 个自定义 Def 并成功实例化自定义 `ingredientValueGetterClass`、原生 `PatchOperationAdd` 对原版高级研究台应用验证、原生 `IngredientCount.CountRequiredOfFor` 实测 6 种矿物消耗数量（2/10/3/18/2/4）、程序集版本 `1.3.0.0`、三座建筑纯合金造价在真实 `DefDatabase` 上的四档难度与防叠乘测试。
-- **重要经验**：RimWorld `GenTypes.IgnoredNamespaceNames` 仅含 `RimWorld`/`Verse` 等内置命名空间，自定义命名空间的 XML `Class`/`ingredientValueGetterClass` 引用必须写**完整命名空间限定名**。
-- **待人工实机确认**：游戏内研究页签排版、专属熔炉账单换算显示与取料、开局赠送熔炉落点、终端连线与研究加速效果，以及存档/读档轮次。
+- 已通过：Python 离线校验（`-W error` 无警告）、RimWorld 原生 XML 解析器加载自定义 Def 并成功实例化自定义 `ingredientValueGetterClass`（完整类名 `TiangongTech.TiangongAlloyValueGetter`）、原生 `PatchOperationAdd` 对原版高级研究台应用验证、原生 `IngredientCount.CountRequiredOfFor` 实测 6 种矿物消耗数量（2/10/3/18/2/4）、程序集版本 `1.3.0.0`、三座建筑纯合金造价在真实 `DefDatabase` 上的四档难度与防叠乘测试。
+- **待人工实机确认**：游戏内研究页签排版、专属熔炉账单换算与「销毁多余合金」执行、开局赠送熔炉落点、终端连线与研究加速效果，以及存档/读档轮次。
+
+## 开发路线图与推荐顺序
+
+完整的版本规划、各模块数值建议与 RimWorld 1.7 开发避坑清单见根目录 **[ROADMAP.md](ROADMAP.md)**。
+
+推荐的推进顺序为：
+
+1. **v1.4 储能进阶（优先开工）**：先做「天宫超导储能环」（纯 XML `CompPowerStorage` 储电组件，补足聚能电源不储电的短板）+ 熔炉二级超导合金配方（可选同版或顺延）+ 校验器补充工作台 `WorkGiverDef` 覆盖检查与本地一键检查脚本。
+2. **v1.5 物质循环**：「天宫物质重构台」（矿物按市场价值在耗电条件下互转，用电力成本平衡）与「精密组件打印台」（作为合金的长期消耗口）。
+3. **v1.6 生命回响**：「天宫纳米监护阵列」（仿原版生命监护仪连接病床的纯 XML 设施）+ 合成营养/生态模块；DLC 内容用 `MayRequire` 做可选联动，保持主包零 DLC 依赖。
+4. **v2.0 深空回音（终局）**：信号碎片远征任务链（奖励蓝图密钥而非可卖物资）→「轨道回响信标」巨构 → 揭晓「蓝图只讲怎么做不讲为什么」的谜底，提供专属结局或永续庇护增益。
