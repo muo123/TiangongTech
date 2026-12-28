@@ -17,9 +17,13 @@
 
 [h2]核心循环：一切始于「天宫合金」[/h2]
 
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongAlloy.png[/img]
+
 本 Mod 采用纯闭环制造体系：所有天宫设备只消耗「天宫合金」建造，不额外耗费钢铁或零部件。合金没有市场价值、不可交易、不会出现在商人或任务中，所有天宫建筑也均不可交易、不可打包——每一座电源与终端，都只能由你的殖民地亲手熔炼与建造。
 
 [h2]天宫合金熔炉（开局附赠）[/h2]
+
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongAlloyFurnace.png[/img]
 
 [list]
 [*][b]零门槛起步：[/b]「天宫合金冶炼」开局已解锁，殖民地初始基地附近还会自动附带一台成品熔炉，只放置一次且不会覆盖周围物资。
@@ -32,6 +36,8 @@
 
 [h2]天宫聚能电源[/h2]
 
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongPowerSupply.png[/img]
+
 [list]
 [*][b]持续发电：[/b]1×1 占地，接入电网后持续输出 [b]8,000 W[/b]；无需燃料、不储电、不可燃，外观精致美观（美观 +50）。
 [*][b]造价：[/b]标准基础造价 20 天宫合金，工作量 2,400，建造技能无门槛。
@@ -39,6 +45,8 @@
 [/list]
 
 [h2]天宫超导储能环[/h2]
+
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongSuperconductingRing.png[/img]
 
 [list]
 [*][b]大容量储能缓冲：[/b]2×2 占地，位于「电力」分类，单台可储存 [b]20,000 Wd[/b] 电量，充电效率 [b]95%[/b]（仅附带极低约 5 W 的固有自放电），专门补足聚能电源“持续发电但不储电”的短板。
@@ -49,6 +57,8 @@
 [/list]
 
 [h2]天宫档案终端[/h2]
+
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongArchiveTerminal.png[/img]
 
 [list]
 [*][b]研究加速设施：[/b]2×2 占地，连接高级研究台后提供 [b]+0.25 研究速度[/b]，可与多分析仪叠加（合计研究速度 1.35）。它本身是研究设施，研究员仍在高级研究台上工作。
@@ -74,6 +84,7 @@
 [*]支持 RimWorld 1.7；含轻量 C# 程序集，不使用 Harmony，无外部 Mod 或 DLC 依赖。
 [*]不覆盖原版定义、不改动原版电熔炉；仅通过标准追加补丁让原版高级研究台识别档案终端，与多分析仪正常共存。
 [*]独立「天宫科技」研究页签；包标识为 muo.tiangong.tech（1.3.0 起启用的新标识）。
+[*]当前版本 [b]1.4.0[/b]：新增「天宫超导储能环」大容量储能模块与全新简约品牌图标。
 [/list]
 
 [i]能源只是第一层。更深层的档案，仍在冰巨星轨道上静静播送。[/i]
