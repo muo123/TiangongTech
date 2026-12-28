@@ -6,7 +6,8 @@ Generates:
 - Textures/Things/Item/Resource/TiangongAlloy/TiangongAlloy.png (128x128)
 - Textures/Things/Building/Research/TiangongArchiveTerminal/TiangongArchiveTerminal.png (256x256)
 - Textures/Things/Building/Production/TiangongAlloyFurnace/TiangongAlloyFurnace.png (256x256)
-- About/Preview.png (1234x500 four-module series card) and About/ModIcon.png (256x256)
+- Textures/Things/Building/TiangongSuperconductingRing/TiangongSuperconductingRing.png (256x256)
+- About/Preview.png (1234x500 deep-space brand banner with five module cards) and About/ModIcon.png (256x256 orbital 「天宫」 emblem)
 
 All artwork is original procedural drawing at 4x (or 2x for the terminal),
 then downsampled.
@@ -15,9 +16,10 @@ then downsampled.
 from __future__ import annotations
 
 from pathlib import Path
+import random
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -229,56 +231,361 @@ def make_preview(icon: Image.Image) -> Image.Image:
     return img.convert("RGB")
 
 
-def make_mod_icon(icon: Image.Image) -> Image.Image:
-    badge = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(badge)
-    draw.rounded_rectangle((5, 5, 250, 250), radius=38, fill=(239, 250, 253, 255), outline=(76, 149, 187, 255), width=5)
-    draw.rounded_rectangle((17, 17, 238, 238), radius=29, outline=(165, 208, 226, 255), width=2)
-    badge.alpha_composite(icon.resize((220, 220), Image.Resampling.LANCZOS), (18, 18))
-    return badge
+BRAND_GOLD = (228, 196, 122)
+BRAND_CYAN = (104, 212, 240)
+BRAND_ICE = (234, 249, 255)
 
 
-def make_series_preview(battery: Image.Image, alloy: Image.Image, terminal: Image.Image, furnace: Image.Image) -> Image.Image:
-    """Series preview card featuring the four modules currently in the archive."""
+def _tracked_width(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, tracking: float) -> float:
+    if not text:
+        return 0.0
+    return sum(draw.textlength(ch, font=font) for ch in text) + tracking * (len(text) - 1)
+
+
+def _draw_tracked_centered(
+    draw: ImageDraw.ImageDraw,
+    cx: float,
+    top: float,
+    text: str,
+    font: ImageFont.ImageFont,
+    fill: tuple[int, int, int] | tuple[int, int, int, int],
+    tracking: float,
+) -> tuple[float, float, float, float]:
+    width = _tracked_width(draw, text, font, tracking)
+    bbox = draw.textbbox((0, 0), text, font=font)
+    ink_h = bbox[3] - bbox[1]
+    x = cx - width / 2.0
+    y = top - bbox[1]
+    for ch in text:
+        draw.text((x, y), ch, font=font, fill=fill)
+        x += draw.textlength(ch, font=font) + tracking
+    return (cx - width / 2.0, top, cx + width / 2.0, top + ink_h)
+
+
+def _draw_centered_ink(
+    draw: ImageDraw.ImageDraw,
+    cx: float,
+    top: float,
+    text: str,
+    font: ImageFont.ImageFont,
+    fill: tuple[int, int, int] | tuple[int, int, int, int],
+) -> tuple[float, float, float, float]:
+    """Draw text centered horizontally with its exact glyph ink box starting at `top`."""
+    bbox = draw.textbbox((0, 0), text, font=font)
+    ink_w = bbox[2] - bbox[0]
+    ink_h = bbox[3] - bbox[1]
+    x = cx - ink_w / 2.0 - bbox[0]
+    y = top - bbox[1]
+    draw.text((x, y), text, font=font, fill=fill)
+    return (cx - ink_w / 2.0, top, cx + ink_w / 2.0, top + ink_h)
+
+
+def _make_space_background(width: int, height: int, seed: int = 14040) -> Image.Image:
+    """Deep-space navy-teal gradient with soft nebula glow, blueprint grid and seeded stars."""
+    yy = np.linspace(0.0, 1.0, height, dtype=np.float32)[:, None, None]
+    c0 = np.array([5, 13, 26], dtype=np.float32)
+    c1 = np.array([9, 29, 50], dtype=np.float32)
+    c2 = np.array([12, 47, 73], dtype=np.float32)
+    first_half = np.minimum(1.0, yy * 2.0)
+    second_half = np.maximum(0.0, yy * 2.0 - 1.0)
+    base_col = np.where(yy <= 0.5, c0 * (1.0 - first_half) + c1 * first_half, c1 * (1.0 - second_half) + c2 * second_half)
+    rgb = np.broadcast_to(base_col, (height, width, 3)).copy()
+
+    xs = np.arange(width, dtype=np.float32)[None, :]
+    ys = np.arange(height, dtype=np.float32)[:, None]
+    for gx, gy, sigma, boost in (
+        (width * 0.86, height * 0.14, width * 0.24, (8.0, 34.0, 50.0)),
+        (width * 0.12, height * 0.88, width * 0.20, (5.0, 22.0, 36.0)),
+    ):
+        g = np.exp(-((xs - gx) ** 2 + (ys - gy) ** 2) / (2.0 * sigma ** 2))[..., None]
+        rgb += g * np.array(boost, dtype=np.float32)[None, None, :]
+
+    img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+
+    grid_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grid_layer)
+    for x in range(0, width, 34):
+        gd.line([(x, 0), (x, height)], fill=(96, 180, 212, 10), width=1)
+    for y in range(0, height, 34):
+        gd.line([(0, y), (width, y)], fill=(96, 180, 212, 10), width=1)
+    img = Image.alpha_composite(img, grid_layer)
+
+    star_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(star_layer)
+    rng = random.Random(seed)
+    for _ in range(max(40, int(width * height / 2400))):
+        sx = rng.uniform(0, width)
+        sy = rng.uniform(0, height)
+        r = rng.choice((0.7, 0.8, 1.0, 1.2, 1.5))
+        a = int(rng.uniform(45, 160))
+        sd.ellipse((sx - r, sy - r, sx + r, sy + r), fill=(200, 236, 250, a))
+    for _ in range(max(6, int(width * height / 60000))):
+        sx = rng.uniform(0, width)
+        sy = rng.uniform(0, height)
+        sd.ellipse((sx - 1.4, sy - 1.4, sx + 1.4, sy + 1.4), fill=(230, 248, 255, 210))
+        sd.line([(sx - 5, sy), (sx + 5, sy)], fill=(140, 218, 244, 70), width=1)
+        sd.line([(sx, sy - 5), (sx, sy + 5)], fill=(140, 218, 244, 70), width=1)
+    return Image.alpha_composite(img, star_layer)
+
+
+def _draw_ice_giant(
+    canvas: Image.Image,
+    cx: float,
+    cy: float,
+    radius: float,
+    ring_angle: float = -16.0,
+    ring_alpha: int = 130,
+    ry_factor: float = 0.40,
+) -> None:
+    """Composite a shaded banded ice giant with back/front orbital ring segments and limb glow."""
+    w, h = canvas.size
+
+    # Limb atmospheric glow behind the planet.
+    glow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow_layer)
+    gd.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), outline=(88, 204, 238, int(150 * (ring_alpha / 130.0))), width=max(6, int(radius * 0.07)))
+    canvas.alpha_composite(glow_layer.filter(ImageFilter.GaussianBlur(radius=radius * 0.06)))
+
+    # Back half of tilted ring (angles 180..360 in screen coords).
+    ring_back = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    rb = ImageDraw.Draw(ring_back)
+    rx, ry = radius * 1.62, radius * ry_factor
+    rb.arc((cx - rx, cy - ry, cx + rx, cy + ry), start=180, end=360, fill=(*BRAND_GOLD, ring_alpha), width=max(2, int(radius * 0.035)))
+    rb.arc((cx - rx * 0.88, cy - ry * 0.88, cx + rx * 0.88, cy + ry * 0.88), start=180, end=360, fill=(*BRAND_CYAN, int(ring_alpha * 0.8)), width=max(1, int(radius * 0.02)))
+    ring_back = ring_back.rotate(ring_angle, center=(cx, cy), resample=Image.Resampling.BICUBIC)
+    canvas.alpha_composite(ring_back)
+
+    # Shaded latitude bands of the ice giant.
+    x0 = max(0, int(cx - radius - 4))
+    x1 = min(w, int(cx + radius + 4))
+    y0 = max(0, int(cy - radius - 4))
+    y1 = min(h, int(cy + radius + 4))
+    if x1 > x0 and y1 > y0:
+        px = np.arange(x0, x1, dtype=np.float32)[None, :]
+        py = np.arange(y0, y1, dtype=np.float32)[:, None]
+        nx = (px - cx) / radius
+        ny = (py - cy) / radius
+        r2 = nx * nx + ny * ny
+        inside = r2 <= 1.0
+        nz = np.sqrt(np.maximum(0.0, 1.0 - r2))
+        bands = (
+            np.sin(ny * 13.0 + nx * 1.6) * 0.5
+            + np.sin(ny * 29.0 - nx * 2.4) * 0.3
+            + np.sin(ny * 53.0) * 0.2
+        )
+        t = np.clip(0.5 + bands * 0.5, 0.0, 1.0)[..., None]
+        dark_teal = np.array([14, 52, 82], dtype=np.float32)
+        pale_ice = np.array([88, 170, 198], dtype=np.float32)
+        base = dark_teal * (1.0 - t) + pale_ice * t
+        # Directional lighting (upper-left sun) + limb darkening.
+        light = np.clip(0.42 + 0.58 * np.clip((-nx * 0.55 - ny * 0.65 + nz * 0.5 + 0.4), 0.0, 1.0), 0.25, 1.1)[..., None]
+        planet_rgb = np.clip(base * light, 0, 255).astype(np.uint8)
+        alpha = (inside * 255).astype(np.uint8)
+        planet_rgba = np.dstack([planet_rgb, alpha])
+        patch = Image.fromarray(planet_rgba, "RGBA")
+        canvas.alpha_composite(patch, (x0, y0))
+
+    # Front half of tilted ring crossing in front of the planet's lower hemisphere.
+    ring_front = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    rf = ImageDraw.Draw(ring_front)
+    rf.arc((cx - rx, cy - ry, cx + rx, cy + ry), start=0, end=180, fill=(*BRAND_GOLD, ring_alpha), width=max(2, int(radius * 0.035)))
+    rf.arc((cx - rx * 0.88, cy - ry * 0.88, cx + rx * 0.88, cy + ry * 0.88), start=0, end=180, fill=(*BRAND_CYAN, int(ring_alpha * 0.85)), width=max(1, int(radius * 0.02)))
+    ring_front = ring_front.rotate(ring_angle, center=(cx, cy), resample=Image.Resampling.BICUBIC)
+    canvas.alpha_composite(ring_front)
+
+
+def _draw_broadcast_waves(canvas: Image.Image, origin: tuple[float, float], radii: tuple[float, ...]) -> None:
+    """Faint concentric narrow-band broadcast arcs fanning out into deep space."""
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    ox, oy = origin
+    for r in radii:
+        d.arc((ox - r, oy - r, ox + r, oy + r), start=128, end=212, fill=(120, 212, 240, 42), width=2)
+    canvas.alpha_composite(layer)
+
+
+def make_mod_icon(icon: Image.Image | None = None) -> Image.Image:
+    """Minimalist tech ModIcon: flat deep-navy tile, clean broken-ring glyph and single crisp 「天」."""
+    s = 2
+    size = 256 * s
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    navy = (13, 30, 50, 255)
+    cyan = (82, 210, 234, 255)
+    off_white = (232, 246, 250, 255)
+
+    # Flat solid rounded square with a restrained hairline border.
+    draw.rounded_rectangle((6 * s, 6 * s, 250 * s, 250 * s), radius=42 * s, fill=navy, outline=(46, 108, 136, 255), width=2 * s)
+
+    cx = cy = 128 * s
+    # Single clean geometric ring arc with a deliberate technical break at upper-right.
+    r_ring = 86 * s
+    draw.arc((cx - r_ring, cy - r_ring, cx + r_ring, cy + r_ring), start=-48, end=292, fill=cyan, width=10 * s)
+    # Crisp square node marking the ring terminals.
+    import math
+    for deg in (-48, 292):
+        a = math.radians(deg)
+        nx, ny = cx + r_ring * math.cos(a), cy + r_ring * math.sin(a)
+        half = 6.5 * s
+        draw.rectangle((nx - half, ny - half, nx + half, ny + half), fill=cyan)
+
+    # Single bold glyph 「天」: only four strokes, highly legible even at 32x32 list size.
+    font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 92 * s)
+    ch = "天"
+    bbox = draw.textbbox((0, 0), ch, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    assert math.hypot(tw / s, th / s) <= 128.0, f"ModIcon glyph exceeds inner ring: {tw / s:.1f}x{th / s:.1f}px"
+    tx, ty = cx - tw / 2.0 - bbox[0], cy - th / 2.0 - bbox[1]
+    draw.text((tx, ty), ch, font=font, fill=off_white)
+
+    return canvas.resize((256, 256), Image.Resampling.LANCZOS)
+
+
+def make_series_preview(
+    battery: Image.Image | None = None,
+    alloy: Image.Image | None = None,
+    terminal: Image.Image | None = None,
+    furnace: Image.Image | None = None,
+    ring: Image.Image | None = None,
+) -> Image.Image:
+    """Pure brand key-art banner with oversized, high-contrast typography (no tiny text)."""
     width, height = 1234, 500
-    img = make_background(width, height)
+    img = _make_space_background(width, height, seed=202607)
+
+    # Lower horizon keeps the planet bands and rings clear of the big central text.
+    planet_cx, planet_cy, planet_r = 617, 585, 185
+    _draw_ice_giant(img, planet_cx, planet_cy, planet_r, ring_angle=0.0, ring_alpha=165, ry_factor=0.85)
+    _draw_broadcast_waves(img, (planet_cx, planet_cy + 30), (240, 330, 430, 530))
+
+    # Strong, wide dark halo behind all hero text lines for legibility at workshop thumbnail sizes.
+    halo = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    ImageDraw.Draw(halo).rounded_rectangle((297, 26, 937, 392), radius=80, fill=(3, 11, 22, 215))
+    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(30)))
+
+    kicker_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 24)
+    title_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 144)
+    lore1_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 31)
+    lore2_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 27)
+    tag_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 23)
+
+    draw = ImageDraw.Draw(img)
+    cx_mid = width / 2.0
+
+    # Line 1: English brand subtitle (24px bold-style tracked, bright gold)
+    r_kicker = _draw_tracked_centered(draw, cx_mid, 40, "TIANGONG TECH", kicker_font, (242, 212, 140, 255), 5.0)
+
+    # Line 2: Main brand title 「天宫科技」 at 144px (up from 104px)
+    title_glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    tgd = ImageDraw.Draw(title_glow)
+    tb = title_font.getbbox("天宫科技")
+    tw = tgd.textlength("天宫科技", font=title_font)
+    ink_h = tb[3] - tb[1]
+    tx, ty = cx_mid - tw / 2.0 - tb[0], 78 - tb[1]
+    tgd.text((tx, ty), "天宫科技", font=title_font, fill=(64, 196, 238, 185))
+    img.alpha_composite(title_glow.filter(ImageFilter.GaussianBlur(12)))
+    draw = ImageDraw.Draw(img)
+    draw.text((tx, ty), "天宫科技", font=title_font, fill=(240, 252, 255))
+    r_title = (cx_mid - tw / 2.0, 78.0, cx_mid + tw / 2.0, 78.0 + ink_h)
+
+    # Lines 3 & 4: Story lines at 31px and 27px (no tiny micro-lines)
+    r_lore1 = _draw_centered_ink(draw, cx_mid, 232, "来自冰巨星轨道的沉默档案库", lore1_font, (222, 244, 253, 255))
+    r_lore2 = _draw_centered_ink(draw, cx_mid, 278, "让光、热与金属，在循环中延续", lore2_font, (190, 228, 246, 255))
+
+    # Line 5: Crisp opaque bottom tag pill at 23px bold Chinese
+    tag = "纯闭环制造  ·  只用天宫合金"
+    tgb = draw.textbbox((0, 0), tag, font=tag_font)
+    tag_w, tag_h = tgb[2] - tgb[0], tgb[3] - tgb[1]
+    tag_cy = 352.0
+    pill_box = (cx_mid - tag_w / 2.0 - 30, tag_cy - 25, cx_mid + tag_w / 2.0 + 30, tag_cy + 25)
+    draw.rounded_rectangle(pill_box, radius=25, fill=(8, 25, 44, 245), outline=(96, 186, 220, 255), width=2)
+    tag_top = tag_cy - tag_h / 2.0
+    draw.text((cx_mid - tag_w / 2.0 - tgb[0], tag_top - tgb[1]), tag, font=tag_font, fill=(236, 250, 255))
+    r_tag = (cx_mid - tag_w / 2.0, tag_top, cx_mid + tag_w / 2.0, tag_top + tag_h)
+
+    # Non-overlap, safe margin and planet-clearance assertions.
+    assert (r_kicker[2] - r_kicker[0]) <= width - 120, f"Kicker too wide: {r_kicker[2] - r_kicker[0]:.1f}"
+    assert (r_title[2] - r_title[0]) <= width - 120, f"Title too wide: {r_title[2] - r_title[0]:.1f}"
+    assert r_kicker[3] < r_title[1] - 8, f"Kicker overlaps title: {r_kicker} vs {r_title}"
+    assert r_title[3] < r_lore1[1] - 10, f"Title overlaps lore1: {r_title} vs {r_lore1}"
+    assert r_lore1[3] < r_lore2[1] - 8, f"Lore1 overlaps lore2: {r_lore1} vs {r_lore2}"
+    assert r_lore2[3] < pill_box[1] - 10, f"Lore2 overlaps tag pill: {r_lore2} vs {pill_box}"
+    planet_top = planet_cy - planet_r
+    assert pill_box[3] < planet_top - 10, f"Tag pill touches planet horizon: pill bottom {pill_box[3]} vs planet top {planet_top}"
+    assert (r_lore1[2] - r_lore1[0]) <= width - 120 and (r_lore2[2] - r_lore2[0]) <= width - 120, "Lore line too wide"
+    assert (r_tag[2] - r_tag[0]) <= width - 120, "Tag too wide"
+
+    return img.convert("RGB")
+
+
+def make_workshop_modules_overview(
+    battery: Image.Image,
+    alloy: Image.Image,
+    terminal: Image.Image,
+    furnace: Image.Image,
+    ring: Image.Image,
+) -> Image.Image:
+    """Standalone item showcase banner for optional Steam Workshop screenshot/gallery upload.
+
+    Stored outside mod runtime dirs (repo docs/workshop/). All card text is centered
+    below the icon in a single clean 5-column landscape layout with width checks.
+    """
+    width, height = 1600, 560
+    img = _make_space_background(width, height, seed=31415)
+    _draw_ice_giant(img, 1480, 30, 210, ring_angle=-16.0, ring_alpha=110)
+    halo = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    ImageDraw.Draw(halo).ellipse((width / 2 - 560, 16, width / 2 + 560, 136), fill=(3, 12, 24, 170))
+    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(28)))
     draw = ImageDraw.Draw(img)
 
-    title_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 50)
-    kicker_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 17)
-    label_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 23)
-    body_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 15)
-    footer_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 16)
+    kicker_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 14)
+    title_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 44)
+    sub_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 17)
+    label_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 22)
+    body_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 14)
+    tag_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 12)
+    footer_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 14)
 
-    ink = (8, 39, 61)
-    royal = (16, 108, 166)
-    body = (36, 72, 95)
-
-    draw_tracked(draw, (32, 24), "RIMWORLD 1.7  /  TIANGONG TECHNOLOGY ARCHIVE", kicker_font, royal, 1.8)
-    draw.text((28, 46), "天宫科技", font=title_font, fill=ink)
-    draw.text((245, 72), "纯闭环制造 · 只用天宫合金 · 不可交易", font=body_font, fill=body)
+    r_k = _draw_tracked_centered(draw, width / 2, 22, "TIANGONG TECH  /  MODULE OVERVIEW", kicker_font, (*BRAND_GOLD, 255), 2.8)
+    r_t = _draw_centered_ink(draw, width / 2, 46, "天宫科技 · 模块图鉴", title_font, (*BRAND_ICE, 255))
+    r_s = _draw_centered_ink(draw, width / 2, 106, "纯闭环制造 · 所有天宫设备只消耗「天宫合金」· 四档难度按殖民地锁定", sub_font, (174, 216, 236, 255))
+    assert r_k[3] < r_t[1] - 4 and r_t[3] < r_s[1] - 4, f"Header overlap: {r_k}, {r_t}, {r_s}"
 
     cards = [
-        (28, battery, "天宫聚能电源", "8,000 W 供电 · 合金建造"),
-        (326, alloy, "天宫合金", "多矿物按价值熔炼"),
-        (624, terminal, "天宫档案终端", "高级研究台 +0.25 速度"),
-        (922, furnace, "天宫合金熔炉", "开局附赠 · 0 W 自供电"),
+        (furnace, "天宫合金熔炉", ["2×2 · 0 W 自供电", "开局附赠一台", "10 合金扩建 · 6 矿物熔炼"], "ALLOY FURNACE"),
+        (alloy, "天宫合金", ["价值 0 · 闭环唯一建材", "按矿物价值自动配比", "6 种矿物可熔炼"], "TIANGONG ALLOY"),
+        (battery, "天宫聚能电源", ["1×1 · 8,000 W 发电", "不可燃 · 美观 +50", "20 合金 · 800 研究点"], "POWER SUPPLY"),
+        (ring, "天宫超导储能环", ["2×2 · 20,000 Wd 储能", "效率 95% · 不短路不爆炸", "30 合金 · 1,100 研究点"], "SUPERCONDUCTING"),
+        (terminal, "天宫档案终端", ["2×2 · 研究设施", "高级研究台 +0.25 速度", "40 合金 · 2,400 研究点"], "ARCHIVE TERMINAL"),
     ]
-    card_w = 284
-    for x0, sprite, title, subtitle in cards:
-        draw.rounded_rectangle((x0 + 4, 133, x0 + card_w + 4, 456), radius=24, fill=(15, 93, 132, 18))
-        draw.rounded_rectangle((x0, 129, x0 + card_w, 452), radius=24, fill=(246, 252, 254, 255), outline=(126, 186, 214, 255), width=2)
-        draw.rounded_rectangle((x0 + 12, 141, x0 + card_w - 12, 440), radius=17, outline=(176, 216, 233, 255), width=1)
-        sprite_size = 192
-        resized = sprite.resize((sprite_size, sprite_size), Image.Resampling.LANCZOS)
-        img.alpha_composite(resized, (int(x0 + (card_w - sprite_size) / 2), 150))
-        draw = ImageDraw.Draw(img)
-        title_width = draw.textlength(title, font=label_font)
-        draw.text((x0 + (card_w - title_width) / 2, 354), title, font=label_font, fill=ink)
-        sub_width = draw.textlength(subtitle, font=body_font)
-        draw.text((x0 + (card_w - sub_width) / 2, 398), subtitle, font=body_font, fill=body)
+    card_w, card_top, card_bottom = 284, 142, 498
+    gap = 24
+    total_w = 5 * card_w + 4 * gap
+    margin_x = (width - total_w) / 2.0
 
-    draw.text((32, 467), "开局自带合金科技 + 一台合金熔炉 · 用普通矿物熔出合金 · 建造全部天宫设备", font=footer_font, fill=(67, 111, 135))
+    for i, (sprite, title, lines, tag) in enumerate(cards):
+        x0 = margin_x + i * (card_w + gap)
+        draw.rounded_rectangle((x0, card_top, x0 + card_w, card_bottom), radius=20, fill=(11, 34, 56, 240), outline=(64, 138, 174, 255), width=2)
+        sprite_size = 136
+        resized = sprite.resize((sprite_size, sprite_size), Image.Resampling.LANCZOS)
+        img.alpha_composite(resized, (int(x0 + (card_w - sprite_size) / 2), 156))
+        draw = ImageDraw.Draw(img)
+
+        cx = x0 + card_w / 2.0
+        r_ct = _draw_centered_ink(draw, cx, 300, title, label_font, (*BRAND_ICE, 255))
+        assert (r_ct[2] - r_ct[0]) <= card_w - 24, f"Title overflows card: {title}"
+        prev_bottom = r_ct[3]
+        for j, line in enumerate(lines):
+            r_l = _draw_centered_ink(draw, cx, 334 + j * 28, line, body_font, (178, 218, 236, 255))
+            assert (r_l[2] - r_l[0]) <= card_w - 20, f"Spec line overflows card ({line}): {r_l[2] - r_l[0]:.1f}px"
+            assert r_l[1] > prev_bottom + 3, f"Spec line overlap on {title}: {r_l} vs {prev_bottom}"
+            prev_bottom = r_l[3]
+        r_tag = _draw_tracked_centered(draw, cx, 468, tag, tag_font, (*BRAND_CYAN, 255), 1.4)
+        assert (r_tag[2] - r_tag[0]) <= card_w - 20 and r_tag[3] < card_bottom - 8, f"Tag out of bounds on {title}: {r_tag}"
+
+    footer = "注：造价与研究点均为标准难度基础值 · 熔炉与合金冶炼开局即解锁"
+    r_f = _draw_centered_ink(draw, width / 2, 516, footer, footer_font, (134, 184, 210, 255))
+    assert r_f[1] > card_bottom + 8 and r_f[3] <= height - 6, f"Footer out of bounds: {r_f}"
     return img.convert("RGB")
 
 
@@ -411,14 +718,83 @@ def draw_furnace_icon() -> Image.Image:
     return canvas.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def draw_superconducting_ring_icon() -> Image.Image:
+    """2x2 superconducting torus: bevelled teal stator ring, glowing flux arcs and suspended core."""
+    size = 256
+    s = 2  # 2x supersampling (512x512 -> 256x256)
+    canvas = Image.new("RGBA", (size * s, size * s), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    def sp_pts(pts: list[tuple[float, float]]) -> list[tuple[int, int]]:
+        return [(int(round(x * s)), int(round(y * s))) for x, y in pts]
+
+    def ellipse(radius: float, fill=None, outline=None, width: float = 1.0) -> None:
+        r = radius * s
+        cx = cy = 128 * s
+        draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=fill, outline=outline, width=int(round(width * s)) if outline else 0)
+
+    # Outer octagonal plinth in the shared navy/teal family silhouette.
+    outline_pts = [(24, 70), (70, 24), (186, 24), (232, 70), (232, 186), (186, 232), (70, 232), (24, 186)]
+    draw.polygon(sp_pts(outline_pts), fill=OUTLINE)
+    shell_pts = [(33, 73), (73, 33), (183, 33), (223, 73), (223, 183), (183, 223), (73, 223), (33, 183)]
+    draw.polygon(sp_pts(shell_pts), fill=SHELL)
+    deck_pts = [(44, 78), (78, 44), (178, 44), (212, 78), (212, 178), (178, 212), (78, 212), (44, 178)]
+    draw.polygon(sp_pts(deck_pts), fill=(14, 42, 66, 255))
+
+    # Cryogenic torus body with bevelled outer and inner metallic rims.
+    ellipse(90, fill=(26, 78, 108, 255))
+    ellipse(85, fill=(62, 142, 176, 255), outline=(110, 198, 224, 255), width=2)
+    ellipse(80, fill=(42, 108, 142, 255))
+
+    # Magnetic flux channel (hollow ring groove).
+    ellipse(60, fill=(10, 30, 48, 255))
+    ellipse(73, outline=CORE_BLUE_DEEP, width=10)
+    ellipse(73, outline=CORE_BLUE_LIGHT, width=5)
+
+    import math
+    # Bright superconducting arc segments around the flux channel.
+    for base_deg in (0, 90, 180, 270):
+        bbox = ((128 - 73) * s, (128 - 73) * s, (128 + 73) * s, (128 + 73) * s)
+        draw.arc(bbox, start=base_deg + 14, end=base_deg + 76, fill=(196, 250, 255, 255), width=int(4 * s))
+
+    # Four stator coil pods at the cardinal points, bridging plinth and torus.
+    for deg in (-90, 0, 90, 180):
+        a = math.radians(deg)
+        cx = 128 + math.cos(a) * 76
+        cy = 128 + math.sin(a) * 76
+        half = 11.5
+        draw.rounded_rectangle(
+            ((cx - half) * s, (cy - half) * s, (cx + half) * s, (cy + half) * s),
+            radius=int(4 * s),
+            fill=(18, 52, 78, 255),
+            outline=CORE_RIM,
+            width=int(1.8 * s),
+        )
+        inner = 5.0
+        draw.rounded_rectangle(
+            ((cx - inner) * s, (cy - inner) * s, (cx + inner) * s, (cy + inner) * s),
+            radius=int(2 * s),
+            fill=CORE_BLUE_LIGHT,
+        )
+
+    # Suspended glowing energy core floating in the hollow center of the ring.
+    ellipse(26, outline=(64, 178, 216, 255), width=2)
+    ellipse(18, fill=CORE_BLUE_LIGHT)
+    ellipse(11, fill=CORE_RIM)
+    ellipse(6, fill=(238, 254, 255, 255))
+
+    return canvas.resize((size, size), Image.Resampling.LANCZOS)
+
+
 def main() -> None:
     texture_path = ROOT / "Textures" / "Things" / "Building" / "TiangongPowerSupply" / "TiangongPowerSupply.png"
     alloy_path = ROOT / "Textures" / "Things" / "Item" / "Resource" / "TiangongAlloy" / "TiangongAlloy.png"
     terminal_path = ROOT / "Textures" / "Things" / "Building" / "Research" / "TiangongArchiveTerminal" / "TiangongArchiveTerminal.png"
     furnace_path = ROOT / "Textures" / "Things" / "Building" / "Production" / "TiangongAlloyFurnace" / "TiangongAlloyFurnace.png"
+    ring_path = ROOT / "Textures" / "Things" / "Building" / "TiangongSuperconductingRing" / "TiangongSuperconductingRing.png"
     preview_path = ROOT / "About" / "Preview.png"
     icon_path = ROOT / "About" / "ModIcon.png"
-    for output in (texture_path, alloy_path, terminal_path, furnace_path, preview_path, icon_path):
+    for output in (texture_path, alloy_path, terminal_path, furnace_path, ring_path, preview_path, icon_path):
         output.parent.mkdir(parents=True, exist_ok=True)
 
     icon = draw_icon()
@@ -429,11 +805,18 @@ def main() -> None:
     terminal.save(terminal_path, format="PNG", optimize=True)
     furnace = draw_furnace_icon()
     furnace.save(furnace_path, format="PNG", optimize=True)
-    preview = make_series_preview(icon, alloy, terminal, furnace)
+    ring = draw_superconducting_ring_icon()
+    ring.save(ring_path, format="PNG", optimize=True)
+    preview = make_series_preview()
     preview.save(preview_path, format="PNG", optimize=True)
-    mod_icon = make_mod_icon(icon)
+    mod_icon = make_mod_icon()
     mod_icon.save(icon_path, format="PNG", optimize=True)
-    for path in (texture_path, alloy_path, terminal_path, furnace_path, preview_path, icon_path):
+    # Optional Steam Workshop gallery image (kept outside mod runtime dirs in repo docs/workshop/).
+    workshop_dir = ROOT.parent / "docs" / "workshop"
+    workshop_dir.mkdir(parents=True, exist_ok=True)
+    workshop_overview = workshop_dir / "Modules_Overview.png"
+    make_workshop_modules_overview(icon, alloy, terminal, furnace, ring).save(workshop_overview, format="PNG", optimize=True)
+    for path in (texture_path, alloy_path, terminal_path, furnace_path, ring_path, preview_path, icon_path, workshop_overview):
         with Image.open(path) as im:
             print(f"Wrote {path} ({im.size[0]}x{im.size[1]}, {im.mode})")
 

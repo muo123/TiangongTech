@@ -7,7 +7,7 @@ namespace TiangongTech
 {
     public sealed class TiangongMod : Mod
     {
-        private const float SettingsContentHeight = 980f;
+        private const float SettingsContentHeight = 1040f;
         private Vector2 settingsScroll;
 
         public static TiangongModSettings Settings;

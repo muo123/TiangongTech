@@ -15,6 +15,7 @@ namespace TiangongTech
         public static readonly string[] TunedThingDefNames =
         {
             "TiangongPowerSupply",
+            "TiangongSuperconductingRing",
             "TiangongArchiveTerminal",
             "TiangongAlloyFurnace"
         };

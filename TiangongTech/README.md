@@ -1,18 +1,18 @@
 # 天宫科技 · Tiangong Tech
 
-为 **RimWorld 1.7** 编写的科技 Mod 系列（当前版本 **1.3.0**），包含一个轻量 C# 程序集（四档难度设置与殖民地存档锁定、开局科技解锁与初始熔炉放置、按矿物市场价值换算的原料计量器），无外部 Mod、Harmony 或 DLC 依赖。当前开放模块：**天宫聚能电源**、**天宫合金熔炉**、**天宫合金**、**天宫档案终端**，以及独立的 **「天宫科技」研究页签**。
+为 **RimWorld 1.7** 编写的科技 Mod 系列（当前版本 **1.4.0**），包含一个轻量 C# 程序集（四档难度设置与殖民地存档锁定、开局科技解锁与初始熔炉放置、按矿物市场价值换算的原料计量器），无外部 Mod、Harmony 或 DLC 依赖。当前开放模块：**天宫聚能电源**、**天宫超导储能环**、**天宫合金熔炉**、**天宫合金**、**天宫档案终端**，以及独立的 **「天宫科技」研究页签**。
 
 > **命名统一说明**：`packageId` 为 `muo.tiangong.tech`，程序集/DLL 为 `TiangongTech.dll`，C# 命名空间统一为 `TiangongTech`，聚能电源 `defName` 为 `TiangongPowerSupply`（研究项目 `defName` 为 `TiangongPowerSupplyTech`）。本版采用全新包标识，旧版本存档请视为新 Mod 处理。
 
 ![天宫科技预览](About/Preview.png)
 
-## 1.3.0 核心设计：纯闭环制造体系
+## 1.4.0 核心设计：纯闭环制造体系（新增超导储能）
 
 1. **唯一中间体**：所有天宫建筑只用「天宫合金」建造；钢材、零件等其他材料一律不再需要。
 2. **绝对自给自足**：
    - 合金本身 `MarketValue = 0`、`tradeability = None`、无 `tradeTags`、`allowedArchonexusCount = 0`（不能供奉给超凡方块）、`smeltable = false` 且无 `stuffProps`（不可作为建筑材料或回炉成普通金属），不会出现在商人库存或常规任务奖励中，也不计入殖民地财富。
-   - 三座天宫建筑同样全部 `tradeability = None` 且 `<minifiedDef />`（不可打包搬运成可交易小件）。
-3. **开局即通、无死锁**：开局自带「天宫合金冶炼」科技，并在玩家起始基地附近赠送 **一台成品「天宫合金熔炉」**（0 W 自供电）。之后扩张第二座熔炉或建造电池/终端，所需的合金全由这台初始熔炉产出。
+   - 四座天宫建筑同样全部 `tradeability = None` 且 `<minifiedDef />`（不可打包搬运成可交易小件）。
+3. **开局即通、无死锁**：开局自带「天宫合金冶炼」科技，并在玩家起始基地附近赠送 **一台成品「天宫合金熔炉」**（0 W 自供电）。之后扩张第二座熔炉或建造电池/储能环/终端，所需的合金全由这台初始熔炉产出。
 4. **不占用原版设备**：熔炼配方只挂在专属熔炉上，原版电熔炉完全不受影响。
 
 ---
@@ -30,7 +30,23 @@
 | 研究门槛 | 需研究 **天宫聚能电源**（`TiangongPowerSupplyTech`）：前置为原版电力（`Electricity`）与天宫合金冶炼，800 研究点，任意研究台可研究。研究完成后显示在「电力」分类；已建好的电源不受研究状态影响 |
 | 交易与打包 | 不可交易（`tradeability = None`）、不可打包（空 `minifiedDef`） |
 
-## 模块 02 · 天宫合金与专属熔炉
+## 模块 02 · 天宫超导储能环（`TiangongSuperconductingRing`）
+
+| 项目 | 游戏内效果 |
+| --- | --- |
+| 占地与分类 | `2×2`（「电力」分类，uiOrder 2026，紧接聚能电源） |
+| 储能容量 | 单台 **20,000 Wd**（原版普通电池 XML 中为 600 Wd、类默认字段为 1,000 Wd） |
+| 充放与效率 | 充电效率 **95%**；`PowerNet` 对充放电不设单台功率上限，仅受电网富余功率/缺口与剩余容量约束，瞬时充放充足；`CompPowerBattery` 固有自放电约 **5 W** |
+| 安全与防火 | `Flammability = 0`、`shortCircuitInRain = false`、无 `CompBreakdownable`；`thingClass` 为普通 `Verse.Building`（原版爆炸引信与火焰引信倒计时只在 `Building_Battery` 中），**无爆炸机制** |
+| 电量显示 | 检查面板原生显示已储电量 / 最大容量、充电效率与自放电（非 `Building_Battery`，故地图上方不画原版小电量条） |
+| 美观度 | 固定 **+50**（与聚能电源一致的克制风格，对平原版小雕塑基准 50，原版电池 -15） |
+| 造价（标准基础值） | **30 天宫合金**（纯合金，工作量 3,000、建造技能 4、耐久 400） |
+| 研究门槛 | **天宫超导储能环**（`TiangongSuperconductingRingTech`，中文名与建筑一致）：前置 `TiangongPowerSupplyTech`，**1,100 研究点**，任意研究台可研究，页签 `TiangongTechTab`，坐标 `(5, 1.5)` |
+| 交易与打包 | `tradeability = None`、空 `<minifiedDef />`（配空 `<thingCategories Inherit="false" />`） |
+
+> **1.7 API 核实说明**：RimWorld 1.7 程序集中**不存在 `CompPowerStorage` 类型**。原版电池使用 `CompProperties_Battery`（继承 `CompProperties_Power`，字段为 `storedEnergyMax`、`efficiency` 及父类的 `shortCircuitInRain`、`transmitsPower` 等），默认 `compClass` 即为 `RimWorld.CompPowerBattery`。储能环显式写出 `Class="CompProperties_Battery"` 与 `<compClass>CompPowerBattery</compClass>`，并在原生测试中验证解析与组件行为。
+
+## 模块 03 · 天宫合金与专属熔炉
 
 ### 天宫合金（`TiangongAlloy`）
 
@@ -78,7 +94,7 @@
 - 采用原版 `DestroyWeapon` 式的**纯销毁结构**（无 `<products>` 节点）：每批消耗 **10 天宫合金**、工作量 **300**，不产出任何材料，因此不会被拿来套取利润。
 - 支持原版所有账单数量设置，例如设成“永久”或“直到库存达到 X”来维持合金储备上限。
 
-## 模块 03 · 天宫档案终端（`TiangongArchiveTerminal`）
+## 模块 04 · 天宫档案终端（`TiangongArchiveTerminal`）
 
 | 项目 | 数值 |
 | --- | --- |
@@ -102,14 +118,14 @@
 
 在 **Options → Mod settings → 天宫科技** 中选择新殖民地的默认难度。每个殖民地会在创建（或旧存档首次载入）时锁定自己的难度，之后修改全局设置不会改变当前存档。
 
-| 预设 | 合金用量倍率 | 拆除返还 | 熔炉 / 电池 / 终端造价（合金） |
+| 预设 | 合金用量倍率 | 拆除返还 | 熔炉 / 电源 / 储能环 / 终端造价（合金） |
 | --- | ---: | ---: | --- |
-| 轻松 | 50% | 100% | 5 / 10 / 20 |
-| 标准（默认） | 100% | 75% | 10 / 20 / 40 |
-| 硬核 | 200% | 50% | 20 / 40 / 80 |
+| 轻松 | 50% | 100% | 5 / 10 / 15 / 20 |
+| 标准（默认） | 100% | 75% | 10 / 20 / 30 / 40 |
+| 硬核 | 200% | 50% | 20 / 40 / 60 / 80 |
 | 自定义 | 10%–500%（默认 100%） | 0%–100%（默认 75%） | 向上取整且至少 1 |
 
-- **造价计算**：`基础合金数 × 材料倍率` 向上取整（至少 1）。`TiangongDefTuner` 缓存了不可变的 XML 基础造价快照，反复切换不会叠乘。三座建筑的合金基础值都是偶数，50% / 100% / 200% 下全部正好整除。
+- **造价计算**：`基础合金数 × 材料倍率` 向上取整（至少 1）。`TiangongDefTuner` 缓存了不可变的 XML 基础造价快照，反复切换不会叠乘。四座建筑的基础合金值（10 / 20 / 30 / 40）都是偶数，50% 下正好整除。
 - **拆除返还**：原版按 `当前造价 × 返还比例` 调用 `RoundRandom` 概率取整，封顶不超过造价。由于合金价值为 0 且不可交易，轻松 100% 全额返还也不可能刷钱。
 - **不变的部分**：建造工作量、熔炼配方（不按难度缩放）、电池 8,000 W 发电/美观/不可燃、终端研究加成均固定。
 - **旧存档兼容**：1.0.26 及更早锁定钢铁数的存档会按旧基准换算为材料倍率；1.2.0 存档沿用已锁定的 `lockedMaterialPercent` 与 `lockedRefundPercent`。旧存档首次载入 1.3.0 时也会自动解锁「天宫合金冶炼」；开局赠送熔炉的标记（`starterAlloyFurnaceSpawned`）在旧存档上首次运行时会尝试补放一台（若找不到合适空地则下次读档再试），已有标记后不重复放置。
@@ -123,7 +139,8 @@
       └── 解锁专属天宫合金熔炉上的「熔炼天宫合金」配方
 
 原版电力 Electricity + 天宫合金冶炼
-      └── 天宫聚能电源（800 研究点，任意研究台）──→ 解锁建造天宫聚能电源（「电力」分类）
+      └── 天宫聚能电源（800 研究点，任意研究台，坐标 2.5,1.5）──→ 解锁建造天宫聚能电源（「电力」分类）
+              └── 天宫超导储能环（1,100 研究点，任意研究台，坐标 5,1.5，前置 TiangongPowerSupplyTech）──→ 解锁建造天宫超导储能环
 
 微电子基础（原版前置） + 天宫合金冶炼（2,400 研究点，高级研究台） ──→ 天宫档案终端 ──→ 解锁建造档案终端
 ```
@@ -144,27 +161,44 @@
 - 目标版本：RimWorld **1.7**（已按本机 1.7.5041 rev1065 的原版 XML 与程序集核对）。
 - 不覆盖任何原版定义：所有新增内容都是独立 `defName`（与原版 `10,532` 个定义比对无重名）。
 - **唯一**的原版 XML 改动通过标准补丁 `Patches/TiangongResearchBenchFacilities.xml`（`PatchOperationAdd`）完成：向 `HiTechResearchBench` 的可连接设施列表**追加** `TiangongArchiveTerminal`，保留原有的 `MultiAnalyzer`。
-- 不使用原版电熔炉、不加 `recipeUsers` 补丁；C# 程序集不使用 Harmony，仅调整本 Mod 三座建筑的 `costList` 与 `resourcesFractionWhenDeconstructed`。
+- 不使用原版电熔炉、不加 `recipeUsers` 补丁；C# 程序集不使用 Harmony，仅调整本 Mod 四座建筑（熔炉、聚能电源、超导储能环、档案终端）的 `costList` 与 `resourcesFractionWhenDeconstructed`。
 - 移除 Mod 前建议先拆除已建造的天宫建筑并处理库存中的天宫合金。
 
 ## 开发目录结构
 
-- `About/`：`About.xml`（`1.3.0`）、`Preview.png`（四模块卡片）、`ModIcon.png`。
-- `Assemblies/TiangongTech.dll`：编译后的程序集（版本 `1.3.0.0`，C# 命名空间 `TiangongTech`）。
-- `Defs/`：聚能电源、合金熔炉、档案终端、天宫合金、熔炼配方、研究与页签定义。
+- `About/`：`About.xml`（`1.4.0`）、`Preview.png`（五模块卡片，1234×500）、`ModIcon.png`。
+- `Assemblies/TiangongTech.dll`：编译后的程序集（版本 `1.4.0.0`，C# 命名空间 `TiangongTech`）。
+- `Defs/`：聚能电源、超导储能环、合金熔炉、档案终端、天宫合金、熔炼配方、研究与页签定义。
 - `Patches/`：高级研究台设施连接补丁。
 - `Languages/`：简体中文与英文本地化（ThingDef、RecipeDef、ResearchProjectDef、ResearchTabDef、设置页与配方计量 Keyed 文本）。
-- `Textures/`：电池贴图（128×128）、合金图标（128×128）、终端贴图（256×256）、合金熔炉贴图（256×256），全部由 `Tools/generate_assets.py` 程序绘制。
+- `Textures/`：聚能电源贴图（128×128）、合金图标（128×128）、超导储能环贴图（256×256）、终端贴图（256×256）、合金熔炉贴图（256×256），全部由 `Tools/generate_assets.py` 程序绘制（内置卡片中英文像素宽度断言）。
 - `Source/TiangongTech/`：C# 源码与 `TiangongTech.csproj`（仅开发目录，不进运行包）。
-- `Tools/`：素材生成、离线校验与打包脚本（游戏运行不需要）。
+- `Tools/`：素材生成、离线校验、一键检查（`run_checks.ps1`）与打包脚本（游戏运行不需要）。
 
 ## 离线校验与构建
+
+### 一键检查脚本（推荐）
+
+`Tools/run_checks.ps1` 会自动定位 `.build-tools/.dotnet` 本地 .NET 10 SDK（或系统 SDK 10；加 `-InstallSdk` 可用 Python 自动下载解压官方 SDK），隔离 `DOTNET_ROOT`/`NUGET_PACKAGES` 等环境变量后编译 C#、以 `-X utf8 -W error` 跑 `validate_mod.py`，并在 `.build-tools/` 下编译运行临时原生测试工程（结束后自动删除该测试工程，保留 SDK 缓存）。脚本已保存为带 BOM 的 UTF-8，兼容 Windows PowerShell 5.1：
+
+```powershell
+# 在仓库根目录执行（Windows PowerShell 或 PowerShell 7 均可）：
+powershell -ExecutionPolicy Bypass -File TiangongTech/Tools/run_checks.ps1
+# 三目录同步后，一次校验开发目录、工坊目录与游戏 Mods 目录：
+powershell -ExecutionPolicy Bypass -File TiangongTech/Tools/run_checks.ps1 -ValidateAllTargets
+# 本地尚无 .build-tools/.dotnet 时自动下载 SDK：
+powershell -ExecutionPolicy Bypass -File TiangongTech/Tools/run_checks.ps1 -InstallSdk
+```
+
+可选参数：`-GameRoot <路径>`、`-PythonPath <python.exe>`、`-ExtraModRoots <目录数组>`、`-SkipBuild`、`-SkipNativeTests`。
+
+### 手动命令
 
 ```powershell
 python Tools/generate_assets.py
 python Tools/validate_mod.py .
 python Tools/validate_mod.py ..\TiangongTech_Workshop
-python Tools/package.py
+python Tools/package.py --out <临时目录>
 dotnet build Source/TiangongTech/TiangongTech.csproj -c Release
 ```
 
@@ -172,12 +206,10 @@ dotnet build Source/TiangongTech/TiangongTech.csproj -c Release
 
 已通过的离线验证：
 
-- Python 离线校验（含 `-W error`）：定义字段、禁交易/不可打包标记、合金 MarketValue=0 与 Archonexus=0、纯合金造价、熔炉无耗电组件与专属配方、6 种矿物过滤、`ingredientValueGetterClass` 完整类名、研究页签与前置、补丁 XPath、双语文本键完整性与无孤儿键、贴图尺寸与透明边距、预览图文字宽度、`defName` 与原版引用存在性。
-- 游戏原生解析器与补丁测试：在测试进程中将程序集注册进真实 `ModContentPack`/`LoadedModManager` 后，原版 `GenTypes.GetTypeInAnyAssembly` 能按完整类名找到 `TiangongTech.TiangongAlloyValueGetter`；用 `DirectXmlToObjectNew` 成功反序列化全部自定义 Def；`ingredientValueGetterClass` 字段正确解析为自定义 `Type` 且 `RecipeDef.IngredientValueGetter` 成功实例化；`PatchOperationAdd` 在内存中对原版 `HiTechResearchBench` 应用成功。
-- 原生 `IngredientCount.CountRequiredOfFor` 实测：以真实市场价值（9 / 1.9 / 6 / 1 / 10 / 5）计算，6 种矿物消耗量精确为 **2 / 10 / 3 / 18 / 2 / 4**。
-- 程序集与 `DefDatabase` 实测：版本号 `1.3.0.0`；把熔炉、聚能电源、档案终端放入真实 `DefDatabase<ThingDef>` 后反复调用 `TiangongDefTuner.Apply()`，轻松（5/10/20，返还 1.0）、标准（10/20/40，0.75）、硬核（20/40/80，0.5）、自定义 75%/60%（15/30/8，0.6）及切回轻松无叠乘全部通过。
+- Python 离线校验（含 `-W error`）：定义字段、禁交易/不可打包标记、合金 MarketValue=0 与 Archonexus=0、纯合金造价、熔炉无耗电组件与专属配方、6 种矿物过滤、`ingredientValueGetterClass` 完整类名、研究页签与前置、研究坐标非负且不重叠、补丁 XPath、双语文本键完整性与无孤儿键、贴图尺寸与透明边距、预览图尺寸、**所有含 `<recipes>` 的 `Building_WorkTable` 必须出现在某个 `WorkGiverDef` 的 `fixedBillGiverDefs` 中**（已做人为移除 WorkGiver 的负例测试确认拦截）、`defName` 与原版引用存在性。
+- 游戏原生解析器与测试（`run_checks.ps1` 自动在 `.build-tools` 下编译 .NET 10 测试工程运行）：将 `TiangongTech.dll` 注册进真实 `ModContentPack`/`GenTypes` 后，`DirectXmlToObjectNew.DefFromNodeNew` 成功反序列化全部 **13 个**自定义 Def 并通过 `DirectXmlCrossRefLoader` 解析跨引用；原生 `CompProperties_Battery` 解析为 `CompPowerBattery`（容量 20,000 Wd、效率 0.95、`shortCircuitInRain=false`、`transmitsPower=true`），普通 `Building` 实例（非 `Building_Battery`）具备 95% 效率充放（`AddEnergy(1000)` 增加 950 Wd、`DrawPower` 瞬时放电）且非发电组件；新研究 `TiangongSuperconductingRingTech`（1,100 点、前置解析为 `TiangongPowerSupplyTech` 实例、任意研究台、坐标不重叠）断言通过；`WorkGiverDef.Worker` 实例化为 `WorkGiver_DoBill`、`RecipeDef.IngredientValueGetter` 实例化为 `TiangongAlloyValueGetter`；程序集版本 `1.4.0.0` 下四座建筑（熔炉/电源/储能环/终端）在轻松（5/10/15/20，返还 1.0）、标准（10/20/30/40，0.75）、硬核（20/40/60/80，0.5）、自定义 75%/60%（8/15/23/30，0.6）及切回轻松反复 `Apply` 的防叠乘测试全部通过。
 
-**尚未人工实机验证**：真实游戏界面中的研究页签坐标排版、熔炉账单页混合矿物显示与小人取料、开局赠送熔炉落点、终端连线与增益生效、存读档轮次仍需在 RimWorld 1.7 中运行确认。
+**尚未人工实机验证**：真实游戏界面中的研究页签坐标排版、超导储能环接入电网后的充放曲线与检查面板显示、熔炉账单页混合矿物显示与小人取料、开局赠送熔炉落点、终端连线与增益生效、存读档轮次仍需在 RimWorld 1.7 中运行确认。
 
 ## 后续开发规划与 1.7 避坑清单
 

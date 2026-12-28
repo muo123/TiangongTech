@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Offline checks for Tiangong Tech (1.3.0 closed-loop alloy system).
+"""Offline checks for Tiangong Tech (closed-loop alloy system + superconducting ring).
 
 Validates metadata, XML values, non-trading flags, pure-alloy building costs,
-the dedicated alloy furnace and value-ratio recipe, starting-tech research setup,
-the research-bench facility patch, bilingual localisation, textures, and
-defName/reference collisions against installed RimWorld 1.7.
+the dedicated alloy furnace and value-ratio recipe, the superconducting storage
+ring (vanilla 1.7 CompProperties_Battery + CompPowerBattery, non-explosive),
+starting-tech and storage research setup, WorkGiver coverage of all worktables
+with recipes, the research-bench facility patch, bilingual localisation, textures,
+and defName/reference collisions against installed RimWorld 1.7.
 """
 
 from __future__ import annotations
@@ -23,6 +25,8 @@ DEF_NAME = "TiangongPowerSupply"
 ALLOY_DEF = "TiangongAlloy"
 TERMINAL_DEF = "TiangongArchiveTerminal"
 FURNACE_DEF = "TiangongAlloyFurnace"
+RING_DEF = "TiangongSuperconductingRing"
+RING_RESEARCH = "TiangongSuperconductingRingTech"
 RECIPE_DEF = "Make_TiangongAlloy"
 DESTROY_RECIPE_DEF = "Destroy_TiangongAlloy"
 TAB_DEF = "TiangongTechTab"
@@ -31,7 +35,7 @@ BATTERY_RESEARCH = "TiangongPowerSupplyTech"
 MOD_NAME = "天宫科技"
 PACKAGE_ID = "muo.tiangong.tech"
 AUTHOR = "muo"
-MOD_VERSION = "1.3.0"
+MOD_VERSION = "1.4.0"
 EXPECTED_POWER_WATTS = 8000.0
 EXPECTED_BEAUTY = 50.0
 EXPECTED_WORK = 2400.0
@@ -41,6 +45,10 @@ EXPECTED_MINERALS = ["Plasteel", "Steel", "Uranium", "Silver", "Gold", "Jade"]
 EXPECTED_BATTERY_COST = {ALLOY_DEF: 20.0}
 EXPECTED_TERMINAL_COST = {ALLOY_DEF: 40.0}
 EXPECTED_FURNACE_COST = {ALLOY_DEF: 10.0}
+EXPECTED_RING_COST = {ALLOY_DEF: 30.0}
+EXPECTED_RING_CAPACITY = 20000.0
+EXPECTED_RING_EFFICIENCY = 0.95
+EXPECTED_RING_RESEARCH_COST = 1100.0
 BENCH_PATCH_XPATH = '/Defs/ThingDef[defName="HiTechResearchBench"]/comps/li[@Class="CompProperties_AffectedByFacilities"]/linkableFacilities'
 
 SETTINGS_KEYS = {
@@ -182,9 +190,10 @@ def validate_localisation(root: Path) -> dict[str, object]:
         alloy_loc = parse_language_file(def_root / "ThingDef" / "TiangongAlloy.xml", {ALLOY_DEF + s for s in (".label", ".description")}, f"{language} alloy")
         terminal_loc = parse_language_file(def_root / "ThingDef" / "TiangongArchiveTerminal.xml", {TERMINAL_DEF + s for s in (".label", ".description")}, f"{language} terminal")
         furnace_loc = parse_language_file(def_root / "ThingDef" / "TiangongAlloyFurnace.xml", {FURNACE_DEF + s for s in (".label", ".description")}, f"{language} furnace")
+        ring_loc = parse_language_file(def_root / "ThingDef" / "TiangongSuperconductingRing.xml", {RING_DEF + s for s in (".label", ".description")}, f"{language} superconducting ring")
 
         # Vanilla-style prose: item and recipe descriptions use lore/appearance prose, not meta tradeability flags or numeric values.
-        for prefix, loc in ((DEF_NAME, battery_loc), (ALLOY_DEF, alloy_loc), (TERMINAL_DEF, terminal_loc), (FURNACE_DEF, furnace_loc)):
+        for prefix, loc in ((DEF_NAME, battery_loc), (ALLOY_DEF, alloy_loc), (TERMINAL_DEF, terminal_loc), (FURNACE_DEF, furnace_loc), (RING_DEF, ring_loc)):
             desc = text_of(loc, prefix + ".description")
             require_clean_prose(desc, f"{language} {prefix}.description")
         recipe_file_loc = parse_xml(def_root / "RecipeDef" / "TiangongRecipes.xml")
@@ -193,10 +202,11 @@ def validate_localisation(root: Path) -> dict[str, object]:
 
         if language == "ChineseSimplified":
             require(text_of(alloy_loc, f"{ALLOY_DEF}.label") == "天宫合金", "Chinese alloy label")
+            require(text_of(ring_loc, f"{RING_DEF}.label") == "天宫超导储能环", "Chinese superconducting ring label")
 
         recipe_expected_tags = {f"{rk}{sfx}" for rk in (RECIPE_DEF, DESTROY_RECIPE_DEF) for sfx in (".label", ".description", ".jobString")}
         parse_language_file(def_root / "RecipeDef" / "TiangongRecipes.xml", recipe_expected_tags, f"{language} recipe")
-        parse_language_file(
+        research_loc = parse_language_file(
             def_root / "ResearchProjectDef" / "TiangongResearch.xml",
             {
                 f"{METALLURGY_RESEARCH}.label", f"{METALLURGY_RESEARCH}.description", f"{METALLURGY_RESEARCH}.generalRules.rulesStrings",
@@ -204,9 +214,13 @@ def validate_localisation(root: Path) -> dict[str, object]:
                 f"{TERMINAL_DEF}.discoveredLetterTitle", f"{TERMINAL_DEF}.discoveredLetterText",
                 f"{BATTERY_RESEARCH}.label", f"{BATTERY_RESEARCH}.description", f"{BATTERY_RESEARCH}.generalRules.rulesStrings",
                 f"{BATTERY_RESEARCH}.discoveredLetterTitle", f"{BATTERY_RESEARCH}.discoveredLetterText",
+                f"{RING_RESEARCH}.label", f"{RING_RESEARCH}.description", f"{RING_RESEARCH}.generalRules.rulesStrings",
+                f"{RING_RESEARCH}.discoveredLetterTitle", f"{RING_RESEARCH}.discoveredLetterText",
             },
             f"{language} ResearchProjectDef",
         )
+        if language == "ChineseSimplified":
+            require(text_of(research_loc, f"{RING_RESEARCH}.label") == "天宫超导储能环", "Chinese ring research label must match building label")
         parse_language_file(def_root / "ResearchTabDef" / "TiangongResearch.xml", {f"{TAB_DEF}.label", f"{TAB_DEF}.generalTitle", f"{TAB_DEF}.generalDescription"}, f"{language} ResearchTabDef")
 
         parse_language_file(
@@ -221,13 +235,13 @@ def validate_localisation(root: Path) -> dict[str, object]:
         for node in list(settings_root) + list(recipe_keyed):
             require((node.text or "").strip() != "", f"{language} empty Keyed text: {node.tag}")
 
-        allowed_prefixes = {DEF_NAME, ALLOY_DEF, TERMINAL_DEF, FURNACE_DEF}
+        allowed_prefixes = {DEF_NAME, ALLOY_DEF, TERMINAL_DEF, FURNACE_DEF, RING_DEF}
         for thing_file in (def_root / "ThingDef").glob("*.xml"):
             for child in parse_xml(thing_file):
                 prefix = child.tag.split(".")[0]
                 require(prefix in allowed_prefixes, f"{language}: orphan ThingDef localisation key {child.tag}")
 
-        counts[language] = {"thingKeys": 8, "settingsKeys": len(SETTINGS_KEYS), "recipeKeyedKeys": len(RECIPE_KEYED_KEYS)}
+        counts[language] = {"thingKeys": 10, "settingsKeys": len(SETTINGS_KEYS), "recipeKeyedKeys": len(RECIPE_KEYED_KEYS)}
     return counts
 
 
@@ -339,12 +353,55 @@ def validate_furnace(thing: ET.Element, root: Path) -> dict[str, object]:
     return check_rgba_texture(root / "Textures" / (tex + ".png"), (256, 256), "furnace")
 
 
+def validate_ring(thing: ET.Element, root: Path) -> dict[str, object]:
+    require(thing.attrib.get("ParentName") == "BuildingBase", "ring ParentName must be BuildingBase")
+    require_nontradeable_unminified_thing(thing, "ring", True)
+    # Plain Verse.Building, NOT Building_Battery: in 1.7 all wick/explosion logic lives on Building_Battery.
+    require(text_of(thing, "thingClass") == "Building", "ring thingClass must be plain Building (no Building_Battery explosion logic)")
+    require(text_of(thing, "designationCategory") == "Power", "ring designationCategory must be Power")
+    require(text_of(thing, "tickerType") == "Normal", "ring tickerType must be Normal (CompPowerBattery ticks self-discharge)")
+    require(int(text_of(thing, "uiOrder")) == 2026, "ring uiOrder 2026 (next to TiangongPowerSupply 2025)")
+    require(parse_pair(text_of(thing, "size"), "ring size") == (2.0, 2.0), "ring must be 2x2")
+    require(thing.find("recipes") is None, "ring is a storage building, not a workbench with recipes")
+
+    stat_bases = thing.find("statBases")
+    require(float(text_of(stat_bases, "Beauty")) == EXPECTED_BEAUTY, f"ring Beauty must be {EXPECTED_BEAUTY:g} (restrained, matches TiangongPowerSupply)")
+    require(float(text_of(stat_bases, "Flammability")) == 0.0, "ring Flammability must be 0 (non-flammable)")
+    require(float(text_of(stat_bases, "WorkToBuild")) == 3000.0, "ring WorkToBuild 3000")
+    require(float(text_of(thing, "resourcesFractionWhenDeconstructed")) == EXPECTED_REFUND_FRACTION, "ring XML refund 0.75")
+    require(int(text_of(thing, "constructionSkillPrerequisite")) == 4, "ring constructionSkillPrerequisite 4")
+    require([li.text.strip() for li in thing.findall("researchPrerequisites/li")] == [RING_RESEARCH], "ring researchPrerequisite must be TiangongSuperconductingRingTech")
+    costs = child_map(thing, "costList")
+    require(costs == EXPECTED_RING_COST, f"ring must cost only TiangongAlloy 30, got {costs}")
+
+    # Vanilla 1.7 storage: CompProperties_Battery + RimWorld.CompPowerBattery (CompPowerStorage does not exist in 1.7).
+    comps = thing.findall("comps/li")
+    require(len(comps) == 1 and comps[0].attrib.get("Class") == "CompProperties_Battery", "ring must have exactly one CompProperties_Battery comp")
+    comp = comps[0]
+    require(text_of(comp, "compClass") == "CompPowerBattery", "ring compClass must be vanilla 1.7 CompPowerBattery")
+    require(float(text_of(comp, "storedEnergyMax")) == EXPECTED_RING_CAPACITY, f"ring storedEnergyMax must be {EXPECTED_RING_CAPACITY:g} Wd")
+    require(float(text_of(comp, "efficiency")) == EXPECTED_RING_EFFICIENCY, f"ring efficiency must be {EXPECTED_RING_EFFICIENCY}")
+    require(text_of(comp, "shortCircuitInRain").lower() == "false", "ring shortCircuitInRain must be false (no rain short-circuit)")
+    require(text_of(comp, "transmitsPower").lower() == "true", "ring transmitsPower must be true (matches vanilla Battery)")
+
+    serialized = ET.tostring(thing, encoding="unicode")
+    for forbidden in ("Building_Battery", "Explosion", "CompProperties_Breakdownable", "CompProperties_Power"):
+        require(forbidden not in serialized, f"ring XML must not contain {forbidden} (no explosion/breakdown/plant trader risk)")
+
+    tex = text_of(thing.find("graphicData"), "texPath")
+    return check_rgba_texture(root / "Textures" / (tex + ".png"), (256, 256), "superconducting ring")
+
+
 def validate_research_and_patch(root: Path, tab: ET.Element, projects: dict[str, ET.Element]) -> None:
     text_of(tab, "label"); text_of(tab, "generalTitle"); text_of(tab, "generalDescription")
     # Vanilla ResearchProjectDef.ConfigErrors rejects researchViewX/researchViewY < 0 (default -1 = unset).
+    seen_coords: dict[tuple[float, float], str] = {}
     for pname, pnode in projects.items():
         rx, ry = pnode.find("researchViewX"), pnode.find("researchViewY")
         require(rx is not None and ry is not None and float(rx.text) >= 0 and float(ry.text) >= 0, f"research {pname} researchViewX/Y must be set and >= 0")
+        coords = (float(rx.text), float(ry.text))
+        require(coords not in seen_coords, f"research {pname} overlaps researchView coordinate {coords} of {seen_coords.get(coords)}")
+        seen_coords[coords] = pname
     met = projects[METALLURGY_RESEARCH]
     require(float(text_of(met, "baseCost")) == 1200.0, "metallurgy baseCost 1200")
     prereq = met.find("prerequisites")
@@ -363,6 +420,13 @@ def validate_research_and_patch(root: Path, tab: ET.Element, projects: dict[str,
     require([li.text.strip() for li in term.findall("prerequisites/li")] == ["MicroelectronicsBasics", METALLURGY_RESEARCH], "terminal research prerequisites")
     require(text_of(term, "requiredResearchBuilding") == "HiTechResearchBench" and text_of(term, "tab") == TAB_DEF, "terminal research building/tab")
 
+    ring_r = projects[RING_RESEARCH]
+    require(float(text_of(ring_r, "baseCost")) == EXPECTED_RING_RESEARCH_COST, "superconducting ring research baseCost 1100")
+    require([li.text.strip() for li in ring_r.findall("prerequisites/li")] == [BATTERY_RESEARCH], "ring research prerequisites must be TiangongPowerSupplyTech")
+    require(text_of(ring_r, "tab") == TAB_DEF, "ring research tab must be TiangongTechTab")
+    require(ring_r.find("requiredResearchBuilding") is None, "ring research must be available at any research bench")
+    require(ring_r.find("tags") is None, "ring research must NOT have starting tags")
+
     patch_root = parse_xml(root / "Patches" / "TiangongResearchBenchFacilities.xml")
     ops = patch_root.findall("Operation")
     require(patch_root.tag == "Patch" and len(ops) == 1 and ops[0].attrib.get("Class") == "PatchOperationAdd", "expected single PatchOperationAdd")
@@ -377,7 +441,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     require(name == MOD_NAME and author == AUTHOR and package_id == PACKAGE_ID and mod_version == MOD_VERSION, f"About metadata mismatch: {name} {author} {package_id} {mod_version}")
     require([(li.text or "").strip() for li in about.findall("supportedVersions/li")] == ["1.7"], "supportedVersions must be ['1.7']")
     desc = text_of(about, "description")
-    for needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "8,000 W", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
+    for needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "30 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "8,000 W", "20,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
         require(needle in desc, f"About description missing {needle!r}")
 
     with Image.open(root / "About" / "Preview.png") as p:
@@ -395,15 +459,34 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
             require(target is not None and dn not in target, f"unexpected or duplicate {node.tag} {dn}")
             target[dn] = node
 
-    require(set(things) == {DEF_NAME, ALLOY_DEF, TERMINAL_DEF, FURNACE_DEF}, f"ThingDefs mismatch: {sorted(things)}")
-    require(set(recipes) == {RECIPE_DEF, DESTROY_RECIPE_DEF} and set(tabs) == {TAB_DEF} and set(projects) == {METALLURGY_RESEARCH, TERMINAL_DEF, BATTERY_RESEARCH}, "non-ThingDef sets mismatch")
+    require(set(things) == {DEF_NAME, ALLOY_DEF, TERMINAL_DEF, FURNACE_DEF, RING_DEF}, f"ThingDefs mismatch: {sorted(things)}")
+    require(set(recipes) == {RECIPE_DEF, DESTROY_RECIPE_DEF} and set(tabs) == {TAB_DEF} and set(projects) == {METALLURGY_RESEARCH, TERMINAL_DEF, BATTERY_RESEARCH, RING_RESEARCH}, "non-ThingDef sets mismatch")
     require(set(workgivers) == {"DoBillsTiangongAlloyFurnace"}, f"WorkGiverDefs mismatch: {sorted(workgivers)}")
     wg = workgivers["DoBillsTiangongAlloyFurnace"]
     require(text_of(wg, "giverClass") == "WorkGiver_DoBill" and text_of(wg, "workType") == "Crafting", "furnace WorkGiver must be WorkGiver_DoBill with Crafting workType")
     require([li.text.strip() for li in wg.findall("fixedBillGiverDefs/li")] == [FURNACE_DEF], "furnace WorkGiver fixedBillGiverDefs must list TiangongAlloyFurnace")
     require(text_of(wg.find("requiredCapacities"), "li") == "Manipulation", "furnace WorkGiver requires Manipulation")
 
+    # HARD RULE: every Building_WorkTable with <recipes> must appear in some WorkGiverDef's <fixedBillGiverDefs>
+    # (prevents the "Can't find a WorkGiver for a BillGiver" / nobody-can-use-the-worktable failure).
+    fixed_bill_givers: set[str] = set()
+    for wg_name, wg_node in workgivers.items():
+        gc = text_of(wg_node, "giverClass")
+        if gc in ("WorkGiver_DoBill", "RimWorld.WorkGiver_DoBill"):
+            for li in wg_node.findall("fixedBillGiverDefs/li"):
+                if (li.text or "").strip():
+                    fixed_bill_givers.add((li.text or "").strip())
+    worktables_with_recipes = [
+        name for name, node in things.items()
+        if (node.findtext("thingClass") or "").strip() == "Building_WorkTable"
+        and node.find("recipes") is not None and len(node.findall("recipes/li")) > 0
+    ]
+    require(worktables_with_recipes, "expected at least one Building_WorkTable with <recipes> (the alloy furnace)")
+    for wb_name in worktables_with_recipes:
+        require(wb_name in fixed_bill_givers, f"Building_WorkTable {wb_name} has <recipes> but is NOT listed in any WorkGiverDef fixedBillGiverDefs")
+
     battery_tex = validate_battery(things[DEF_NAME], root)
+    ring_tex = validate_ring(things[RING_DEF], root)
     for tname, tnode in things.items():
         require_clean_prose(text_of(tnode, "description"), f"XML ThingDef {tname} description")
     for rname, rnode in recipes.items():
@@ -416,11 +499,11 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     validate_research_and_patch(root, tabs[TAB_DEF], projects)
     loc_counts = validate_localisation(root)
 
-    # Source code consistency: TunedThingDefNames covers all three buildings and starting furnace class is present.
+    # Source code consistency: TunedThingDefNames covers all four alloy-cost buildings.
     src = root / "Source" / "TiangongTech"
     if src.is_dir():
         tuner_code = (src / "TiangongDefTuner.cs").read_text(encoding="utf-8")
-        for bname in (DEF_NAME, TERMINAL_DEF, FURNACE_DEF):
+        for bname in (DEF_NAME, RING_DEF, TERMINAL_DEF, FURNACE_DEF):
             require(f'"{bname}"' in tuner_code, f"TiangongDefTuner.cs missing {bname} in TunedThingDefNames")
         require((src / "TiangongAlloyValueGetter.cs").is_file(), "TiangongAlloyValueGetter.cs missing")
 
@@ -440,6 +523,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     if csproj_path is not None and csproj_path.is_file():
         csproj_text = csproj_path.read_text(encoding="utf-8")
         require("<AssemblyName>TiangongTech</AssemblyName>" in csproj_text, "csproj AssemblyName must be TiangongTech")
+        require(f"<Version>{MOD_VERSION}</Version>" in csproj_text and f"<AssemblyVersion>{MOD_VERSION}.0</AssemblyVersion>" in csproj_text, f"csproj Version/AssemblyVersion must match About/validator MOD_VERSION {MOD_VERSION}")
     require({i.relative_to(root).parts[0] for i in runtime_files} == {"About", "Defs", "Languages", "Textures", "Assemblies", "Patches"}, "unexpected top-level runtime dirs")
 
     installed = (game_root / "Version.txt").read_text(encoding="utf-8-sig").strip()
@@ -447,6 +531,10 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     official_names = official_definition_names(game_root)
     our_defnames = set(things) | set(recipes) | set(tabs) | set(projects) | set(workgivers)
     require(all(dn not in official_names for dn in our_defnames), "defName collision with official definitions")
+    for tname, tnode in things.items():
+        for rli in tnode.findall("recipes/li"):
+            rref = (rli.text or "").strip()
+            require(rref in recipes or rref in official_names, f"ThingDef {tname} references unknown recipe {rref}")
 
     vanilla_refs = {
         "Steel", "Plasteel", "Uranium", "Silver", "Gold", "Jade", "SmeltingSpeed", "Smelt", "Recipe_Smelt", "Metal_Drop",
@@ -467,7 +555,9 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
 
     return {
         "name": name, "modVersion": mod_version, "packageId": package_id, "installedGame": installed,
-        "closedLoop": "Pure TiangongAlloy costs (battery 20, terminal 40, furnace 10); untradeable, non-minifiable, value 0 alloy",
+        "closedLoop": "Pure TiangongAlloy costs (power 20, ring 30, terminal 40, furnace 10); untradeable, non-minifiable, value 0 alloy",
+        "superconductingRing": f"2x2 CompProperties_Battery + CompPowerBattery ({EXPECTED_RING_CAPACITY:g} Wd, eff {EXPECTED_RING_EFFICIENCY}, shortCircuitInRain=false, plain Building no-explosion, Beauty 50), research {RING_RESEARCH} (prereq {BATTERY_RESEARCH}, cost {EXPECTED_RING_RESEARCH_COST:g})",
+        "workGiverCoverage": f"{len(worktables_with_recipes)} Building_WorkTable(s) with recipes covered by WorkGiver fixedBillGiverDefs",
         "alloyRecipe": "6 minerals by market value (target value 18 -> 2 alloy), only on TiangongAlloyFurnace, NOT ElectricSmelter",
         "startingSetup": "TiangongAlloySmelting auto-completed + 1 free TiangongAlloyFurnace spawned near PlayerStartSpot (saved flags)",
         "facilityLink": "HiTechResearchBench linkableFacilities += TiangongArchiveTerminal",
