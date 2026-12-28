@@ -14,8 +14,8 @@
     powershell -ExecutionPolicy Bypass -File TiangongTech/Tools/run_checks.ps1
 
 .EXAMPLE
-    # 三目录同步完成后，一并校验开发目录、工坊目录和游戏 Mods 目录：
-    powershell -ExecutionPolicy Bypass -File TiangongTech/Tools/run_checks.ps1 -ValidateAllTargets
+    # 先一键同步到游戏 Mods 目录（游戏运行与工坊上传共用），再一并校验：
+    powershell -ExecutionPolicy Bypass -File TiangongTech/Tools/run_checks.ps1 -SyncTargets -ValidateAllTargets
 
 .EXAMPLE
     # 本机尚未准备 .build-tools/.dotnet 时，自动下载并解压官方 .NET 10 SDK：
@@ -26,6 +26,7 @@ param(
     [string]$GameRoot = 'D:\Steam\steamapps\common\RimWorld',
     [string]$PythonPath,
     [switch]$ValidateAllTargets,
+    [switch]$SyncTargets,
     [string[]]$ExtraModRoots = @(),
     [switch]$SkipBuild,
     [switch]$SkipNativeTests,
@@ -193,14 +194,20 @@ try {
         throw "Assemblies 目录必须且只能包含 TiangongTech.dll，当前为：$($dlls.Name -join ', ')"
     }
 
+    if ($SyncTargets) {
+        Write-Host "[Sync] 从 TiangongTech/ 同步 6 个运行目录到游戏 Mods 目录..."
+        $syncScript = Join-Path $toolsDir 'sync_targets.py'
+        Invoke-CheckedNative -FilePath $pythonExe -Arguments @('-X', 'utf8', '-B', $syncScript, '--game', $GameRoot) -FailureMessage "运行目录同步失败（sync_targets.py）" -CaptureOutput
+    }
+
     # 2. 离线校验器（不截断管道，保留完整输出与真实 exit code）
     Write-Host "[3/4] 运行离线校验器 validate_mod.py ..."
     $validator = Join-Path $toolsDir 'validate_mod.py'
     $targets = New-Object System.Collections.Generic.List[string]
     $targets.Add($modRoot)
     if ($ValidateAllTargets) {
-        $targets.Add((Join-Path $repoRoot 'TiangongTech_Workshop'))
-        $targets.Add((Join-Path $GameRoot 'Mods\TiangongTech'))
+        $gameModDir = Join-Path $GameRoot 'Mods\TiangongTech'
+        if (Test-Path -LiteralPath $gameModDir) { $targets.Add($gameModDir) }
     }
     foreach ($extra in $ExtraModRoots) { $targets.Add((Resolve-Path $extra).Path) }
 

@@ -74,8 +74,8 @@
 
 ## 仓库结构
 
-- [TiangongTech_Workshop](TiangongTech_Workshop)：可直接复制到 `RimWorld/Mods` 或用于 Steam 创意工坊上传的纯运行目录。
-- [TiangongTech](TiangongTech)：完整开发模块，包含相同的运行文件，以及 C# 源码、工具、开发文档与创意工坊文案。
+- [TiangongTech](TiangongTech)：**Git 跟踪的唯一 Mod 源目录**，包含全部 6 个运行子目录，以及 C# 源码、工具与开发文档（工坊物料文案统一在仓库根目录 [docs/workshop](docs/workshop) 下）。
+- 游戏本地目录 `RimWorld/Mods/TiangongTech`（不进 Git）：同时承担**游戏运行**与 **RimWorld 内置工坊上传器选择本地 Mod 上传**两种用途。每次改完源码后运行 `python TiangongTech/Tools/sync_targets.py` 即可把 `TiangongTech/` 的 6 个运行子目录同步过去（不会带入 `Source/`、`Tools/`，并自动保留 `About/PublishedFileId.txt` 以更新既有工坊物品 `3864154779`）。仓库内不再维护重复的 `TiangongTech_Workshop/` 副本。
   - [Source/TiangongTech](TiangongTech/Source/TiangongTech)：C# 源码与项目 `TiangongTech.csproj`（编译输出 `Assemblies/TiangongTech.dll`，命名空间 `TiangongTech`），包含 Mod 通用难度设置界面、材料倍率与返还比例、殖民地存档锁定与建筑定义调整、开局解锁科技/放置熔炉组件（`TiangongGameComponent`）、按价值换算的 `TiangongAlloyValueGetter`。
   - [Defs](TiangongTech/Defs) 与 [Patches](TiangongTech/Patches)：全部 XML 定义与设施连接补丁。
   - [Tools](TiangongTech/Tools)：素材生成、离线校验与打包脚本。
@@ -103,7 +103,9 @@ dotnet build TiangongTech/Source/TiangongTech/TiangongTech.csproj -c Release
 
 ```powershell
 python TiangongTech/Tools/generate_assets.py
-python TiangongTech/Tools/validate_mod.py TiangongTech_Workshop --game "D:\Steam\steamapps\common\RimWorld"
+# 一键同步到游戏 Mods 目录（游戏运行与工坊上传共用）
+python TiangongTech/Tools/sync_targets.py
+python TiangongTech/Tools/validate_mod.py "D:\Steam\steamapps\common\RimWorld\Mods\TiangongTech" --game "D:\Steam\steamapps\common\RimWorld"
 ```
 
 ## 开发状态

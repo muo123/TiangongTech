@@ -152,7 +152,7 @@
 ## 安装
 
 1. 关闭 RimWorld。
-2. 将纯运行目录 `TiangongTech_Workshop` 复制到游戏目录的 `Mods` 下（确保 `…\RimWorld\Mods\<文件夹>\About\About.xml` 存在）。
+2. 运行 `python Tools/sync_targets.py` 自动将 6 个纯运行子目录同步到游戏 `Mods\TiangongTech`（保留 `PublishedFileId.txt`，不含 `Source/`/`Tools/`）。RimWorld 内置工坊上传器直接从本地 `Mods` 目录选择 Mod 上传，因此上传时也使用这一份目录。
 3. 启动游戏，在 Mod 列表启用 **Tiangong Tech**（中文原名「天宫科技」，`packageId` 为 `muo.tiangong.tech`）。
 4. 把含 `Patches/`、`Assemblies/` 的整个文件夹一起复制。
 
@@ -197,7 +197,8 @@ powershell -ExecutionPolicy Bypass -File TiangongTech/Tools/run_checks.ps1 -Inst
 ```powershell
 python Tools/generate_assets.py
 python Tools/validate_mod.py .
-python Tools/validate_mod.py ..\TiangongTech_Workshop
+python Tools/sync_targets.py   # 一键同步 6 个运行目录到游戏 Mods\TiangongTech（工坊上传也从这里选）
+python Tools/validate_mod.py "D:\Steam\steamapps\common\RimWorld\Mods\TiangongTech"
 python Tools/package.py --out <临时目录>
 dotnet build Source/TiangongTech/TiangongTech.csproj -c Release
 ```
