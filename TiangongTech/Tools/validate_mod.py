@@ -550,7 +550,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
         # which the game creates inside Mods/<mod> on launch when the user has the game open.
         if rel.name.startswith("Assets.zip"):
             continue
-        if rel.parts[0] in {"Tools", "Source"} or rel.as_posix() == "README.md":
+        if rel.parts[0] in {"Tools", "Source"}:
             continue
         runtime_files.append(item)
     require(not any(i.suffix.lower() in {".exe", ".cs", ".pdb"} for i in runtime_files), "no exe/cs/pdb in runtime")

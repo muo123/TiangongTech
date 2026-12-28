@@ -17,7 +17,7 @@ from validate_mod import ValidationError, validate  # noqa: E402
 
 DEFAULT_GAME = r"D:\Steam\steamapps\common\RimWorld"
 ARCHIVE_ROOT = "TiangongTech"
-ALLOWED_TOP = {"About", "Assemblies", "Defs", "Languages", "Patches", "Textures", "Tools", "README.md"}
+ALLOWED_TOP = {"About", "Assemblies", "Defs", "Languages", "Patches", "Textures", "Tools"}
 EXCLUDED_PARTS = {"__pycache__", ".git", ".pytest_cache", ".mypy_cache"}
 
 
@@ -81,7 +81,6 @@ def build(out_dir: Path, game_root: Path) -> tuple[Path, Path]:
         "Languages/ChineseSimplified/Keyed/Tiangong_Settings.xml",
         "Languages/English/Keyed/Tiangong_Settings.xml",
         "Assemblies/TiangongTech.dll",
-        "README.md",
     }
     present = {item.relative_to(ROOT).as_posix() for item in files}
     missing = required - present
