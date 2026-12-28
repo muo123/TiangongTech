@@ -1,0 +1,90 @@
+[b]Tiangong Tech[/b]
+[i]Blueprints from a silent orbit[/i]
+
+[hr][/hr]
+
+[h2]A signal from a silent archive[/h2]
+
+Astronomers on the rimworlds once picked up a repeating narrowband signal on a dead frequency. It identified itself as Tiangong - an orbital research consortium circling an ice giant. It had no borders, no sovereign, no armies, only an indefatigable archive and thousands of technological blueprints prepared for different stages of civilization.
+
+Then Tiangong went silent. Nobody knows whether its engineers evacuated long ago, turned to stardust, or simply stopped answering. Yet the automated broadcast on that old frequency never truly stopped, like unsigned letters from afar falling onto the roofs of colonies that still look up at the stars.
+
+The colonists who followed the signal found that these blueprints explain "how" with great patience, yet rarely "why". They all obey one simple creed: light, heat, and metal itself should all endure in a cycle, rather than be casually exhausted.
+
+The foundational chapters of manufacturing and energy have now been deciphered. Your story begins with an electric-arc furnace that needs no grid power, and a dense blue alloy.
+
+[hr][/hr]
+
+[h2]Core loop: everything begins with Tiangong Alloy[/h2]
+
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongAlloy.png[/img]
+
+This mod uses a pure closed-loop crafting system: every Tiangong device is built only from Tiangong Alloy, costing no extra steel or components. The alloy has zero market value, is untradeable, never appears with traders or in quests, and all Tiangong buildings are untradeable and cannot be packed into minified crates - every power supply and terminal must be smelted and built by your own colony.
+
+[h2]Tiangong Alloy Furnace (free starter building)[/h2]
+
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongAlloyFurnace.png[/img]
+
+[list]
+[*][b]Zero-barrier start:[/b] Tiangong Alloy Smelting is researched from the start, and a finished furnace is automatically placed near your initial base - spawned once only, without overwriting nearby items.
+[*][b]Self-powered workbench:[/b] 2x2 footprint in the Production category, with a built-in self-sustaining arc core drawing 0 W; does not use the vanilla electric smelter. Extra furnaces cost only 10 Tiangong Alloy each (Standard cost).
+[*][b]Automatic market-value ratios:[/b] assigned to colonists under Crafting, with no crafting skill requirement and support for mixed mineral inputs. Each batch yields [b]2 Tiangong Alloy[/b], deducting minerals automatically by market value:
+[*]Plasteel 2 / Steel 10 / Uranium 3
+[*]Silver 18 / Gold 2 / Jade 4
+[*][b]Destroy surplus alloy:[/b] a separate destroy recipe on the Bills tab (10 alloy per batch, leaving no residue) lets you configure "maintain stock up to target count" so excess alloy never piles up endlessly.
+[/list]
+
+[h2]Tiangong Power Supply[/h2]
+
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongPowerSupply.png[/img]
+
+[list]
+[*][b]Continuous generation:[/b] 1x1 footprint, steadily outputs [b]8,000 W[/b] once connected to the grid; requires no fuel, stores no power, is non-flammable, and looks refined (Beauty +50).
+[*][b]Cost:[/b] 20 Tiangong Alloy standard base cost, 2,400 work to build, no construction skill requirement.
+[*][b]Unlock research:[/b] Tiangong Power Supply - prerequisites are vanilla Electricity and Tiangong Alloy Smelting; 800 research points, available at any research bench (in the Tiangong Tech research tab).
+[/list]
+
+[h2]Tiangong Superconducting Ring[/h2]
+
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongSuperconductingRing.png[/img]
+
+[list]
+[*][b]Large-capacity storage buffer:[/b] 2x2 footprint in the Power category, storing [b]2,000 Wd[/b] per unit at [b]95%[/b] charge efficiency (with only a tiny ~5 W inherent self-discharge), covering the power supply's lack of storage.
+[*][b]Instant charge and discharge:[/b] uses vanilla battery storage mechanics (no per-unit charge/discharge wattage cap); throughput is limited only by surplus grid power and remaining capacity, smoothing out load spikes and intermittent demand.
+[*][b]Completely safe:[/b] non-flammable, never short-circuits in rain, zero explosion mechanics, Beauty +50 (restrained metallic aesthetics). A custom inner-ring charge animation fills clockwise with stored charge (with an orbiting highlight arc when full); stored charge and efficiency are also shown in the inspect panel.
+[*][b]Cost:[/b] 30 Tiangong Alloy standard base cost, 3,000 work to build, Construction skill 4 required.
+[*][b]Unlock research:[/b] Tiangong Superconducting Ring - prerequisite is Tiangong Power Supply; 1,100 research points, available at any research bench (in the Tiangong Tech tab).
+[/list]
+
+[h2]Tiangong Archive Terminal[/h2]
+
+[img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongArchiveTerminal.png[/img]
+
+[list]
+[*][b]Research speed facility:[/b] 2x2 footprint; linked to a Hi-tech research bench it grants [b]+0.25 research speed[/b], stacking with Multi-analyzers (for a combined 1.35 research speed). It is a facility: researchers still work at the Hi-tech research bench itself.
+[*][b]Linking rules:[/b] within 8 cells of the Hi-tech research bench center with unobstructed line of sight; one terminal per bench; draws 500 W while active.
+[*][b]Cost:[/b] 40 Tiangong Alloy standard base cost, 5,000 work to build, Construction skill 6 required.
+[*][b]Unlock research:[/b] Tiangong Archive Terminal - prerequisites are Microelectronics Basics and Tiangong Alloy Smelting; 2,400 research points, researched at a Hi-tech research bench. Placed in the Production category.
+[/list]
+
+[h2]Universal difficulty settings (locked per colony)[/h2]
+
+Choose the difficulty in [b]Options -> Mod settings -> Tiangong Tech[/b] (Chinese UI label: 天宫科技) to scale alloy cost multipliers and deconstruction refund rates for all Tiangong buildings (Furnace, Power Supply, Superconducting Ring, Archive Terminal). Each colony locks its difficulty when created, so changing global settings later does not affect existing saves. Work to build and inherent generation/storage/research traits never change with difficulty.
+
+[list]
+[*][b]Easy:[/b] 50% alloy cost, 100% refund (costs 5 / 10 / 15 / 20 alloy for Furnace / Power Supply / Ring / Terminal)
+[*][b]Standard (default):[/b] 100% alloy cost, 75% refund (10 / 20 / 30 / 40 alloy)
+[*][b]Hardcore:[/b] 200% alloy cost, 50% refund (20 / 40 / 60 / 80 alloy)
+[*][b]Custom:[/b] independent sliders for 10%-500% alloy cost and 0%-100% deconstruction refund
+[/list]
+
+[h2]Compatibility and notes[/h2]
+
+[list]
+[*]Supports RimWorld 1.7; includes a lightweight C# assembly with no Harmony patch library, and no external mod or DLC dependencies.
+[*]Overwrites no vanilla definitions and does not touch the vanilla electric smelter; uses a single standard additive patch so the vanilla Hi-tech research bench recognizes the Archive Terminal, coexisting normally with Multi-analyzers.
+[*]Dedicated Tiangong Tech research tab; packageId is muo.tiangong.tech (package identifier in use since 1.3.0). In-game names, descriptions, research texts and settings are fully localized in both English and Simplified Chinese.
+[*]Current version [b]1.4.0[/b]: adds the Tiangong Superconducting Ring storage module and a new minimalist brand icon.
+[/list]
+
+[i]Energy is only the first layer. Deeper archives are still broadcasting quietly in orbit around the ice giant.[/i]

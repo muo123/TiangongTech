@@ -294,7 +294,7 @@ internal static class Program
         RuntimeHelpers.RunClassConstructor(asm.GetType("Verse.ModLister")!.TypeHandle);
 
         ModContentPack corePack = MakePack(asm, Path.Combine(gameDir, "Data", "Core"), "ludeon.rimworld", "Core", 0, true, new[] { asm });
-        ModContentPack modPack = MakePack(asm, modDir, "muo.tiangong.tech", "天宫科技", 10, false, new[] { modAsm });
+        ModContentPack modPack = MakePack(asm, modDir, "muo.tiangong.tech", "Tiangong Tech", 10, false, new[] { modAsm });
         asm.GetType("Verse.LoadedModManager")!.GetField("runningMods", AllFlags)!
             .SetValue(null, new List<ModContentPack> { corePack, modPack });
         GenTypes.ClearCache();

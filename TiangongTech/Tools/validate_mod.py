@@ -32,7 +32,7 @@ DESTROY_RECIPE_DEF = "Destroy_TiangongAlloy"
 TAB_DEF = "TiangongTechTab"
 METALLURGY_RESEARCH = "TiangongAlloySmelting"
 BATTERY_RESEARCH = "TiangongPowerSupplyTech"
-MOD_NAME = "天宫科技"
+MOD_NAME = "Tiangong Tech"
 PACKAGE_ID = "muo.tiangong.tech"
 AUTHOR = "muo"
 MOD_VERSION = "1.4.0"
@@ -441,8 +441,29 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     require(name == MOD_NAME and author == AUTHOR and package_id == PACKAGE_ID and mod_version == MOD_VERSION, f"About metadata mismatch: {name} {author} {package_id} {mod_version}")
     require([(li.text or "").strip() for li in about.findall("supportedVersions/li")] == ["1.7"], "supportedVersions must be ['1.7']")
     desc = text_of(about, "description")
-    for needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "30 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "8,000 W", "2,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
-        require(needle in desc, f"About description missing {needle!r}")
+    for needle in ("closed-loop", "untradeable", "Tiangong Alloy Furnace", "10 Tiangong Alloy", "20 Tiangong Alloy", "30 Tiangong Alloy", "40 Tiangong Alloy", "2 Plasteel", "10 Steel", "3 Uranium", "18 Silver", "2 Gold", "4 Jade", "Starting package", "8,000 W", "2,000 Wd", "Tiangong Superconducting Ring", "clockwise", "Hi-tech research bench", "Easy", "Standard", "Hardcore", "Custom", "C#", "patch", "no external mod or DLC", "RimWorld 1.7", PACKAGE_ID):
+        require(needle in desc, f"About English description missing {needle!r}")
+
+    # Standalone CN/EN companion text files are repo authoring aids (like the bbcode file):
+    # they are checked in the dev checkout and kept out of pure runtime directories.
+    if (root / "Source").is_dir():
+        # Separate standalone CN About intro version (About.xml carries EN name and EN description).
+        cn_about_path = root / "About_Description_CN.txt"
+        require(cn_about_path.is_file(), "About_Description_CN.txt (standalone Chinese About intro) missing")
+        if cn_about_path.is_file():
+            cn_desc = cn_about_path.read_text(encoding="utf-8")
+            for cn_needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "30 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "8,000 W", "2,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
+                require(cn_needle in cn_desc, f"Chinese About_Description_CN.txt missing {cn_needle!r}")
+
+        # English Workshop bbcode counterpart of the Chinese SteamWorkshop_Description.bbcode.txt.
+        en_bb_path = root / "SteamWorkshop_Description_EN.bbcode.txt"
+        require(en_bb_path.is_file(), "SteamWorkshop_Description_EN.bbcode.txt missing")
+        if en_bb_path.is_file():
+            en_bb = en_bb_path.read_text(encoding="utf-8")
+            require(en_bb.count("[img]") == 5 and en_bb.count("[/img]") == 5, "English Workshop bbcode must contain 5 balanced [img] tags")
+            require(en_bb.count("[list]") == en_bb.count("[/list]") and en_bb.count("[b]") == en_bb.count("[/b]"), "English Workshop bbcode tags must be balanced")
+            for en_needle in ("Tiangong Tech", "Tiangong Alloy", "8,000 W", "2,000 Wd", "95%", "clockwise", "1.4.0", "muo.tiangong.tech"):
+                require(en_needle in en_bb, f"English Workshop bbcode missing {en_needle!r}")
 
     with Image.open(root / "About" / "Preview.png") as p:
         require(p.format == "PNG" and p.size == (1234, 500) and p.mode == "RGB", "Preview must be 1234x500 RGB")
@@ -519,7 +540,11 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
         if not item.is_file():
             continue
         rel = item.relative_to(root)
-        if rel.parts[0] in {"Tools", "Source"} or rel.as_posix() in {"README.md", "SteamWorkshop_Description.bbcode.txt"}:
+        # Ignore RimWorld's own auto-generated root-level asset cache files (Assets.zip*),
+        # which the game creates inside Mods/<mod> on launch when the user has the game open.
+        if rel.name.startswith("Assets.zip"):
+            continue
+        if rel.parts[0] in {"Tools", "Source"} or rel.as_posix() in {"README.md", "SteamWorkshop_Description.bbcode.txt", "SteamWorkshop_Description_EN.bbcode.txt", "About_Description_CN.txt"}:
             continue
         runtime_files.append(item)
     require(not any(i.suffix.lower() in {".exe", ".cs", ".pdb"} for i in runtime_files), "no exe/cs/pdb in runtime")

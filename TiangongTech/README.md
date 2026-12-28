@@ -116,7 +116,7 @@
 
 ## 通用难度设置（作用于所有天宫建筑）
 
-在 **Options → Mod settings → 天宫科技** 中选择新殖民地的默认难度。每个殖民地会在创建（或旧存档首次载入）时锁定自己的难度，之后修改全局设置不会改变当前存档。
+在 **Options → Mod settings → 天宫科技**（英文界面为 `Tiangong Tech`；Mod 列表名称统一显示为英文 `Tiangong Tech`）中选择新殖民地的默认难度。每个殖民地会在创建（或旧存档首次载入）时锁定自己的难度，之后修改全局设置不会改变当前存档。
 
 | 预设 | 合金用量倍率 | 拆除返还 | 熔炉 / 电源 / 储能环 / 终端造价（合金） |
 | --- | ---: | ---: | --- |
@@ -153,7 +153,7 @@
 
 1. 关闭 RimWorld。
 2. 将纯运行目录 `TiangongTech_Workshop` 复制到游戏目录的 `Mods` 下（确保 `…\RimWorld\Mods\<文件夹>\About\About.xml` 存在）。
-3. 启动游戏，在 Mod 列表启用 **天宫科技**（`packageId` 为 `muo.tiangong.tech`）。
+3. 启动游戏，在 Mod 列表启用 **Tiangong Tech**（中文原名「天宫科技」，`packageId` 为 `muo.tiangong.tech`）。
 4. 把含 `Patches/`、`Assemblies/` 的整个文件夹一起复制。
 
 ## 兼容性与安全性
