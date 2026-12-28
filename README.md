@@ -42,9 +42,9 @@
 ### 模块 02 · 天宫超导储能环
 
 - 占地 `2×2`，位于「电力」分类（uiOrder 2026，紧接聚能电源），补足聚能电源“持续发电但不储电”的短板。
-- 单台储能 **20,000 Wd**（对比原版普通电池 XML 中的 600 Wd），充电效率 **95%**，固有自放电约 **5 W**（来自原版组件）。
+- 单台储能 **2,000 Wd**（对比原版普通电池 XML 中的 600 Wd），充电效率 **95%**，固有自放电约 **5 W**（来自原版组件）。
 - 采用 1.7 原版 `CompProperties_Battery` + `CompPowerBattery` 组件（**1.7 中不存在 `CompPowerStorage` 类型**）。经核实 `PowerNet` 充放电不设单台功率上限，充放速率只受电网富余功率与剩余容量限制，因此瞬时充放充足。
-- **安全特性**：`Flammability = 0`、`shortCircuitInRain = false`、无故障组件；`thingClass` 为普通 `Verse.Building` 而非 `Building_Battery`（原版引信与爆炸逻辑全部写在 `Building_Battery` 中），因此**无爆炸机制**。电量在检查面板原生显示。
+- **安全特性**：`Flammability = 0`、`shortCircuitInRain = false`、无故障组件；`thingClass` 为普通 `Verse.Building` 而非 `Building_Battery`（原版引信与爆炸逻辑全部写在 `Building_Battery` 中），因此**无爆炸机制**。自带定制圆环充电动画（青色能量弧从正上方随蓄电量顺时针旋转填充、充满后有高光亮弧巡游，由自定义普通 `Building` 子类 `DrawAt` 绘制，不继承爆炸逻辑），检查面板同时显示电量与效率。
 - 美观度 **+50**（与聚能电源一致的克制风格，参考原版小雕塑基准，原版电池为 -15）。标准基础造价 **30 天宫合金**（工作量 3,000、建造技能 4、耐久 400），不可交易、不可打包。
 - 解锁研究：**天宫超导储能环**（`TiangongSuperconductingRingTech`，与建筑同名）：前置为 `TiangongPowerSupplyTech`，**1,100 研究点**，任意研究台可研究，位于「天宫科技」页签，坐标 `(5, 1.5)`（非负且不与其它节点重叠）。
 
@@ -65,7 +65,7 @@
 | 硬核 | 200% | 50% | 20 / 40 / 60 / 80 |
 | 自定义 | 10%–500% | 0%–100% | 按滑块实时预览（向上取整） |
 
-- 每个殖民地创建时锁定难度；建造工作量、合金熔炼配方、聚能电源 8,000 W 发电、储能环 20,000 Wd 储能与美观/不可燃特性均不随难度变化。
+- 每个殖民地创建时锁定难度；建造工作量、合金熔炼配方、聚能电源 8,000 W 发电、储能环 2,000 Wd 储能与美观/不可燃特性均不随难度变化。
 
 ### 研究与补丁
 
@@ -111,7 +111,7 @@ python TiangongTech/Tools/validate_mod.py TiangongTech_Workshop --game "D:\Steam
 - 当前版本：`1.4.0`
 - 作者：`muo`
 - Mod 包标识：`muo.tiangong.tech`
-- 已通过：Python 离线校验（`-W error` 无警告，含**所有带 `<recipes>` 的 `Building_WorkTable` 必须出现在某个 `WorkGiverDef` 的 `fixedBillGiverDefs` 中**的硬断言及负例拦截测试）、RimWorld 1.7 原生 `DirectXmlToObjectNew.DefFromNodeNew` 反序列化全部 13 个自定义 Def 并解析跨引用、超导储能环原生 `CompProperties_Battery`（20,000 Wd / 效率 0.95 / 雨天不短路 / `CompPowerBattery`）与普通 `Building` 无爆炸类断言、储能研究前置与坐标断言、`TiangongAlloyValueGetter` 完整类名解析、`IngredientCount` 矿物数量实测、程序集版本 `1.4.0.0`、四座建筑纯合金造价在四档难度与反复切换下的防叠乘测试（`Tools/run_checks.ps1` 一键复现）。
+- 已通过：Python 离线校验（`-W error` 无警告，含**所有带 `<recipes>` 的 `Building_WorkTable` 必须出现在某个 `WorkGiverDef` 的 `fixedBillGiverDefs` 中**的硬断言及负例拦截测试）、RimWorld 1.7 原生 `DirectXmlToObjectNew.DefFromNodeNew` 反序列化全部 13 个自定义 Def 并解析跨引用、超导储能环原生 `CompProperties_Battery`（2,000 Wd / 效率 0.95 / 雨天不短路 / `CompPowerBattery`）与圆环充电动画普通 `Building` 子类无爆炸继承链断言、储能研究前置与坐标断言、`TiangongAlloyValueGetter` 完整类名解析、`IngredientCount` 矿物数量实测、程序集版本 `1.4.0.0`、四座建筑纯合金造价在四档难度与反复切换下的防叠乘测试（`Tools/run_checks.ps1` 一键复现）。
 - **待人工实机确认**：游戏内研究页签排版、超导储能环接入电网后的充放表现与检查面板电量显示、专属熔炉账单换算与「销毁多余合金」执行、开局赠送熔炉落点、终端连线与研究加速效果，以及存档/读档轮次。
 
 ## 开发路线图与推荐顺序

@@ -233,6 +233,7 @@ try {
     <Reference Include="RimWorld"><HintPath>__GAME_DIR__\RimWorld.dll</HintPath><Private>true</Private></Reference>
     <Reference Include="Assembly-CSharp"><HintPath>__GAME_DIR__\Assembly-CSharp.dll</HintPath><Private>true</Private></Reference>
     <Reference Include="UnityStubs"><HintPath>__GAME_DIR__\UnityStubs.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Waylith"><HintPath>__GAME_DIR__\Waylith.dll</HintPath><Private>true</Private></Reference>
     <Reference Include="TiangongTech"><HintPath>__MOD_DIR__\Assemblies\TiangongTech.dll</HintPath><Private>true</Private></Reference>
   </ItemGroup>
 </Project>
@@ -357,8 +358,10 @@ internal static class Program
         ThingDef ring = DefDatabase<ThingDef>.GetNamed("TiangongSuperconductingRing", false);
         Check(alloy != null && furnace != null && power != null && terminal != null && ring != null, "Missing expected ThingDefs in DefDatabase after native parse");
 
-        Check(ring.thingClass == typeof(Building), $"Ring thingClass must be plain Verse.Building, got {ring.thingClass}");
-        Check(!typeof(Building_Battery).IsAssignableFrom(ring.thingClass), "Ring must NOT derive from Building_Battery (explosion wick logic)");
+        Check(ring.thingClass == typeof(TiangongSuperconductingRingBuilding), $"Ring thingClass must resolve to custom TiangongSuperconductingRingBuilding, got {ring.thingClass}");
+        Check(ring.thingClass.BaseType == typeof(Building) && !typeof(Building_Battery).IsAssignableFrom(ring.thingClass), "Ring class must inherit plain Verse.Building directly, never Building_Battery");
+        Check(ring.thingClass.GetMethod("DrawAt", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType == typeof(TiangongSuperconductingRingBuilding), "Ring class must override DrawAt to render the custom rotating ring charge animation");
+        Check(ring.thingClass.GetMethod("PostApplyDamage", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType != typeof(Building_Battery), "Ring must not inherit Building_Battery.PostApplyDamage explosion wick logic");
         Check(ring.size.x == 2 && ring.size.z == 2, "Ring size must be 2x2");
         Check(ring.designationCategory?.defName == "Power", "Ring designationCategory must resolve to Power");
         Check(ring.tradeability.ToString() == "None", "Ring tradeability must resolve to None");
@@ -376,7 +379,7 @@ internal static class Program
         if (cbProps != null)
         {
             Check(cbProps.compClass == typeof(CompPowerBattery), $"Ring compClass must resolve to RimWorld.CompPowerBattery, got {cbProps.compClass}");
-            CheckClose(cbProps.storedEnergyMax, 20000f, "Ring storedEnergyMax");
+            CheckClose(cbProps.storedEnergyMax, 2000f, "Ring storedEnergyMax");
             CheckClose(cbProps.efficiency, 0.95f, "Ring efficiency");
             Check(!cbProps.shortCircuitInRain, "Ring shortCircuitInRain must be false");
             Check(cbProps.transmitsPower, "Ring transmitsPower must be true");
@@ -406,17 +409,17 @@ internal static class Program
         Check(furnace.recipes != null && furnace.recipes.Select(r => r.defName).OrderBy(x => x).SequenceEqual(new[] { "Destroy_TiangongAlloy", "Make_TiangongAlloy" }), "Furnace recipes must resolve natively");
 
         // Exercise native CompPowerBattery behavior directly on a constructed instance (no Map/ThingID engine state needed).
-        var plainBuilding = new Building();
+        var plainBuilding = (Building)Activator.CreateInstance(ring.thingClass)!;
         var batComp = new CompPowerBattery();
         typeof(ThingComp).GetField("props", AllFlags)!.SetValue(batComp, cbProps);
         typeof(ThingComp).GetField("parent", AllFlags)!.SetValue(batComp, plainBuilding);
-        Check(batComp.Props != null && batComp.Props.storedEnergyMax == 20000f, "Constructed CompPowerBattery Props resolution failed");
+        Check(batComp.Props != null && batComp.Props.storedEnergyMax == 2000f, "Constructed CompPowerBattery Props resolution failed");
         batComp.SetStoredEnergyPct(0.5f);
-        CheckClose(batComp.StoredEnergy, 10000f, "Ring 50% stored energy");
+        CheckClose(batComp.StoredEnergy, 1000f, "Ring 50% stored energy of 2000 Wd");
         batComp.AddEnergy(1000f);
-        CheckClose(batComp.StoredEnergy, 10950f, "Ring AddEnergy applies 0.95 efficiency (10000 + 950)");
+        CheckClose(batComp.StoredEnergy, 1950f, "Ring AddEnergy applies 0.95 efficiency (1000 + 950)");
         batComp.DrawPower(950f);
-        CheckClose(batComp.StoredEnergy, 10000f, "Ring DrawPower instant discharge 950 Wd");
+        CheckClose(batComp.StoredEnergy, 1000f, "Ring DrawPower instant discharge 950 Wd");
         Check(batComp.AmountCanAccept > 0f, "Ring AmountCanAccept must be positive when not full");
         Check(batComp.GetType() != typeof(CompPowerPlant), "Ring must NOT be a power generator");
 

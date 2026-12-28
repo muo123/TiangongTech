@@ -449,72 +449,93 @@ def make_series_preview(
     furnace: Image.Image | None = None,
     ring: Image.Image | None = None,
 ) -> Image.Image:
-    """Pure brand key-art banner with oversized, high-contrast typography (no tiny text)."""
+    """Pure brand key-art banner with generous, measured ink-to-ink line spacing."""
     width, height = 1234, 500
     img = _make_space_background(width, height, seed=202607)
-
-    # Lower horizon keeps the planet bands and rings clear of the big central text.
-    planet_cx, planet_cy, planet_r = 617, 585, 185
-    _draw_ice_giant(img, planet_cx, planet_cy, planet_r, ring_angle=0.0, ring_alpha=165, ry_factor=0.85)
-    _draw_broadcast_waves(img, (planet_cx, planet_cy + 30), (240, 330, 430, 530))
-
-    # Strong, wide dark halo behind all hero text lines for legibility at workshop thumbnail sizes.
-    halo = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    ImageDraw.Draw(halo).rounded_rectangle((297, 26, 937, 392), radius=80, fill=(3, 11, 22, 215))
-    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(30)))
-
-    kicker_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 24)
-    title_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 144)
-    lore1_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 31)
-    lore2_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 27)
-    tag_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 23)
-
     draw = ImageDraw.Draw(img)
     cx_mid = width / 2.0
 
-    # Line 1: English brand subtitle (24px bold-style tracked, bright gold)
-    r_kicker = _draw_tracked_centered(draw, cx_mid, 40, "TIANGONG TECH", kicker_font, (242, 212, 140, 255), 5.0)
+    kicker_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 24)
+    title_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 140)
+    lore1_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 30)
+    lore2_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 27)
+    tag_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 23)
 
-    # Line 2: Main brand title 「天宫科技」 at 144px (up from 104px)
+    # Pre-measure exact glyph ink boxes to lay out lines with fixed ink-to-ink gaps (no cramped baselines).
+    def ink_metrics(text: str, font: ImageFont.ImageFont) -> tuple[int, int, tuple[int, int, int, int]]:
+        b = draw.textbbox((0, 0), text, font=font)
+        return b[2] - b[0], b[3] - b[1], b
+
+    kicker_text = "TIANGONG TECH"
+    kw_w = _tracked_width(draw, kicker_text, kicker_font, 5.0)
+    kb = draw.textbbox((0, 0), kicker_text, font=kicker_font)
+    kicker_h = kb[3] - kb[1]
+
+    title_text = "天宫科技"
+    tw, th, tb = ink_metrics(title_text, title_font)
+    l1_text = "来自冰巨星轨道的沉默档案库"
+    l1w, l1h, l1b = ink_metrics(l1_text, lore1_font)
+    l2_text = "让光、热与金属，在循环中延续"
+    l2w, l2h, l2b = ink_metrics(l2_text, lore2_font)
+    tag_text = "纯闭环制造  ·  只用天宫合金"
+    tagw, tagh, tagb = ink_metrics(tag_text, tag_font)
+
+    # Vertical rhythm: explicit ink-to-ink gaps in pixels.
+    kicker_top = 30
+    title_top = kicker_top + kicker_h + 24
+    l1_top = title_top + th + 34
+    l2_top = l1_top + l1h + 22
+    tag_cy = (l2_top + l2h + 26) + 25  # 26px gap below lore2 to pill top, pill height 50
+
+    # Planet horizon placed safely below the tag pill.
+    planet_r = 200
+    planet_top = int(round(tag_cy + 25 + 18))
+    planet_cy = planet_top + planet_r
+    assert planet_top <= 425, f"Hero stack pushed planet horizon too low: {planet_top}px"
+
+    # Background story art with the lower planet horizon.
+    _draw_ice_giant(img, cx_mid, planet_cy, planet_r, ring_angle=0.0, ring_alpha=165, ry_factor=0.95)
+    _draw_broadcast_waves(img, (cx_mid, planet_cy + 30), (260, 360, 470, 580))
+
+    # Soft dark halo behind the whole text stack (keeps background art visible around it, text ultra crisp).
+    halo = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    ImageDraw.Draw(halo).rounded_rectangle((247, 10, width - 247, planet_top - 8), radius=90, fill=(3, 11, 22, 210))
+    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(28)))
+    draw = ImageDraw.Draw(img)
+
+    r_kicker = _draw_tracked_centered(draw, cx_mid, kicker_top, kicker_text, kicker_font, (242, 212, 140, 255), 5.0)
+
     title_glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    tgd = ImageDraw.Draw(title_glow)
-    tb = title_font.getbbox("天宫科技")
-    tw = tgd.textlength("天宫科技", font=title_font)
-    ink_h = tb[3] - tb[1]
-    tx, ty = cx_mid - tw / 2.0 - tb[0], 78 - tb[1]
-    tgd.text((tx, ty), "天宫科技", font=title_font, fill=(64, 196, 238, 185))
+    ImageDraw.Draw(title_glow).text((cx_mid - tw / 2.0 - tb[0], title_top - tb[1]), title_text, font=title_font, fill=(64, 196, 238, 175))
     img.alpha_composite(title_glow.filter(ImageFilter.GaussianBlur(12)))
     draw = ImageDraw.Draw(img)
-    draw.text((tx, ty), "天宫科技", font=title_font, fill=(240, 252, 255))
-    r_title = (cx_mid - tw / 2.0, 78.0, cx_mid + tw / 2.0, 78.0 + ink_h)
+    draw.text((cx_mid - tw / 2.0 - tb[0], title_top - tb[1]), title_text, font=title_font, fill=(240, 252, 255))
+    r_title = (cx_mid - tw / 2.0, float(title_top), cx_mid + tw / 2.0, float(title_top + th))
 
-    # Lines 3 & 4: Story lines at 31px and 27px (no tiny micro-lines)
-    r_lore1 = _draw_centered_ink(draw, cx_mid, 232, "来自冰巨星轨道的沉默档案库", lore1_font, (222, 244, 253, 255))
-    r_lore2 = _draw_centered_ink(draw, cx_mid, 278, "让光、热与金属，在循环中延续", lore2_font, (190, 228, 246, 255))
+    r_lore1 = _draw_centered_ink(draw, cx_mid, l1_top, l1_text, lore1_font, (224, 245, 254, 255))
+    r_lore2 = _draw_centered_ink(draw, cx_mid, l2_top, l2_text, lore2_font, (196, 232, 248, 255))
 
-    # Line 5: Crisp opaque bottom tag pill at 23px bold Chinese
-    tag = "纯闭环制造  ·  只用天宫合金"
-    tgb = draw.textbbox((0, 0), tag, font=tag_font)
-    tag_w, tag_h = tgb[2] - tgb[0], tgb[3] - tgb[1]
-    tag_cy = 352.0
-    pill_box = (cx_mid - tag_w / 2.0 - 30, tag_cy - 25, cx_mid + tag_w / 2.0 + 30, tag_cy + 25)
+    pill_box = (cx_mid - tagw / 2.0 - 30, tag_cy - 25, cx_mid + tagw / 2.0 + 30, tag_cy + 25)
     draw.rounded_rectangle(pill_box, radius=25, fill=(8, 25, 44, 245), outline=(96, 186, 220, 255), width=2)
-    tag_top = tag_cy - tag_h / 2.0
-    draw.text((cx_mid - tag_w / 2.0 - tgb[0], tag_top - tgb[1]), tag, font=tag_font, fill=(236, 250, 255))
-    r_tag = (cx_mid - tag_w / 2.0, tag_top, cx_mid + tag_w / 2.0, tag_top + tag_h)
+    draw.text((cx_mid - tagw / 2.0 - tagb[0], tag_cy - tagh / 2.0 - tagb[1]), tag_text, font=tag_font, fill=(236, 250, 255))
+    r_tag = (cx_mid - tagw / 2.0, tag_cy - tagh / 2.0, cx_mid + tagw / 2.0, tag_cy + tagh / 2.0)
 
-    # Non-overlap, safe margin and planet-clearance assertions.
-    assert (r_kicker[2] - r_kicker[0]) <= width - 120, f"Kicker too wide: {r_kicker[2] - r_kicker[0]:.1f}"
-    assert (r_title[2] - r_title[0]) <= width - 120, f"Title too wide: {r_title[2] - r_title[0]:.1f}"
-    assert r_kicker[3] < r_title[1] - 8, f"Kicker overlaps title: {r_kicker} vs {r_title}"
-    assert r_title[3] < r_lore1[1] - 10, f"Title overlaps lore1: {r_title} vs {r_lore1}"
-    assert r_lore1[3] < r_lore2[1] - 8, f"Lore1 overlaps lore2: {r_lore1} vs {r_lore2}"
-    assert r_lore2[3] < pill_box[1] - 10, f"Lore2 overlaps tag pill: {r_lore2} vs {pill_box}"
-    planet_top = planet_cy - planet_r
-    assert pill_box[3] < planet_top - 10, f"Tag pill touches planet horizon: pill bottom {pill_box[3]} vs planet top {planet_top}"
-    assert (r_lore1[2] - r_lore1[0]) <= width - 120 and (r_lore2[2] - r_lore2[0]) <= width - 120, "Lore line too wide"
-    assert (r_tag[2] - r_tag[0]) <= width - 120, "Tag too wide"
+    # Verify comfortable ink-to-ink gaps and canvas/planet clearance.
+    gaps = {
+        "kicker->title": r_title[1] - r_kicker[3],
+        "title->lore1": r_lore1[1] - r_title[3],
+        "lore1->lore2": r_lore2[1] - r_lore1[3],
+        "lore2->pill": pill_box[1] - r_lore2[3],
+        "pill->planet": planet_top - pill_box[3],
+    }
+    expected_min = {"kicker->title": 20, "title->lore1": 30, "lore1->lore2": 20, "lore2->pill": 22, "pill->planet": 14}
+    for k, g in gaps.items():
+        assert g >= expected_min[k], f"Line spacing too tight ({k}): {g:.1f}px (min {expected_min[k]}px)"
+    for rect, max_w in ((r_kicker, width - 120), (r_title, width - 120), (r_lore1, width - 120), (r_lore2, width - 120), (r_tag, width - 120)):
+        assert (rect[2] - rect[0]) <= max_w, f"Horizontal overflow: {rect}"
+    assert pill_box[3] < height - 30, f"Bottom stack too low: {pill_box}"
 
+    print("Preview line gaps (px):", {k: round(v, 1) for k, v in gaps.items()}, f"planet_top={planet_top}")
     return img.convert("RGB")
 
 
@@ -555,7 +576,7 @@ def make_workshop_modules_overview(
         (furnace, "天宫合金熔炉", ["2×2 · 0 W 自供电", "开局附赠一台", "10 合金扩建 · 6 矿物熔炼"], "ALLOY FURNACE"),
         (alloy, "天宫合金", ["价值 0 · 闭环唯一建材", "按矿物价值自动配比", "6 种矿物可熔炼"], "TIANGONG ALLOY"),
         (battery, "天宫聚能电源", ["1×1 · 8,000 W 发电", "不可燃 · 美观 +50", "20 合金 · 800 研究点"], "POWER SUPPLY"),
-        (ring, "天宫超导储能环", ["2×2 · 20,000 Wd 储能", "效率 95% · 不短路不爆炸", "30 合金 · 1,100 研究点"], "SUPERCONDUCTING"),
+        (ring, "天宫超导储能环", ["2×2 · 2,000 Wd 储能", "效率 95% · 不短路不爆炸", "30 合金 · 1,100 研究点"], "SUPERCONDUCTING"),
         (terminal, "天宫档案终端", ["2×2 · 研究设施", "高级研究台 +0.25 速度", "40 合金 · 2,400 研究点"], "ARCHIVE TERMINAL"),
     ]
     card_w, card_top, card_bottom = 284, 142, 498

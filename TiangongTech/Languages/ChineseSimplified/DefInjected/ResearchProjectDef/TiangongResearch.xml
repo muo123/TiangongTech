@@ -34,7 +34,7 @@
   <TiangongSuperconductingRingTech.label>天宫超导储能环</TiangongSuperconductingRingTech.label>
   <TiangongSuperconductingRingTech.description>破译天宫超导储能环的超导磁流约束蓝图，解锁在「电力」分类中用天宫合金建造天宫超导储能环，为聚能电源的持续供电提供大容量缓冲。</TiangongSuperconductingRingTech.description>
   <TiangongSuperconductingRingTech.discoveredLetterTitle>蓝图已破译：天宫超导储能环</TiangongSuperconductingRingTech.discoveredLetterTitle>
-  <TiangongSuperconductingRingTech.discoveredLetterText>你的研究员已经破译了天宫超导储能环的蓝图，现在可以在「电力」分类中用天宫合金建造天宫超导储能环了。\n\n储能环单台可储存 20,000 Wd 电量，充电效率 95%，不可燃、无雨天短路且无爆炸风险，适合接在聚能电源所在的电网上缓冲负载波动。</TiangongSuperconductingRingTech.discoveredLetterText>
+  <TiangongSuperconductingRingTech.discoveredLetterText>你的研究员已经破译了天宫超导储能环的蓝图，现在可以在「电力」分类中用天宫合金建造天宫超导储能环了。\n\n储能环单台可储存 2,000 Wd 电量，充电效率 95%，不可燃、无雨天短路且无爆炸风险，适合接在聚能电源所在的电网上缓冲负载波动。</TiangongSuperconductingRingTech.discoveredLetterText>
   <TiangongSuperconductingRingTech.generalRules.rulesStrings>
     <li>subject->天宫超导储能环</li>
     <li>subject_story->破译了天宫广播中的超导磁流约束蓝图</li>

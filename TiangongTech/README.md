@@ -35,16 +35,16 @@
 | 项目 | 游戏内效果 |
 | --- | --- |
 | 占地与分类 | `2×2`（「电力」分类，uiOrder 2026，紧接聚能电源） |
-| 储能容量 | 单台 **20,000 Wd**（原版普通电池 XML 中为 600 Wd、类默认字段为 1,000 Wd） |
+| 储能容量 | 单台 **2,000 Wd**（原版普通电池 XML 中为 600 Wd、类默认字段为 1,000 Wd） |
 | 充放与效率 | 充电效率 **95%**；`PowerNet` 对充放电不设单台功率上限，仅受电网富余功率/缺口与剩余容量约束，瞬时充放充足；`CompPowerBattery` 固有自放电约 **5 W** |
-| 安全与防火 | `Flammability = 0`、`shortCircuitInRain = false`、无 `CompBreakdownable`；`thingClass` 为普通 `Verse.Building`（原版爆炸引信与火焰引信倒计时只在 `Building_Battery` 中），**无爆炸机制** |
-| 电量显示 | 检查面板原生显示已储电量 / 最大容量、充电效率与自放电（非 `Building_Battery`，故地图上方不画原版小电量条） |
+| 安全与防火 | `Flammability = 0`、`shortCircuitInRain = false`、无 `CompBreakdownable`；`thingClass` 为 `TiangongTech.TiangongSuperconductingRingBuilding`（直接继承普通 `Verse.Building` 而非 `Building_Battery`，原版爆炸引信只在 `Building_Battery` 中），**无爆炸机制** |
+| 电量显示与充电动画 | **自定义圆环充电动画**：暗色底环上亮青色能量弧从正上方随蓄电量顺时针旋转填充（弧尖带亮白头标，充满后有一段高亮光弧沿环巡游），由自定义类 `DrawAt` 用 `Graphics.DrawMesh` 绘制；检查面板同时显示储电量/效率/自放电 |
 | 美观度 | 固定 **+50**（与聚能电源一致的克制风格，对平原版小雕塑基准 50，原版电池 -15） |
 | 造价（标准基础值） | **30 天宫合金**（纯合金，工作量 3,000、建造技能 4、耐久 400） |
 | 研究门槛 | **天宫超导储能环**（`TiangongSuperconductingRingTech`，中文名与建筑一致）：前置 `TiangongPowerSupplyTech`，**1,100 研究点**，任意研究台可研究，页签 `TiangongTechTab`，坐标 `(5, 1.5)` |
 | 交易与打包 | `tradeability = None`、空 `<minifiedDef />`（配空 `<thingCategories Inherit="false" />`） |
 
-> **1.7 API 核实说明**：RimWorld 1.7 程序集中**不存在 `CompPowerStorage` 类型**。原版电池使用 `CompProperties_Battery`（继承 `CompProperties_Power`，字段为 `storedEnergyMax`、`efficiency` 及父类的 `shortCircuitInRain`、`transmitsPower` 等），默认 `compClass` 即为 `RimWorld.CompPowerBattery`。储能环显式写出 `Class="CompProperties_Battery"` 与 `<compClass>CompPowerBattery</compClass>`，并在原生测试中验证解析与组件行为。
+> **1.7 API 核实说明**：RimWorld 1.7 程序集中**不存在 `CompPowerStorage` 类型**。原版电池使用 `CompProperties_Battery`（继承 `CompProperties_Power`，字段为 `storedEnergyMax`、`efficiency` 及父类的 `shortCircuitInRain`、`transmitsPower` 等），默认 `compClass` 即为 `RimWorld.CompPowerBattery`。储能环显式写出 `Class="CompProperties_Battery"` 与 `<compClass>CompPowerBattery</compClass>`，并在原生测试中验证解析、自定义建筑类 `DrawAt` 覆写与无爆炸继承链、以及组件充放行为。
 
 ## 模块 03 · 天宫合金与专属熔炉
 
@@ -207,7 +207,7 @@ dotnet build Source/TiangongTech/TiangongTech.csproj -c Release
 已通过的离线验证：
 
 - Python 离线校验（含 `-W error`）：定义字段、禁交易/不可打包标记、合金 MarketValue=0 与 Archonexus=0、纯合金造价、熔炉无耗电组件与专属配方、6 种矿物过滤、`ingredientValueGetterClass` 完整类名、研究页签与前置、研究坐标非负且不重叠、补丁 XPath、双语文本键完整性与无孤儿键、贴图尺寸与透明边距、预览图尺寸、**所有含 `<recipes>` 的 `Building_WorkTable` 必须出现在某个 `WorkGiverDef` 的 `fixedBillGiverDefs` 中**（已做人为移除 WorkGiver 的负例测试确认拦截）、`defName` 与原版引用存在性。
-- 游戏原生解析器与测试（`run_checks.ps1` 自动在 `.build-tools` 下编译 .NET 10 测试工程运行）：将 `TiangongTech.dll` 注册进真实 `ModContentPack`/`GenTypes` 后，`DirectXmlToObjectNew.DefFromNodeNew` 成功反序列化全部 **13 个**自定义 Def 并通过 `DirectXmlCrossRefLoader` 解析跨引用；原生 `CompProperties_Battery` 解析为 `CompPowerBattery`（容量 20,000 Wd、效率 0.95、`shortCircuitInRain=false`、`transmitsPower=true`），普通 `Building` 实例（非 `Building_Battery`）具备 95% 效率充放（`AddEnergy(1000)` 增加 950 Wd、`DrawPower` 瞬时放电）且非发电组件；新研究 `TiangongSuperconductingRingTech`（1,100 点、前置解析为 `TiangongPowerSupplyTech` 实例、任意研究台、坐标不重叠）断言通过；`WorkGiverDef.Worker` 实例化为 `WorkGiver_DoBill`、`RecipeDef.IngredientValueGetter` 实例化为 `TiangongAlloyValueGetter`；程序集版本 `1.4.0.0` 下四座建筑（熔炉/电源/储能环/终端）在轻松（5/10/15/20，返还 1.0）、标准（10/20/30/40，0.75）、硬核（20/40/60/80，0.5）、自定义 75%/60%（8/15/23/30，0.6）及切回轻松反复 `Apply` 的防叠乘测试全部通过。
+- 游戏原生解析器与测试（`run_checks.ps1` 自动在 `.build-tools` 下编译 .NET 10 测试工程运行）：将 `TiangongTech.dll` 注册进真实 `ModContentPack`/`GenTypes` 后，`DirectXmlToObjectNew.DefFromNodeNew` 成功反序列化全部 **13 个**自定义 Def 并通过 `DirectXmlCrossRefLoader` 解析跨引用；原生 `CompProperties_Battery` 解析为 `CompPowerBattery`（容量 2,000 Wd、效率 0.95、`shortCircuitInRain=false`、`transmitsPower=true`），普通 `Building` 实例（非 `Building_Battery`）具备 95% 效率充放（`AddEnergy(1000)` 增加 950 Wd、`DrawPower` 瞬时放电）且非发电组件；新研究 `TiangongSuperconductingRingTech`（1,100 点、前置解析为 `TiangongPowerSupplyTech` 实例、任意研究台、坐标不重叠）断言通过；`WorkGiverDef.Worker` 实例化为 `WorkGiver_DoBill`、`RecipeDef.IngredientValueGetter` 实例化为 `TiangongAlloyValueGetter`；程序集版本 `1.4.0.0` 下四座建筑（熔炉/电源/储能环/终端）在轻松（5/10/15/20，返还 1.0）、标准（10/20/30/40，0.75）、硬核（20/40/60/80，0.5）、自定义 75%/60%（8/15/23/30，0.6）及切回轻松反复 `Apply` 的防叠乘测试全部通过。
 
 **尚未人工实机验证**：真实游戏界面中的研究页签坐标排版、超导储能环接入电网后的充放曲线与检查面板显示、熔炉账单页混合矿物显示与小人取料、开局赠送熔炉落点、终端连线与增益生效、存读档轮次仍需在 RimWorld 1.7 中运行确认。
 

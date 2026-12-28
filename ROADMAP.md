@@ -2,7 +2,7 @@
 
 本文档记录「天宫科技」（`muo.tiangong.tech`）从 **1.3.0（纯闭环制造版）** 往后的长期设计原则、推荐开发顺序、各版本模块方案，以及已验证的 RimWorld 1.7 开发避坑清单。
 
-> 当前已完成基线（v1.4.0 储能进阶版）：纯合金闭环（合金不可交易、价值 0、不可打包）、专属天宫合金熔炉（0 W 自供电、开局赠送一台与冶炼科技）、按市场价值换算的 6 矿物熔炼配方、多余合金零产出销毁配方、熔炉专属 `WorkGiverDef`、聚能电源（美观 50，需研究解锁）、**天宫超导储能环**（2×2、20,000 Wd、效率 95%、不可燃/无雨天短路/无爆炸、美观 50、30 合金、1,100 点研究）与档案终端、四档通用难度按殖民地锁定（已覆盖四座建筑）。v1.4 技术基建（WorkGiver 硬断言与 `Tools/run_checks.ps1` 一键检查脚本）已完成；「二级超导合金」配方已确认顺延至 v1.5 物质循环，v1.4 不加入。
+> 当前已完成基线（v1.4.0 储能进阶版）：纯合金闭环（合金不可交易、价值 0、不可打包）、专属天宫合金熔炉（0 W 自供电、开局赠送一台与冶炼科技）、按市场价值换算的 6 矿物熔炼配方、多余合金零产出销毁配方、熔炉专属 `WorkGiverDef`、聚能电源（美观 50，需研究解锁）、**天宫超导储能环**（2×2、2,000 Wd、效率 95%、不可燃/无雨天短路/无爆炸、美观 50、30 合金、1,100 点研究）与档案终端、四档通用难度按殖民地锁定（已覆盖四座建筑）。v1.4 技术基建（WorkGiver 硬断言与 `Tools/run_checks.ps1` 一键检查脚本）已完成；「二级超导合金」配方已确认顺延至 v1.5 物质循环，v1.4 不加入。
 
 ---
 
@@ -56,7 +56,7 @@ v2.0 深空回音（信号碎片远征任务链 + 轨道回响信标巨构 + 专
 
 | 新内容 | 玩法功能与建议数值 | 实现方式（基于已验证的原版机制） |
 |---|---|---|
-| **天宫超导储能环**（已实现） | 实际落地：`2×2`、**20,000 Wd**（经核对原版普通电池 XML 为 `600 Wd`、类默认字段 1,000）、效率 **0.95**、约 5 W 固有自放电、无单台充放功率上限、`Flammability=0`、`shortCircuitInRain=false`、美观 **50**、标准造价 **30 合金**；研究 `TiangongSuperconductingRingTech`（前置 `TiangongPowerSupplyTech`，**1,100** 点，任意研究台，坐标 `5,1.5`） | **1.7 实际组件勘误**：1.7 程序集中不存在 `CompPowerStorage` 类型，原版电池使用 **`CompProperties_Battery` + `compClass` `CompPowerBattery`**。爆炸引信/倒计时全部位于 `Building_Battery`，故储能环用普通 `thingClass` `Building` 彻底剥离爆炸机制（电量由检查面板原生显示）。贴图 256×256 与五卡片预览已加入 `generate_assets.py` |
+| **天宫超导储能环**（已实现） | 实际落地：`2×2`、**2,000 Wd**（经核对原版普通电池 XML 为 `600 Wd`、类默认字段 1,000）、效率 **0.95**、约 5 W 固有自放电、无单台充放功率上限、`Flammability=0`、`shortCircuitInRain=false`、美观 **50**、标准造价 **30 合金**；研究 `TiangongSuperconductingRingTech`（前置 `TiangongPowerSupplyTech`，**1,100** 点，任意研究台，坐标 `5,1.5`） | **1.7 实际组件勘误**：1.7 程序集中不存在 `CompPowerStorage` 类型，原版电池使用 **`CompProperties_Battery` + `compClass` `CompPowerBattery`**。爆炸引信/倒计时全部位于 `Building_Battery`，故储能环用普通 `thingClass` `Building` 彻底剥离爆炸机制（圆环充电动画由自定义普通 `Building` 子类 `DrawAt` 绘制：能量弧从正上方随蓄电量顺时针旋转填充，无爆炸）。贴图 256×256 与五卡片预览已加入 `generate_assets.py` |
 | **二级中间体「超导合金」（可选放入本版，或顺延到 v1.5）** | 在**同一座合金熔炉**新增账单：以「天宫合金 + 铀/玻璃钢等矿物」熔炼出 `超导合金`（不可交易、`MarketValue = 0`、不可打包），作为后续高级设备的专属材料，给中期矿物和基础合金开辟大消耗口 | 复用 `TiangongAlloyValueGetter` 的价值计量思路（或派生一个返回新目标点值的类），配方加进 `TiangongAlloyFurnace` 的 `<recipes>`；沿用现有 `DoBillsTiangongAlloyFurnace`（`fixedBillGiverDefs` 已指向熔炉，**会自动接管熔炉上的新增账单，无需新增 WorkGiverDef**） |
 | **技术基建补强**（已完成） | ① 已新增 `Tools/run_checks.ps1`（自动定位 `.build-tools` SDK、隔离环境、编译 C#、跑离线校验与原生反序列化/储能数值测试、自动清理临时测试工程，UTF-8 BOM 兼容 Windows PowerShell 5.1）；② 校验器已加入硬断言：**所有含 `<recipes>` 的 `Building_WorkTable` 的 `defName` 必须出现在某个 `WorkGiverDef` 的 `fixedBillGiverDefs` 中**（已通过负例测试）；③ 新增配方后仍需同步检查 `<recipes>` 列表、本地化键与 `package.py` 清单 | 纯 Python + PowerShell 脚本更新 |
 

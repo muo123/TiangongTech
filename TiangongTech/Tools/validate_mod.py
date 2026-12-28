@@ -46,7 +46,7 @@ EXPECTED_BATTERY_COST = {ALLOY_DEF: 20.0}
 EXPECTED_TERMINAL_COST = {ALLOY_DEF: 40.0}
 EXPECTED_FURNACE_COST = {ALLOY_DEF: 10.0}
 EXPECTED_RING_COST = {ALLOY_DEF: 30.0}
-EXPECTED_RING_CAPACITY = 20000.0
+EXPECTED_RING_CAPACITY = 2000.0
 EXPECTED_RING_EFFICIENCY = 0.95
 EXPECTED_RING_RESEARCH_COST = 1100.0
 BENCH_PATCH_XPATH = '/Defs/ThingDef[defName="HiTechResearchBench"]/comps/li[@Class="CompProperties_AffectedByFacilities"]/linkableFacilities'
@@ -356,8 +356,8 @@ def validate_furnace(thing: ET.Element, root: Path) -> dict[str, object]:
 def validate_ring(thing: ET.Element, root: Path) -> dict[str, object]:
     require(thing.attrib.get("ParentName") == "BuildingBase", "ring ParentName must be BuildingBase")
     require_nontradeable_unminified_thing(thing, "ring", True)
-    # Plain Verse.Building, NOT Building_Battery: in 1.7 all wick/explosion logic lives on Building_Battery.
-    require(text_of(thing, "thingClass") == "Building", "ring thingClass must be plain Building (no Building_Battery explosion logic)")
+    # Custom subclass of plain Verse.Building (not Building_Battery): draws custom rotating ring charge arc, zero explosion code.
+    require(text_of(thing, "thingClass") == "TiangongTech.TiangongSuperconductingRingBuilding", "ring thingClass must be TiangongTech.TiangongSuperconductingRingBuilding (plain Building subclass with ring charge animation, no Building_Battery)")
     require(text_of(thing, "designationCategory") == "Power", "ring designationCategory must be Power")
     require(text_of(thing, "tickerType") == "Normal", "ring tickerType must be Normal (CompPowerBattery ticks self-discharge)")
     require(int(text_of(thing, "uiOrder")) == 2026, "ring uiOrder 2026 (next to TiangongPowerSupply 2025)")
@@ -441,7 +441,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     require(name == MOD_NAME and author == AUTHOR and package_id == PACKAGE_ID and mod_version == MOD_VERSION, f"About metadata mismatch: {name} {author} {package_id} {mod_version}")
     require([(li.text or "").strip() for li in about.findall("supportedVersions/li")] == ["1.7"], "supportedVersions must be ['1.7']")
     desc = text_of(about, "description")
-    for needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "30 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "8,000 W", "20,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
+    for needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "30 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "8,000 W", "2,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
         require(needle in desc, f"About description missing {needle!r}")
 
     with Image.open(root / "About" / "Preview.png") as p:
@@ -506,6 +506,13 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
         for bname in (DEF_NAME, RING_DEF, TERMINAL_DEF, FURNACE_DEF):
             require(f'"{bname}"' in tuner_code, f"TiangongDefTuner.cs missing {bname} in TunedThingDefNames")
         require((src / "TiangongAlloyValueGetter.cs").is_file(), "TiangongAlloyValueGetter.cs missing")
+        ring_src_path = src / "TiangongSuperconductingRingBuilding.cs"
+        require(ring_src_path.is_file(), "TiangongSuperconductingRingBuilding.cs missing")
+        ring_src_raw = ring_src_path.read_text(encoding="utf-8")
+        ring_src = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", ring_src_raw, flags=re.S))
+        require("class TiangongSuperconductingRingBuilding : Building" in ring_src, "ring building class must inherit plain Building, not Building_Battery")
+        require("Graphics.DrawMesh" in ring_src and "BuildArcMesh" in ring_src, "ring building class must draw custom rotating ring charge animation via Graphics.DrawMesh")
+        require("PostApplyDamage" not in ring_src and "Building_Battery" not in ring_src, "ring building class code must not reference Building_Battery or flame-wick PostApplyDamage logic")
 
     runtime_files = []
     for item in root.rglob("*"):
@@ -556,7 +563,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     return {
         "name": name, "modVersion": mod_version, "packageId": package_id, "installedGame": installed,
         "closedLoop": "Pure TiangongAlloy costs (power 20, ring 30, terminal 40, furnace 10); untradeable, non-minifiable, value 0 alloy",
-        "superconductingRing": f"2x2 CompProperties_Battery + CompPowerBattery ({EXPECTED_RING_CAPACITY:g} Wd, eff {EXPECTED_RING_EFFICIENCY}, shortCircuitInRain=false, plain Building no-explosion, Beauty 50), research {RING_RESEARCH} (prereq {BATTERY_RESEARCH}, cost {EXPECTED_RING_RESEARCH_COST:g})",
+        "superconductingRing": f"2x2 CompProperties_Battery + CompPowerBattery ({EXPECTED_RING_CAPACITY:g} Wd, eff {EXPECTED_RING_EFFICIENCY}, shortCircuitInRain=false, Building subclass w/ rotating ring charge arc no-explosion, Beauty 50), research {RING_RESEARCH} (prereq {BATTERY_RESEARCH}, cost {EXPECTED_RING_RESEARCH_COST:g})",
         "workGiverCoverage": f"{len(worktables_with_recipes)} Building_WorkTable(s) with recipes covered by WorkGiver fixedBillGiverDefs",
         "alloyRecipe": "6 minerals by market value (target value 18 -> 2 alloy), only on TiangongAlloyFurnace, NOT ElectricSmelter",
         "startingSetup": "TiangongAlloySmelting auto-completed + 1 free TiangongAlloyFurnace spawned near PlayerStartSpot (saved flags)",
