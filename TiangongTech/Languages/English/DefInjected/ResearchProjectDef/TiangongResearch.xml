@@ -11,13 +11,13 @@
 
   <TiangongPowerSupplyTech.label>Tiangong power core</TiangongPowerSupplyTech.label>
   <TiangongPowerSupplyTech.description>Decode the magnetic confinement pattern of the fusion core to unlock clean continuous power generation and grid protection.</TiangongPowerSupplyTech.description>
-  <TiangongPowerSupplyTech.discoveredLetterTitle>Blueprint decoded: tiangong power supply</TiangongPowerSupplyTech.discoveredLetterTitle>
-  <TiangongPowerSupplyTech.discoveredLetterText>Your researchers have decoded the Tiangong power supply blueprint.\n\nCategory: Power\nCost: 30 Tiangong Alloy (Standard)\nOutput: 5,000W continuous, no fuel\nTraits: non-flammable, Beauty +50, briefly stunned by EMP</TiangongPowerSupplyTech.discoveredLetterText>
+  <TiangongPowerSupplyTech.discoveredLetterTitle>Blueprint decoded: tiangong power core</TiangongPowerSupplyTech.discoveredLetterTitle>
+  <TiangongPowerSupplyTech.discoveredLetterText>Your researchers have decoded the Tiangong power core blueprint.\n\nCategory: Power (2x2 footprint)\nCost: 30 Tiangong Alloy (Standard)\nOutput: 5,000W continuous, no fuel\nTraits: non-flammable, Beauty +50, briefly stunned by EMP</TiangongPowerSupplyTech.discoveredLetterText>
   <TiangongPowerSupplyTech.generalRules.rulesStrings>
-    <li>subject->tiangong power supply</li>
+    <li>subject->tiangong power core</li>
     <li>subject_story->decoded the aether cell containment geometry from a Tiangong broadcast</li>
-    <li>subject_story->restored the first Tiangong power supply blueprint</li>
-    <li>subject_gerund->decoding the Tiangong power supply blueprints</li>
+    <li>subject_story->restored the first Tiangong power core blueprint</li>
+    <li>subject_gerund->decoding the Tiangong power core blueprints</li>
   </TiangongPowerSupplyTech.generalRules.rulesStrings>
 
   <TiangongArchiveTerminal.label>Tiangong archive terminal</TiangongArchiveTerminal.label>
@@ -34,7 +34,7 @@
   <TiangongSuperconductingAlloyTech.label>Tiangong superconducting alloy</TiangongSuperconductingAlloyTech.label>
   <TiangongSuperconductingAlloyTech.description>Decipher phase-quenching ratios to refine pure Tiangong Alloy into superconducting alloy, laying the material foundation for advanced machinery.</TiangongSuperconductingAlloyTech.description>
   <TiangongSuperconductingAlloyTech.discoveredLetterTitle>Blueprint decoded: tiangong superconducting alloy</TiangongSuperconductingAlloyTech.discoveredLetterTitle>
-  <TiangongSuperconductingAlloyTech.discoveredLetterText>Your researchers have decoded the phase-quenching blueprint.\n\nBill: add refine superconducting alloy manually on the furnace (never auto-queued)\nRatio: 10 Tiangong Alloy to 2 superconducting alloy per batch\nReclaim: 2 superconducting alloy back to 6 base alloy at a loss\nInputs: pure Tiangong Alloy only, no extra minerals</TiangongSuperconductingAlloyTech.discoveredLetterText>
+  <TiangongSuperconductingAlloyTech.discoveredLetterText>Your researchers have decoded the phase-quenching blueprint.\n\nBills: add refining bills manually on the furnace (never auto-queued, also batch 25->5)\nRatio: 10 Tiangong Alloy to 2 superconducting alloy per batch (batch 25 to 5)\nReclaim: 2 superconducting alloy back to 6 base alloy at a loss\nInputs: pure Tiangong Alloy only, no extra minerals</TiangongSuperconductingAlloyTech.discoveredLetterText>
   <TiangongSuperconductingAlloyTech.generalRules.rulesStrings>
     <li>subject->tiangong superconducting alloy</li>
     <li>subject_story->decoded the phase-quenching ratios hidden in a Tiangong broadcast</li>
@@ -56,7 +56,7 @@
   <TiangongSuperconductingRingTech.label>Tiangong superconducting ring</TiangongSuperconductingRingTech.label>
   <TiangongSuperconductingRingTech.description>Reconstruct the magnetic-flux coil topology for a high-capacity, non-explosive superconducting ring that buffers grid load spikes.</TiangongSuperconductingRingTech.description>
   <TiangongSuperconductingRingTech.discoveredLetterTitle>Blueprint decoded: tiangong superconducting ring</TiangongSuperconductingRingTech.discoveredLetterTitle>
-  <TiangongSuperconductingRingTech.discoveredLetterText>Your researchers have decoded the Tiangong superconducting ring blueprint.\n\nCapacity: 2,000Wd\nEfficiency: 95% charge efficiency\nCost: 30 Tiangong Alloy (Standard)\nTraits: non-flammable, no rain short-circuits, no explosions, EMP-stunnable</TiangongSuperconductingRingTech.discoveredLetterText>
+  <TiangongSuperconductingRingTech.discoveredLetterText>Your researchers have decoded the Tiangong superconducting ring blueprint.\n\nCapacity: 2,000Wd\nEfficiency: 95% charge efficiency\nCost: 30 Tiangong Alloy (Standard)\nAlso unlocks: Tiangong Power Guardian (automatic load-shedding switch)\nTraits: non-flammable, no rain short-circuits, no explosions, EMP-stunnable</TiangongSuperconductingRingTech.discoveredLetterText>
   <TiangongSuperconductingRingTech.generalRules.rulesStrings>
     <li>subject->tiangong superconducting ring</li>
     <li>subject_story->decoded the superconducting magnetic-flow blueprint from a Tiangong broadcast</li>

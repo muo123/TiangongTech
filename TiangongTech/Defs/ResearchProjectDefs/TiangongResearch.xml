@@ -41,14 +41,14 @@
     <tab>TiangongTechTab</tab>
     <researchViewX>0</researchViewX>
     <researchViewY>0.7</researchViewY>
-    <discoveredLetterTitle>Blueprint decoded: tiangong power supply</discoveredLetterTitle>
-    <discoveredLetterText>Your researchers have decoded the Tiangong power supply blueprint.\n\nCategory: Power\nCost: 30 Tiangong Alloy (Standard)\nOutput: 5,000W continuous, no fuel\nTraits: non-flammable, Beauty +50, briefly stunned by EMP</discoveredLetterText>
+    <discoveredLetterTitle>Blueprint decoded: tiangong power core</discoveredLetterTitle>
+    <discoveredLetterText>Your researchers have decoded the Tiangong power core blueprint.\n\nCategory: Power (2x2 footprint)\nCost: 30 Tiangong Alloy (Standard)\nOutput: 5,000W continuous, no fuel\nTraits: non-flammable, Beauty +50, briefly stunned by EMP</discoveredLetterText>
     <generalRules>
       <rulesStrings>
-        <li>subject->tiangong power supply</li>
+        <li>subject->tiangong power core</li>
         <li>subject_story->decoded the aether cell containment geometry from a Tiangong broadcast</li>
-        <li>subject_story->restored the first Tiangong power supply blueprint</li>
-        <li>subject_gerund->decoding the Tiangong power supply blueprints</li>
+        <li>subject_story->restored the first Tiangong power core blueprint</li>
+        <li>subject_gerund->decoding the Tiangong power core blueprints</li>
       </rulesStrings>
     </generalRules>
   </ResearchProjectDef>
@@ -93,7 +93,7 @@
     <researchViewX>2</researchViewX>
     <researchViewY>0</researchViewY>
     <discoveredLetterTitle>Blueprint decoded: tiangong superconducting alloy</discoveredLetterTitle>
-    <discoveredLetterText>Your researchers have decoded the phase-quenching blueprint.\n\nBill: add refine superconducting alloy manually on the furnace (never auto-queued)\nRatio: 10 Tiangong Alloy to 2 superconducting alloy per batch\nReclaim: 2 superconducting alloy back to 6 base alloy at a loss\nInputs: pure Tiangong Alloy only, no extra minerals</discoveredLetterText>
+    <discoveredLetterText>Your researchers have decoded the phase-quenching blueprint.\n\nBills: add refining bills manually on the furnace (never auto-queued, also batch 25->5)\nRatio: 10 Tiangong Alloy to 2 superconducting alloy per batch (batch 25 to 5)\nReclaim: 2 superconducting alloy back to 6 base alloy at a loss\nInputs: pure Tiangong Alloy only, no extra minerals</discoveredLetterText>
     <generalRules>
       <rulesStrings>
         <li>subject->tiangong superconducting alloy</li>
@@ -143,7 +143,7 @@
     <researchViewX>1</researchViewX>
     <researchViewY>0.7</researchViewY>
     <discoveredLetterTitle>Blueprint decoded: tiangong superconducting ring</discoveredLetterTitle>
-    <discoveredLetterText>Your researchers have decoded the Tiangong superconducting ring blueprint.\n\nCapacity: 2,000Wd\nEfficiency: 95% charge efficiency\nCost: 30 Tiangong Alloy (Standard)\nTraits: non-flammable, no rain short-circuits, no explosions, EMP-stunnable</discoveredLetterText>
+    <discoveredLetterText>Your researchers have decoded the Tiangong superconducting ring blueprint.\n\nCapacity: 2,000Wd\nEfficiency: 95% charge efficiency\nCost: 30 Tiangong Alloy (Standard)\nAlso unlocks: Tiangong Power Guardian (automatic load-shedding switch)\nTraits: non-flammable, no rain short-circuits, no explosions, EMP-stunnable</discoveredLetterText>
     <generalRules>
       <rulesStrings>
         <li>subject->tiangong superconducting ring</li>

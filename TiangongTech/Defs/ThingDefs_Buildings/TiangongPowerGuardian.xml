@@ -3,7 +3,7 @@
   <!--
     TiangongPowerGuardian (欠压保护器): 1x1 automatic load-shedding switch (no vanilla equivalent).
     Custom thingClass TiangongPowerGuardianBuilding overrides TransmitsPowerNow and checks the connected
-    PowerNet's battery charge fraction on TickRare with hysteresis + 1-game-hour auto dwell.
+    PowerNet's battery charge fraction on Tick with a single cutoff threshold + 1-game-hour auto dwell.
     CompPowerTransmitter (0 W self draw, no CompProperties_Flickable -> uses custom mode/threshold Gizmos instead).
     Base cost: 20 TiangongAlloy; scaled by TiangongDefTuner.
   -->

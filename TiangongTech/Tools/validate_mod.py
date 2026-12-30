@@ -346,6 +346,12 @@ def validate_localisation(root: Path) -> dict[str, object]:
             },
             f"{language} ResearchProjectDef",
         )
+        if language == "English":
+            power_letter_title = text_of(research_loc, f"{BATTERY_RESEARCH}.discoveredLetterTitle").lower()
+            power_letter_text = text_of(research_loc, f"{BATTERY_RESEARCH}.discoveredLetterText").lower()
+            require("power supply" not in power_letter_title and "power supply" not in power_letter_text and "power core" in power_letter_title, "English power core letter must use 'power core', not legacy 'power supply'")
+            power_rules = [li.text or "" for li in research_loc.find(f"{BATTERY_RESEARCH}.generalRules.rulesStrings").findall("li")]
+            require(all("power supply" not in r.lower() for r in power_rules), "English power core grammar rules must use 'power core'")
         if language == "ChineseSimplified":
             require(text_of(research_loc, f"{RING_RESEARCH}.label") == "天宫超导储能环", "Chinese ring research label must match building label")
             require(text_of(research_loc, f"{SC_ALLOY_RESEARCH}.label") == "天宫超导合金", "Chinese SC alloy research label must match item label")
@@ -963,6 +969,8 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
         require(m.format == "PNG" and m.size == (256, 256) and m.mode == "RGBA", "ModIcon must be 256x256 RGBA")
 
     pub_id_file = root / "About" / "PublishedFileId.txt"
+    base_res_xml = (root / "Defs" / "ResearchProjectDefs" / "TiangongResearch.xml").read_text(encoding="utf-8")
+    require("power supply" not in base_res_xml.lower(), "Base research XML must not contain legacy 'power supply' letter/rules text (use power core)")
     require(pub_id_file.is_file() and pub_id_file.read_bytes() == b"3866459846", "About/PublishedFileId.txt must exist and be exact 10-byte ASCII 3866459846 (tracked Workshop item ID)")
     things, recipes, tabs, projects, workgivers = {}, {}, {}, {}, {}
     for xml_file in sorted((root / "Defs").rglob("*.xml")):
@@ -1039,6 +1047,10 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
         require("PresetMeta" not in mod_code, "Preset rows must show clean labels with meta values in hover tooltips, not a duplicated right-hand column")
         require('"TiangongPowerConduit"' not in (src / "TiangongDefTuner.cs").read_text(encoding="utf-8"), "TiangongPowerConduit must NOT be in TiangongDefTuner (fixed 1-alloy per-tile cost)")
         require((src / "TiangongAlloyValueGetter.cs").is_file(), "TiangongAlloyValueGetter.cs missing")
+        ga_path = root / "Tools" / "generate_assets.py"
+        if ga_path.is_file():
+            ga_src = ga_path.read_text(encoding="utf-8")
+            require("矿物价值 30" not in ga_src and "天宫欠压保护器" in ga_src and "make_preview(" not in ga_src, "generate_assets.py must use real SC recipe ratio, include Guardian card and have no stale dead make_preview")
         vg_src = (src / "TiangongAlloyValueGetter.cs").read_text(encoding="utf-8")
         require("AlloyBatchRatioLine" in vg_src and "AlloyRatioLine" in vg_src, "TiangongAlloyValueGetter must switch ExtraDescriptionLine between batch and single ratio lines")
         require(not (src / "TiangongSuperconductingAlloyValueGetter.cs").exists(), "obsolete TiangongSuperconductingAlloyValueGetter.cs must be removed now that recipe uses literal alloy counts")

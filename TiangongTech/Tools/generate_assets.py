@@ -9,7 +9,7 @@ Generates:
 - Textures/Things/Building/TiangongSuperconductingRing/TiangongSuperconductingRing.png (256x256)
 - Textures/Things/Item/Resource/TiangongSuperconductingAlloy/TiangongSuperconductingAlloy.png (128x128)
 - Textures/Things/Building/Production/TiangongMatterReconstructor/TiangongMatterReconstructor.png (256x256)
-- About/Preview.png (1234x500 deep-space brand banner with five module cards) and About/ModIcon.png (256x256 orbital 「天宫」 emblem)
+- About/Preview.png (1234x500 deep-space lore brand banner, concept-only) and About/ModIcon.png (256x256 orbital 「天宫」 emblem)
 
 All artwork is original procedural drawing at 4x (or 2x for the terminal),
 then downsampled.
@@ -109,7 +109,7 @@ def cycle_power_glyph(size: int) -> Image.Image:
 
 
 def draw_icon() -> Image.Image:
-    """Tiangong Power Supply: 2x2 top-down superconducting arc-core generator (256x256, stator coils + plasma core)."""
+    """Tiangong Power Core: 2x2 top-down superconducting arc-core generator (256x256, stator coils + plasma core)."""
     global SUPERSAMPLE, N
     saved_s, saved_n = SUPERSAMPLE, N
     SUPERSAMPLE, N = saved_s * 2, saved_n * 2
@@ -250,63 +250,6 @@ def make_background(width: int, height: int) -> Image.Image:
     rgb = np.repeat(top * (1.0 - yy) + bottom * yy, width, axis=1)
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
-
-def make_preview(icon: Image.Image) -> Image.Image:
-    width, height = 1234, 500
-    img = make_background(width, height)
-    draw = ImageDraw.Draw(img)
-
-    # Airy ice-aqua icon field with a restrained teal-blue outline.
-    draw.rounded_rectangle((48, 40, 468, 462), radius=25, fill=(15, 93, 132, 24))
-    draw.rounded_rectangle((44, 34, 464, 458), radius=24, fill=(244, 251, 253, 255), outline=(91, 161, 199, 255), width=2)
-    draw.rounded_rectangle((56, 46, 452, 446), radius=17, outline=(161, 207, 227, 255), width=1)
-    large_icon = icon.resize((392, 392), Image.Resampling.LANCZOS)
-    img.alpha_composite(large_icon, (58, 46))
-    draw = ImageDraw.Draw(img)
-
-    title_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 72)
-    kicker_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 18)
-    subtitle_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 28)
-    number_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 63)
-    label_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 25)
-    chip_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 20)
-    footer_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 16)
-
-    left = 522
-    ink = (8, 39, 61)
-    royal = (16, 108, 166)
-    sky = (22, 126, 174)
-    body = (36, 72, 95)
-
-    draw_tracked(draw, (left, 51), "RIMWORLD 1.7 MOD  /  ONE-TILE POWER", kicker_font, royal, 2.1)
-    draw.text((left - 3, 79), "天宫聚能核心", font=title_font, fill=ink)
-    draw_tracked(draw, (left + 2, 176), "TIANGONG AETHER CELL BATTERY", subtitle_font, sky, 2.5)
-    draw.line([(left, 225), (1187, 225)], fill=(141, 188, 210), width=2)
-    draw.line([(left, 225), (left + 94, 225)], fill=(22, 151, 205), width=4)
-
-    draw.text((left - 2, 249), "1 × 1", font=number_font, fill=royal)
-    draw.text((left + 2, 322), "占地一格", font=label_font, fill=body)
-    draw.text((left + 236, 249), "5,000 W", font=number_font, fill=ink)
-    draw.text((left + 240, 322), "持续输出 · 无需燃料", font=label_font, fill=body)
-
-    chips = ["精致美观", "不可燃", "无需燃料", "合金建造"]
-    x = left
-    for text in chips:
-        chip_width = int(draw.textlength(text, font=chip_font)) + 31
-        draw.rounded_rectangle((x, 373, x + chip_width, 416), radius=11, fill=(221, 243, 250, 255), outline=(112, 179, 211, 255), width=2)
-        draw.text((x + 15, 381), text, font=chip_font, fill=(12, 74, 112))
-        x += chip_width + 11
-
-    draw.line([(left, 437), (1187, 437)], fill=(143, 193, 214), width=1)
-    draw_tracked(
-        draw,
-        (left + 2, 454),
-        "1 STEEL + 1 INDUSTRIAL COMPONENT   /   PURE XML   /   NO DEPENDENCIES",
-        footer_font,
-        (67, 111, 135),
-        1.15,
-    )
-    return img.convert("RGB")
 
 
 BRAND_GOLD = (228, 196, 122)
@@ -627,18 +570,36 @@ def make_workshop_modules_overview(
     reconstructor: Image.Image | None = None,
     printer: Image.Image | None = None,
     listener: Image.Image | None = None,
+    guardian: Image.Image | None = None,
 ) -> Image.Image:
     """Standalone item showcase banner for optional Steam Workshop screenshot/gallery upload.
 
     Stored outside mod runtime dirs (repo docs/workshop/). All card text is centered
-    below the icon in a clean 7-column landscape layout with width checks.
+    below the icon in a clean horizontal layout whose width is sized to the card count.
     """
     card_w, card_top, card_bottom = 256, 142, 498
     gap = 20
-    n_cards_est = 7 + (1 if printer is not None else 0) + (1 if listener is not None else 0)
-    width, height = int(2 * 40 + n_cards_est * card_w + (n_cards_est - 1) * gap + 40), 560
+    cards = [
+        (furnace, "天宫合金熔炉", ["2×2 · 0 W 自供电", "开局附赠一台", "10 合金扩建 · 可炼二级合金"], "ALLOY FURNACE"),
+        (alloy, "天宫合金", ["价值 0 · 闭环基础建材", "按矿物价值自动配比", "6 种矿物可熔炼"], "TIANGONG ALLOY"),
+        (battery, "天宫聚能核心", ["2×2 · 5,000 W 发电", "不可燃 · 美观 +50", "30 合金 · 1,600 研究点"], "POWER CORE"),
+        (ring, "天宫超导储能环", ["2×2 · 2,000 Wd 储能", "效率 95% · 不短路不爆炸", "30 合金 · 1,100 研究点"], "SUPERCONDUCTING"),
+        (terminal, "天宫档案终端", ["2×2 · 研究设施", "高级研究台 +0.15 速度", "40 合金 · 2,400 研究点"], "ARCHIVE TERMINAL"),
+    ]
+    if sc_alloy is not None:
+        cards.append((sc_alloy, "天宫超导合金", ["二级闭环材料 · 价值 0", "纯10合金→2超导", "批量25→5 · 2回6有损"], "SUPERCONDUCTING ALLOY"))
+    if reconstructor is not None:
+        cards.append((reconstructor, "天宫物质重构台", ["2×2 · 1,500 W 持续耗电", "6 种矿物双向互转", "40 合金 + 10 超导合金"], "MATTER RECONSTRUCTOR"))
+    if printer is not None:
+        cards.append((printer, "天宫组件打印台", ["5×2 · 与原版装配台同宽", "2,000 W 持续耗电", "30 合金 + 15 超导合金"], "COMPONENT PRINTER"))
+    if listener is not None:
+        cards.append((listener, "深空信号监听站", ["1×1 · 1,000 W 持续耗电", "解码轨道档案片段", "20 合金 + 6 超导合金"], "SIGNAL LISTENER"))
+    if guardian is not None:
+        cards.append((guardian, "天宫欠压保护器", ["1×1 · 自动负载保护", "单阈值20/30/45%", "20 合金 · 储能环解锁"], "POWER GUARDIAN"))
+    n_cards = len(cards)
+    width, height = int(2 * 40 + n_cards * card_w + (n_cards - 1) * gap + 40), 560
     img = _make_space_background(width, height, seed=31415)
-    _draw_ice_giant(img, 1480, 30, 210, ring_angle=-16.0, ring_alpha=110)
+    _draw_ice_giant(img, int(width * 0.573), 30, 210, ring_angle=-16.0, ring_alpha=110)
     halo = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     ImageDraw.Draw(halo).ellipse((width / 2 - 560, 16, width / 2 + 560, 136), fill=(3, 12, 24, 170))
     img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(28)))
@@ -657,22 +618,6 @@ def make_workshop_modules_overview(
     r_s = _draw_centered_ink(draw, width / 2, 106, "纯闭环制造 · 天宫设备只消耗天宫合金与超导合金 · 四档难度按殖民地锁定", sub_font, (174, 216, 236, 255))
     assert r_k[3] < r_t[1] - 4 and r_t[3] < r_s[1] - 4, f"Header overlap: {r_k}, {r_t}, {r_s}"
 
-    cards = [
-        (furnace, "天宫合金熔炉", ["2×2 · 0 W 自供电", "开局附赠一台", "10 合金扩建 · 可炼二级合金"], "ALLOY FURNACE"),
-        (alloy, "天宫合金", ["价值 0 · 闭环基础建材", "按矿物价值自动配比", "6 种矿物可熔炼"], "TIANGONG ALLOY"),
-        (battery, "天宫聚能核心", ["2×2 · 5,000 W 发电", "不可燃 · 美观 +50", "30 合金 · 1,600 研究点"], "POWER CORE"),
-        (ring, "天宫超导储能环", ["2×2 · 2,000 Wd 储能", "效率 95% · 不短路不爆炸", "30 合金 · 1,100 研究点"], "SUPERCONDUCTING"),
-        (terminal, "天宫档案终端", ["2×2 · 研究设施", "高级研究台 +0.15 速度", "40 合金 · 2,400 研究点"], "ARCHIVE TERMINAL"),
-    ]
-    if sc_alloy is not None:
-        cards.append((sc_alloy, "天宫超导合金", ["二级闭环材料 · 价值 0", "5 合金 + 矿物价值 30", "每批产出 2 超导合金"], "SUPERCONDUCTING ALLOY"))
-    if reconstructor is not None:
-        cards.append((reconstructor, "天宫物质重构台", ["2×2 · 1,500 W 持续耗电", "6 种矿物双向互转", "40 合金 + 10 超导合金"], "MATTER RECONSTRUCTOR"))
-    if printer is not None:
-        cards.append((printer, "天宫组件打印台", ["5×2 · 与原版装配台同宽", "2,000 W 持续耗电", "30 合金 + 15 超导合金"], "COMPONENT PRINTER"))
-    if listener is not None:
-        cards.append((listener, "深空信号监听站", ["1×1 · 1,000 W 持续耗电", "解码轨道档案片段", "20 合金 + 6 超导合金"], "SIGNAL LISTENER"))
-    n_cards = len(cards)
     total_w = n_cards * card_w + (n_cards - 1) * gap
     margin_x = (width - total_w) / 2.0
 
@@ -1160,7 +1105,7 @@ def main() -> None:
     workshop_dir = ROOT.parent / "docs" / "workshop"
     workshop_dir.mkdir(parents=True, exist_ok=True)
     workshop_overview = workshop_dir / "Modules_Overview.png"
-    make_workshop_modules_overview(icon, alloy, terminal, furnace, ring, sc_alloy, reconstructor, printer, listener).save(workshop_overview, format="PNG", optimize=True)
+    make_workshop_modules_overview(icon, alloy, terminal, furnace, ring, sc_alloy, reconstructor, printer, listener, guardian).save(workshop_overview, format="PNG", optimize=True)
     # Uniform 160x160 module icons for inline Steam Workshop [img] links (native size on Steam, no text scaling).
     icons_dir = workshop_dir / "icons"
     icons_dir.mkdir(parents=True, exist_ok=True)

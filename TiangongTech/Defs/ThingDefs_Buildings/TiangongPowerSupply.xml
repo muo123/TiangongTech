@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!--
-    Tiangong power supply for RimWorld 1.7.
+    Tiangong power core for RimWorld 1.7.
 
     * 2x2 footprint
     * CompPowerPlant with a negative basePowerConsumption produces 5,000 W

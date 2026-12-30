@@ -12,7 +12,7 @@
   <TiangongPowerSupplyTech.label>天宫聚能核心</TiangongPowerSupplyTech.label>
   <TiangongPowerSupplyTech.description>解析约束磁场的能量结构，解锁可持续输出清洁电力的聚能核心机组，以及配套的电网保护装置。</TiangongPowerSupplyTech.description>
   <TiangongPowerSupplyTech.discoveredLetterTitle>蓝图已破译：天宫聚能核心</TiangongPowerSupplyTech.discoveredLetterTitle>
-  <TiangongPowerSupplyTech.discoveredLetterText>你的研究员已经破译了天宫聚能核心的蓝图。\n\n分类：「电力」栏\n造价：30天宫合金（标准）\n发电：5,000W持续输出，无需燃料\n特性：不可燃、美观+50，会被EMP短暂眩晕</TiangongPowerSupplyTech.discoveredLetterText>
+  <TiangongPowerSupplyTech.discoveredLetterText>你的研究员已经破译了天宫聚能核心的蓝图。\n\n分类：「电力」栏（占地2×2）\n造价：30天宫合金（标准）\n发电：5,000W持续输出，无需燃料\n特性：不可燃、美观+50，会被EMP短暂眩晕</TiangongPowerSupplyTech.discoveredLetterText>
   <TiangongPowerSupplyTech.generalRules.rulesStrings>
     <li>subject->天宫聚能核心</li>
     <li>subject_story->破译了天宫广播中的闭环能流结构</li>
@@ -34,7 +34,7 @@
   <TiangongSuperconductingAlloyTech.label>天宫超导合金</TiangongSuperconductingAlloyTech.label>
   <TiangongSuperconductingAlloyTech.description>破译高阶相合金的淬火配比，解锁在熔炉中只用天宫合金精炼超导合金，为进一步的高阶工业科技奠定材料基础。</TiangongSuperconductingAlloyTech.description>
   <TiangongSuperconductingAlloyTech.discoveredLetterTitle>蓝图已破译：天宫超导合金</TiangongSuperconductingAlloyTech.discoveredLetterTitle>
-  <TiangongSuperconductingAlloyTech.discoveredLetterText>你的研究员已经破译了天宫超导合金的淬火配比蓝图。\n\n账单：在熔炉手动添加「精炼天宫超导合金」（不自动排单）\n配比：每批10天宫合金→2超导合金\n回炉：可将2超导合金有损回炉为6天宫合金\n说明：只用天宫合金作原料，不需要额外矿物</TiangongSuperconductingAlloyTech.discoveredLetterText>
+  <TiangongSuperconductingAlloyTech.discoveredLetterText>你的研究员已经破译了天宫超导合金的淬火配比蓝图。\n\n账单：在熔炉手动添加「精炼天宫超导合金」（不自动排单）\n配比：每批10天宫合金→2超导合金（批量25→5）\n回炉：可将2超导合金有损回炉为6天宫合金\n说明：只用天宫合金作原料，不需要额外矿物</TiangongSuperconductingAlloyTech.discoveredLetterText>
   <TiangongSuperconductingAlloyTech.generalRules.rulesStrings>
     <li>subject->天宫超导合金</li>
     <li>subject_story->破译了天宫广播中的高阶淬火配比</li>
@@ -56,7 +56,7 @@
   <TiangongSuperconductingRingTech.label>天宫超导储能环</TiangongSuperconductingRingTech.label>
   <TiangongSuperconductingRingTech.description>还原超导磁流储能环的绕组拓扑，建造高容量、高效率且不爆炸的超导储能单元，平滑电网负载尖峰。</TiangongSuperconductingRingTech.description>
   <TiangongSuperconductingRingTech.discoveredLetterTitle>蓝图已破译：天宫超导储能环</TiangongSuperconductingRingTech.discoveredLetterTitle>
-  <TiangongSuperconductingRingTech.discoveredLetterText>你的研究员已经破译了天宫超导储能环的蓝图，现在可以在「电力」分类中建造了。\n\n容量：2,000Wd\n效率：充电效率95%\n造价：30天宫合金（标准）\n特性：不可燃、无雨天短路、无爆炸机制，会被EMP短暂眩晕</TiangongSuperconductingRingTech.discoveredLetterText>
+  <TiangongSuperconductingRingTech.discoveredLetterText>你的研究员已经破译了天宫超导储能环的蓝图，现在可以在「电力」分类中建造了。\n\n容量：2,000Wd\n效率：充电效率95%\n造价：30天宫合金（标准）\n附加解锁：天宫欠压保护器（自动负载保护开关）\n特性：不可燃、无雨天短路、无爆炸机制，会被EMP短暂眩晕</TiangongSuperconductingRingTech.discoveredLetterText>
   <TiangongSuperconductingRingTech.generalRules.rulesStrings>
     <li>subject->天宫超导储能环</li>
     <li>subject_story->破译了天宫广播中的超导磁流约束蓝图</li>

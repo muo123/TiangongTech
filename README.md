@@ -47,12 +47,12 @@
 | 项目 | 游戏内效果 |
 | --- | --- |
 | 类型与占地 | `1×1` 电网串联节点，「电力」分类（uiOrder 2027，紧接储能环），不可打包、不可交易；`thingClass` 为自定义 `TiangongTech.TiangongPowerGuardianBuilding`（直接继承 `Verse.Building`） |
-| 与原版开关的区别 | 原版电力开关只能**手动**拉闸；欠压保护器会**自动感知所在电网的电池储电百分比**，在电量跌入下限阈值时自动断开它守护的下游支路，电量回升到恢复阈值后自动重新接通——无需玩家盯着电量手动切负载 |
+| 与原版开关的区别 | 原版电力开关只能**手动**拉闸；欠压保护器会**自动感知所在电网的电池储电百分比**，只需设定一个断电阈值：电量低于它就自动断开它守护的下游支路，回升到该百分比及以上自动恢复合闸（单阈值规则，不设第二个恢复值）——无需玩家盯着电量手动切负载 |
 | 接法（支路串联） | 用普通电线把「主电网 / 发电与主储能侧」接到保护器一侧，把「可牺牲的下游负载支路」（如打印台 2,000 W、物质重构台 1,500 W）接在保护器另一侧；保护器串在中间，跳闸时两侧拆分为独立电网，主电网照明、冷藏与研究台照常运行 |
 | 三档燃料槽阈值框 | 使用与原版燃料框同风格的三档刻度槽控件：框上方标题 `欠压保护：低档/中档/高档`，燃料槽填充为主电网实时电量，刻度与白色标线直接按真实断电位置（**20% / 30% / 45%**）绘制，槽内小字显示唯一的断电阈值；点击或左右拖动槽条在**低档（20%）/ 中档（30%，默认）/ 高档（45%）**三档间切换。规则极简：电量低于该阈值自动断开、回升到该阈值及以上自动恢复；防抖动由自动动作后最短 **1 游戏小时**（2,500 tick）间隔负责，不需要玩家理解第二个恢复数值 |
-| 模式循环按钮 | 选中保护器后在 Gizmo 栏一键循环三态：**自动欠压保护**（默认）→ **手动常通**（强制导通，忽略自动保护）→ **手动断开**（强制隔离下游支路，便于检修或提前卸载）→ 回到自动 |
-| 检查面板与存档 | `GetInspectString` 实时显示当前模式（自动导通 / 欠压跳闸中 / 手动常通 / 手动断开）、相连电网当前储电百分比与当前阈值；`ExposeData` 用 `Scribe_Values` 持久化模式、阈值档位、触点状态与最近自动切换 tick |
-| 技术实现（无 Harmony） | `CompPowerTransmitter` 的 `TransmitsPowerNow` 在原版里直接转发给 `Building.TransmitsPowerNow`；本类覆写 `public override bool TransmitsPowerNow` 返回触点状态，切换时调用原版公开的 `Map.powerNetManager.Notfiy_TransmitterTransmitsPowerNowChanged(PowerComp)` 拆分/合并电网（与原版开关完全同一套机制）；不使用 `CompFlickable`，因此也没有 `_Off` 贴图依赖；电量通过 `Map.powerNetGrid.TransmittedPowerNetAt` 读取相邻四格电网并挑选电池总容量最大的主侧网汇总（跳闸后保护器自身 `PowerNet` 为空时仍能持续正确监测主电网电量），最近有效读数持久化防重建闪变 |
+| 模式循环按钮 | 选中保护器后在 Gizmo 栏一键循环三态（按钮与模式名一致）：**自动保护**（默认）→ **手动供电**（强制导通，忽略自动保护）→ **手动断电**（强制隔离下游支路，便于检修或提前卸载）→ 回到自动 |
+| 检查面板与存档 | `GetInspectString` 第一行显示精确状态（`自动保护：支路供电中` / `自动保护：支路已断电` / `手动模式：支路供电中` / `手动模式：支路已断电`），第二行并排显示 `电量{当前}% · 断电阈值{阈值}%`（故意不调原版基类，避免附带重复储电或误导性的「未连接电网」提示）；`ExposeData` 用 `Scribe_Values` 持久化模式、阈值档位、触点状态与最近自动切换 tick |
+| 技术实现（无 Harmony） | `CompPowerTransmitter` 的 `TransmitsPowerNow` 在原版里直接转发给 `Building.TransmitsPowerNow`；本类覆写 `public override bool TransmitsPowerNow` 返回触点状态，切换时调用原版公开的 `Map.powerNetManager.Notfiy_TransmitterTransmitsPowerNowChanged(PowerComp)` 拆分/合并电网（与原版开关完全同一套机制）；不使用 `CompFlickable`，因此也没有 `_Off` 贴图依赖；电量通过 `Map.powerNetGrid.TransmittedPowerNetAt` 读取周围 8 格（含斜角）相邻电网并挑选电池总容量最大的主侧网汇总（跳闸后保护器自身 `PowerNet` 为空时仍能持续正确监测主电网电量），最近有效读数持久化防重建闪变 |
 | 自身属性与造价 | **0 W 耗电**（`CompPowerTransmitter` 而非 Trader）、不可燃（Flammability 0）、美观 +50、无日常故障维护（无 Breakdownable）；标准造价 **20 天宫合金**（工作量 1,600、建造技能 4，纳入难度缩放：轻松 10 / 标准 20 / 硬核 40） |
 | 研究门槛 | **天宫超导储能环**（`TiangongSuperconductingRingTech`）：前置聚能核心，1,100 研究点——保护器监测储能电池余量，归入储能科技解锁 |
 
@@ -281,7 +281,7 @@ python TiangongTech/Tools/sync_targets.py
   - 英文版：`docs/workshop/SteamWorkshop_Description_EN.bbcode.txt`
   - 中文版：`docs/workshop/SteamWorkshop_Description_CN.bbcode.txt`
   - `About.xml` 内置英文简介；独立中文 About 简介在 `docs/workshop/About_Description_CN.txt`。
-  - 两张 bbcode 中的 5 张模块图标通过 GitHub Raw 外链引用 `docs/workshop/icons/`（文件已推送到 GitHub）。
+  - 两张 bbcode 中的 10 张模块图标通过 GitHub Raw 外链引用 `docs/workshop/icons/`（文件已推送到 GitHub）。
 
 ---
 
@@ -293,7 +293,7 @@ python TiangongTech/Tools/sync_targets.py
   - `Defs/`、`Patches/`、`Languages/`、`Textures/`：全部 XML 定义、补丁、中英双语本地化与贴图（贴图由 `Tools/generate_assets.py` 程序绘制，内置像素宽度断言）。
   - [Source/TiangongTech](TiangongTech/Source/TiangongTech)：C# 源码与 `TiangongTech.csproj`（含 `TiangongMod` 设置窗口与 `TiangongDefTuner` 多材料造价调整、`TiangongGameComponent` 开局解锁/赠炉、`TiangongAlloyValueGetter` 基础合金原料计量、`TiangongSuperconductingRingBuilding` 圆环充电动画与外圈充放电光环、`TiangongSignalListenerBuilding` 通电信号解码与剧情信件；`Source/` 不进游戏运行包）。
   - [Tools](TiangongTech/Tools)：素材生成 `generate_assets.py`、离线校验 `validate_mod.py`、打包 `package.py`、游戏目录同步 `sync_targets.py`、一键检查 `run_checks.ps1`。
-- [docs/workshop](docs/workshop)：创意工坊展示物料（中英文工坊 bbcode、中文 About 简介、模块图鉴 `Modules_Overview.png`、10 个外链模块图标 `icons/`），不属于 Mod 运行目录。
+- [docs/workshop](docs/workshop)：创意工坊展示物料（中英文工坊 bbcode、中文 About 简介、模块图鉴 `Modules_Overview.png`（8 座设备 + 2 种材料共 10 张卡片，由 `generate_assets.py` 按卡片数自适应宽度生成）、10 个外链模块图标 `icons/`），不属于 Mod 运行目录。
 - [ROADMAP.md](ROADMAP.md)：长期版本规划、模块设计方案与完整 1.7 避坑清单。
 
 > 已移除重复的 `TiangongTech_Workshop/` 目录与内层 `TiangongTech/README.md`，仓库只保留这一份 README 与两目录同步流程。
