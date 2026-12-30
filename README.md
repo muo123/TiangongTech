@@ -171,7 +171,7 @@ python TiangongTech/Tools/sync_targets.py
 使用 `package.py` 生成的 `TiangongTech-1.4.0.zip`（只含运行文件与工具，不含 C# 源码），将压缩包内的 `TiangongTech` 文件夹解压到 `RimWorld/Mods/` 下，确保 `Mods/TiangongTech/About/About.xml` 存在，然后在 Mod 列表启用 **Tiangong Tech**。正常玩家也可直接从 Steam 创意工坊订阅安装。
 
 ### 上传 Steam 创意工坊
-- RimWorld 内置工坊上传器只能从本地 `RimWorld/Mods/` 中选择 Mod 上传。上传前跑一次 `python TiangongTech/Tools/sync_targets.py`（会顺手清理 `Assets.zip*` 缓存并同步最新文件），然后在游戏工坊上传器里选择 **Tiangong Tech** 即可更新既有物品（`About/PublishedFileId.txt` 为 `3864154779`）。
+- RimWorld 内置工坊上传器只能从本地 `RimWorld/Mods/` 中选择 Mod 上传。上传前跑一次 `python TiangongTech/Tools/sync_targets.py`（会顺手清理 `Assets.zip*` 缓存并同步最新文件），然后在游戏工坊上传器里选择 **Tiangong Tech** 即可。上传目标由本地 `About/PublishedFileId.txt` 决定：该文件存在时更新对应的既有工坊物品；不存在时由 Steam 分配全新物品 ID 并自动写回该文件。
 - 游戏内上传器只上传 `About/About.xml`、`About/Preview.png` 和运行文件，**不会自动读取仓库里的工坊文案**。工坊网页介绍需在 Steam 工坊网页端「编辑描述」中手动粘贴：
   - 英文版：`docs/workshop/SteamWorkshop_Description_EN.bbcode.txt`
   - 中文版：`docs/workshop/SteamWorkshop_Description_CN.bbcode.txt`
@@ -242,7 +242,7 @@ python TiangongTech/Tools/package.py --out <临时输出目录>
 **已通过的自动化验证**（可用 `run_checks.ps1` 一键复现）：
 - Python 离线校验（`-X utf8 -W error`）：`About` 元数据与英文简介、独立中文简介与中英文工坊 bbcode、定义字段、禁交易/不可打包标记、合金价值与 Archonexus 限制、纯合金造价、熔炉 0 W 无耗电组件、6 种矿物过滤、完整命名空间 `ingredientValueGetterClass`、研究前置与坐标非负不重叠、补丁 XPath、中英双语键完整且无孤儿键、贴图尺寸与透明边距、WorkGiver 对 `<recipes>` 工作台的硬覆盖断言（做过负例拦截测试）、自定义建筑类直接继承 `Building` 且用 `Graphics.DrawMesh` 绘制的源码断言。
 - 游戏原生解析器与数值测试：把 `TiangongTech.dll` 注册进真实 `ModContentPack`/`GenTypes` 后，`DirectXmlToObjectNew.DefFromNodeNew` 反序列化全部 **13 个**自定义 Def 并通过 `DirectXmlCrossRefLoader` 解析跨引用；`CompPowerBattery` 原生解析为 2,000 Wd / 效率 0.95（实测 50% 储电 1,000 Wd、充入 1,000 电变为 1,950 Wd、放电 950 Wd）；`thingClass` 解析为 `TiangongSuperconductingRingBuilding`、直接继承 `Building`、覆写 `DrawAt` 且不继承 `Building_Battery.PostApplyDamage`、可正常实例化；`WorkGiverDef.Worker` 实例化为 `WorkGiver_DoBill`、`IngredientValueGetter` 实例化为 `TiangongAlloyValueGetter`；四座建筑在轻松（50%/75%）、标准（100%/75%）、硬核（200%/75%）、自定义及切回轻松的反复 `Apply` 下造价与返还防叠乘测试通过，并断言三档预设返还恒为 75%。
-- 三目录（历史上含已删除的暂存目录）到两目录同步的 40 个运行文件 SHA256 一致性已多次核对，游戏 `PublishedFileId.txt` 保持 `3864154779`。
+- 三目录（历史上含已删除的暂存目录）到两目录同步的 40 个运行文件 SHA256 一致性已多次核对，本地 `PublishedFileId.txt` 若存在则保持原值不变。
 
 **人工实机确认情况**：圆环充电动画已在游戏中实机查看并调整至内圈（半径 `0.28～0.42` 格）；其余常规体验（研究页签连线视觉、长期负载下充放电曲线、熔炉混合矿物账单体验、终端摆放连线等）建议在正常游玩中留意。
 
