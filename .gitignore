@@ -22,8 +22,7 @@ dist/
 *.zip
 *.sha256
 
-# Steam Workshop per-upload metadata and RimWorld local asset caches
-PublishedFileId.txt
+# Steam Workshop local asset caches (PublishedFileId.txt is tracked so uploads update the same item)
 Assets.zip*
 
 # OS files

@@ -4,7 +4,9 @@
 RimWorld's built-in Steam Workshop uploader selects local mods installed under
 RimWorld/Mods/, so the game Mods folder serves both gameplay and Workshop uploads.
 This script copies only the six runtime directories (never Source/ or Tools/)
-from TiangongTech/ into Mods/TiangongTech while preserving About/PublishedFileId.txt.
+from TiangongTech/ into Mods/TiangongTech. About/PublishedFileId.txt is tracked in Git
+and synced from source as the authoritative Workshop item ID (falling back to the
+target's existing file only if source has none).
 
 Usage:
     python TiangongTech/Tools/sync_targets.py
@@ -35,8 +37,6 @@ def _runtime_hashes(root: Path) -> dict[str, str]:
             if not item.is_file():
                 continue
             rel = item.relative_to(root).as_posix()
-            if rel == "About/PublishedFileId.txt":
-                continue
             hashes[rel] = hashlib.sha256(item.read_bytes()).hexdigest()
     return hashes
 
@@ -50,6 +50,8 @@ def sync_to_dir(src: Path, dst: Path, game_root: Path, label: str) -> None:
     pub_path = dst / "About" / "PublishedFileId.txt"
     had_pub = pub_path.is_file()
     pub_bytes = pub_path.read_bytes() if had_pub else b""
+    src_pub_path = src / "About" / "PublishedFileId.txt"
+    has_src_pub = src_pub_path.is_file()
 
     dst.mkdir(parents=True, exist_ok=True)
     for sub in RUNTIME_SUBDIRS:
@@ -65,10 +67,15 @@ def sync_to_dir(src: Path, dst: Path, game_root: Path, label: str) -> None:
         shutil.copytree(src_sub, dst_sub)
 
     restored_pub = dst / "About" / "PublishedFileId.txt"
-    if had_pub:
+    if has_src_pub:
+        effective_pub = src_pub_path.read_bytes()
+    elif had_pub:
         restored_pub.write_bytes(pub_bytes)
-    elif restored_pub.exists():
-        restored_pub.unlink()
+        effective_pub = pub_bytes
+    else:
+        if restored_pub.exists():
+            restored_pub.unlink()
+        effective_pub = b""
 
     # Ignore/remove RimWorld auto-generated asset cache files where permitted (validator ignores them too).
     for cache in dst.glob("Assets.zip*"):
@@ -82,7 +89,7 @@ def sync_to_dir(src: Path, dst: Path, game_root: Path, label: str) -> None:
         raise ValidationError(f"SHA256 mismatch after syncing {label} ({dst})")
 
     count = len(_runtime_hashes(dst))
-    pub_note = f", PublishedFileId={pub_bytes.decode('utf-8').strip()}" if had_pub else ""
+    pub_note = f", PublishedFileId={effective_pub.decode('utf-8').strip()}" if effective_pub else ""
     print(f"[OK] Synced {label}: {dst} ({count} runtime files identical, modVersion={summary['modVersion']}{pub_note})")
 
 

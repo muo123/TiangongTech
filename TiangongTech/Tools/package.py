@@ -42,6 +42,7 @@ def build(out_dir: Path, game_root: Path) -> tuple[Path, Path]:
 
     required = {
         "About/About.xml",
+        "About/PublishedFileId.txt",
         "About/Preview.png",
         "About/ModIcon.png",
         "Defs/ThingDefs_Buildings/TiangongPowerSupply.xml",

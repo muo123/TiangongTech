@@ -266,7 +266,7 @@ y=0.7 :  天宫聚能核心 (0,0.7) ──→ 天宫超导储能环 (1,0.7)    �
 
 ```powershell
 # 一键把 TiangongTech/ 的 6 个运行子目录同步到游戏 Mods\TiangongTech
-# （不带 Source/ 和 Tools/，保留 PublishedFileId.txt，同步后自动跑离线校验并比对 SHA256）
+# （不带 Source/ 和 Tools/，同步 PublishedFileId.txt 在内的 71 个运行文件，同步后自动跑离线校验并比对 SHA256）
 python TiangongTech/Tools/sync_targets.py
 ```
 1. 关闭 RimWorld，运行上面的同步命令。
@@ -276,7 +276,7 @@ python TiangongTech/Tools/sync_targets.py
 使用 `package.py` 生成的 `TiangongTech-1.5.0.zip`（只含运行文件与工具，不含 C# 源码），将压缩包内的 `TiangongTech` 文件夹解压到 `RimWorld/Mods/` 下，确保 `Mods/TiangongTech/About/About.xml` 存在，然后在 Mod 列表启用 **Tiangong Tech**。正常玩家也可直接从 Steam 创意工坊订阅安装。
 
 ### 上传 Steam 创意工坊
-- RimWorld 内置工坊上传器只能从本地 `RimWorld/Mods/` 中选择 Mod 上传。上传前跑一次 `python TiangongTech/Tools/sync_targets.py`（会顺手清理 `Assets.zip*` 缓存并同步最新文件），然后在游戏工坊上传器里选择 **Tiangong Tech** 即可。上传目标由本地 `About/PublishedFileId.txt` 决定：该文件存在时更新对应的既有工坊物品；不存在时由 Steam 分配全新物品 ID 并自动写回该文件。
+- RimWorld 内置工坊上传器只能从本地 `RimWorld/Mods/` 中选择 Mod 上传。上传前跑一次 `python TiangongTech/Tools/sync_targets.py`（会顺手清理 `Assets.zip*` 缓存并同步最新文件），然后在游戏工坊上传器里选择 **Tiangong Tech** 即可。`About/PublishedFileId.txt` **已纳入 Git 版本控制**，固定为本 Mod 的既有工坊物品 ID `3866459846`；`sync_targets.py` 以源码中的该文件为准同步到游戏目录。因此换电脑克隆仓库后运行同步脚本，上传目标仍是同一个既有物品，不会因缺少该文件而被 Steam 分配全新物品 ID。请勿把其他物品的 ID 写进该文件。
 - 游戏内上传器只上传 `About/About.xml`、`About/Preview.png` 和运行文件，**不会自动读取仓库里的工坊文案**。工坊网页介绍需在 Steam 工坊网页端「编辑描述」中手动粘贴：
   - 英文版：`docs/workshop/SteamWorkshop_Description_EN.bbcode.txt`
   - 中文版：`docs/workshop/SteamWorkshop_Description_CN.bbcode.txt`
@@ -347,7 +347,7 @@ python TiangongTech/Tools/package.py --out <临时输出目录>
 **已通过的自动化验证**（可用 `run_checks.ps1` 一键复现）：
 - Python 离线校验（`-X utf8 -W error`）：`About` 元数据与英文简介、独立中文简介与中英文工坊 bbcode、定义字段、禁交易/不可打包标记、两种合金价值 0 与 Archonexus 限制、纯合金/双合金造价、熔炉 0 W 无耗电组件与重构台 1,500 W `CompPowerTrader` 断电停工组件组合、超导合金纯单槽字面 10→2 过滤与产出、12 条固定互转配方的投入产出/转化效率（直接读取原版 XML 矿物 MarketValue 计算在 85%–93% 之间）与往返价值保留率（< 90%）硬断言、研究前置与坐标非负不重叠、补丁 XPath、中英双语键完整且无孤儿键、贴图尺寸与透明边距、打印台尺寸与原版装配台 `<size>` 相等断言、打印台配方防印钞隐含成本比值（< 90%）硬断言、超导回炉往返亏损硬断言、监听站 1×1 与通电累计源码断言、WorkGiver 对所有 `<recipes>` 工作台（熔炉 + 重构台 + 打印台）的硬覆盖断言、自定义建筑类源码断言。
 - 游戏原生解析器与数值测试：把 `TiangongTech.dll` 注册进真实 `ModContentPack`/`GenTypes` 后，`DirectXmlToObjectNew.DefFromNodeNew` 反序列化全部 **42 个**自定义 Def 并通过 `DirectXmlCrossRefLoader` 解析跨引用；`CompPowerBattery` 原生解析为 2,000 Wd / 效率 0.95（实测 50% 储电 1,000 Wd、充入 1,000 电变为 1,950 Wd、放电 950 Wd）；储能环 `thingClass` 直接继承 `Building`、覆写 `DrawAt` 且无电池爆炸引信；`WorkGiverDef.Worker` 均实例化为 `WorkGiver_DoBill`；基础熔炼与批量熔炼（90→10）配方原生实例化 `TiangongAlloyValueGetter` 并断言熔炉 6 条配方顺序与重构台 12 条按原料分组顺序，超导合金配方为纯单槽字面数量（仅收 `TiangongAlloy`，实测 `CountFor` 返回字面 10 个、产出 2 个超导合金）；重构台原生解析出 1,500 W `CompPowerTrader`、开关、EMP `Stunnable` 与 12 条互转配方；八座设备（含重构台、打印台、监听站三种双材料造价与欠压保护器）在轻松、标准、硬核、自定义（75%/60%）及反复 `Apply` 下造价与返还防叠乘测试通过，并验证欠压保护器的 `TransmitsPowerNow` / `Tick` / `GetGizmos` 覆写与单阈值三档预设（20/30/45），监听站信号解码间隔常数与覆写方法声明类型通过原生反射核验，并断言三档预设返还恒为 75%。
-- 三目录（历史上含已删除的暂存目录）到两目录同步的 70 个运行文件 SHA256 一致性已多次核对，本地 `PublishedFileId.txt` 若存在则保持原值不变。
+- 源码到游戏目录同步的 71 个运行文件（含 `About/PublishedFileId.txt`，ID `3866459846`）SHA256 一致性已多次核对。
 
 **人工实机确认情况**：储能环圆环充电动画已在早期版本实机查看并调整至内圈（半径 `0.28～0.42` 格）。v1.5 新增的熔炉超导合金双槽账单 UI 文本、新增研究连线与重构台/打印台断电/开关停工体验、打印台外环与监听站外观贴图比例、设置窗口纯百分比摘要排版，建议在正常游玩中实机留意（自动化原生反序列化与数值测试已全部覆盖）。
 

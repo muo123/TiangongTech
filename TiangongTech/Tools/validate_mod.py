@@ -944,6 +944,8 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     with Image.open(root / "About" / "ModIcon.png") as m:
         require(m.format == "PNG" and m.size == (256, 256) and m.mode == "RGBA", "ModIcon must be 256x256 RGBA")
 
+    pub_id_file = root / "About" / "PublishedFileId.txt"
+    require(pub_id_file.is_file() and pub_id_file.read_bytes() == b"3866459846", "About/PublishedFileId.txt must exist and be exact 10-byte ASCII 3866459846 (tracked Workshop item ID)")
     things, recipes, tabs, projects, workgivers = {}, {}, {}, {}, {}
     for xml_file in sorted((root / "Defs").rglob("*.xml")):
         doc = parse_xml(xml_file)
