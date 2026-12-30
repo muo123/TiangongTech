@@ -572,13 +572,17 @@ def make_workshop_modules_overview(
     listener: Image.Image | None = None,
     guardian: Image.Image | None = None,
 ) -> Image.Image:
-    """Standalone item showcase banner for optional Steam Workshop screenshot/gallery upload.
+    """Standalone item showcase banner for optional Steam Workshop gallery upload.
 
-    Stored outside mod runtime dirs (repo docs/workshop/). All card text is centered
-    below the icon in a clean horizontal layout whose width is sized to the card count.
+    Stored outside mod runtime dirs (repo docs/workshop/). Uses a 5x2 multi-row card grid
+    on a 1920x1080 (16:9 Full HD) canvas so it displays cleanly in the Workshop screenshot viewer.
     """
-    card_w, card_top, card_bottom = 256, 142, 498
-    gap = 20
+    cols = 5
+    card_w, card_h = 312, 400
+    gap_x, row_gap = 30, 28
+    y_start = 156
+    width, height = 1920, 1080
+
     cards = [
         (furnace, "天宫合金熔炉", ["2×2 · 0 W 自供电", "开局附赠一台", "10 合金扩建 · 可炼二级合金"], "ALLOY FURNACE"),
         (alloy, "天宫合金", ["价值 0 · 闭环基础建材", "按矿物价值自动配比", "6 种矿物可熔炼"], "TIANGONG ALLOY"),
@@ -596,55 +600,67 @@ def make_workshop_modules_overview(
         cards.append((listener, "深空信号监听站", ["1×1 · 1,000 W 持续耗电", "解码轨道档案片段", "20 合金 + 6 超导合金"], "SIGNAL LISTENER"))
     if guardian is not None:
         cards.append((guardian, "天宫欠压保护器", ["1×1 · 自动负载保护", "单阈值20/30/45%", "20 合金 · 储能环解锁"], "POWER GUARDIAN"))
+
     n_cards = len(cards)
-    width, height = int(2 * 40 + n_cards * card_w + (n_cards - 1) * gap + 40), 560
+    rows = (n_cards + cols - 1) // cols
+    assert n_cards == 10 and rows == 2, f"Expected 10 cards on a 5x2 grid, got {n_cards} cards / {rows} rows"
+
     img = _make_space_background(width, height, seed=31415)
-    _draw_ice_giant(img, int(width * 0.573), 30, 210, ring_angle=-16.0, ring_alpha=110)
+    _draw_ice_giant(img, int(width * 0.84), -60, 220, ring_angle=-16.0, ring_alpha=115)
     halo = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    ImageDraw.Draw(halo).ellipse((width / 2 - 560, 16, width / 2 + 560, 136), fill=(3, 12, 24, 170))
+    ImageDraw.Draw(halo).rounded_rectangle((360, 10, width - 360, 140), radius=56, fill=(3, 12, 24, 175))
     img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(28)))
     draw = ImageDraw.Draw(img)
 
-    kicker_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 14)
+    kicker_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 15)
     title_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 44)
-    sub_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 17)
-    label_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 21)
-    body_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 14)
-    tag_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 12)
-    footer_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 14)
+    sub_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 18)
+    label_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 22)
+    body_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 16)
+    tag_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 13)
+    footer_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 15)
 
-    r_k = _draw_tracked_centered(draw, width / 2, 22, "TIANGONG TECH  /  MODULE OVERVIEW", kicker_font, (*BRAND_GOLD, 255), 2.8)
+    r_k = _draw_tracked_centered(draw, width / 2, 20, "TIANGONG TECH  /  MODULE OVERVIEW", kicker_font, (*BRAND_GOLD, 255), 2.8)
     r_t = _draw_centered_ink(draw, width / 2, 46, "天宫科技 · 模块图鉴", title_font, (*BRAND_ICE, 255))
     r_s = _draw_centered_ink(draw, width / 2, 106, "纯闭环制造 · 天宫设备只消耗天宫合金与超导合金 · 四档难度按殖民地锁定", sub_font, (174, 216, 236, 255))
-    assert r_k[3] < r_t[1] - 4 and r_t[3] < r_s[1] - 4, f"Header overlap: {r_k}, {r_t}, {r_s}"
+    assert r_k[3] < r_t[1] - 4 and r_t[3] < r_s[1] - 4 and r_s[3] < y_start - 14, f"Header overlap or too close to row 1: {r_k}, {r_t}, {r_s}"
 
-    total_w = n_cards * card_w + (n_cards - 1) * gap
-    margin_x = (width - total_w) / 2.0
+    total_grid_w = cols * card_w + (cols - 1) * gap_x
+    margin_x = (width - total_grid_w) / 2.0
+    last_card_bottom = 0
 
     for i, (sprite, title, lines, tag) in enumerate(cards):
-        x0 = margin_x + i * (card_w + gap)
-        draw.rounded_rectangle((x0, card_top, x0 + card_w, card_bottom), radius=20, fill=(11, 34, 56, 240), outline=(64, 138, 174, 255), width=2)
-        sprite_size = 136
+        r_idx, c_idx = divmod(i, cols)
+        x0 = margin_x + c_idx * (card_w + gap_x)
+        y0 = y_start + r_idx * (card_h + row_gap)
+        last_card_bottom = max(last_card_bottom, y0 + card_h)
+        draw.rounded_rectangle((x0, y0, x0 + card_w, y0 + card_h), radius=20, fill=(11, 34, 56, 244), outline=(64, 138, 174, 255), width=2)
+
+        sprite_size = 150
         resized = sprite.resize((sprite_size, sprite_size), Image.Resampling.LANCZOS)
-        img.alpha_composite(resized, (int(x0 + (card_w - sprite_size) / 2), 156))
+        img.alpha_composite(resized, (int(x0 + (card_w - sprite_size) / 2), int(y0 + 18)))
         draw = ImageDraw.Draw(img)
 
         cx = x0 + card_w / 2.0
-        r_ct = _draw_centered_ink(draw, cx, 300, title, label_font, (*BRAND_ICE, 255))
+        r_ct = _draw_centered_ink(draw, cx, y0 + 180, title, label_font, (*BRAND_ICE, 255))
         assert (r_ct[2] - r_ct[0]) <= card_w - 24, f"Title overflows card: {title}"
+        assert r_ct[1] >= y0 + 18 + sprite_size - 10 and r_ct[1] > y0 + 168, f"Title too close to icon on {title}: {r_ct[1]} vs icon bottom {y0 + 18 + sprite_size}"
+
         prev_bottom = r_ct[3]
         for j, line in enumerate(lines):
-            r_l = _draw_centered_ink(draw, cx, 334 + j * 28, line, body_font, (178, 218, 236, 255))
-            assert (r_l[2] - r_l[0]) <= card_w - 20, f"Spec line overflows card ({line}): {r_l[2] - r_l[0]:.1f}px"
-            assert r_l[1] > prev_bottom + 3, f"Spec line overlap on {title}: {r_l} vs {prev_bottom}"
+            r_l = _draw_centered_ink(draw, cx, y0 + 222 + j * 31, line, body_font, (178, 218, 236, 255))
+            assert (r_l[2] - r_l[0]) <= card_w - 24, f"Spec line overflows card ({line}): {r_l[2] - r_l[0]:.1f}px"
+            assert r_l[1] > prev_bottom + 4, f"Spec line overlap on {title}: {r_l} vs {prev_bottom}"
             prev_bottom = r_l[3]
-        r_tag = _draw_tracked_centered(draw, cx, 468, tag, tag_font, (*BRAND_CYAN, 255), 1.4)
-        assert (r_tag[2] - r_tag[0]) <= card_w - 20 and r_tag[3] < card_bottom - 8, f"Tag out of bounds on {title}: {r_tag}"
+
+        r_tag = _draw_tracked_centered(draw, cx, y0 + card_h - 34, tag, tag_font, (*BRAND_CYAN, 255), 1.4)
+        assert prev_bottom + 10 < r_tag[1] and r_tag[3] < y0 + card_h - 10, f"Tag out of bounds on {title}: {r_tag} vs prev {prev_bottom}"
 
     footer = "注：造价与研究点均为标准难度基础值 · 熔炉与合金冶炼开局即解锁"
-    r_f = _draw_centered_ink(draw, width / 2, 516, footer, footer_font, (134, 184, 210, 255))
-    assert r_f[1] > card_bottom + 8 and r_f[3] <= height - 6, f"Footer out of bounds: {r_f}"
+    r_f = _draw_centered_ink(draw, width / 2, last_card_bottom + 26, footer, footer_font, (134, 184, 210, 255))
+    assert r_f[1] > last_card_bottom + 16 and r_f[3] <= height - 20, f"Footer out of bounds: {r_f}, last_card_bottom={last_card_bottom}"
     return img.convert("RGB")
+
 
 
 def draw_alloy_icon() -> Image.Image:

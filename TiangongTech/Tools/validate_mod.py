@@ -931,6 +931,11 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
             for cn_needle in ("纯闭环", "天宫合金", "天宫科技", "难度", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
                 require(cn_needle in cn_desc, f"Chinese About_Description_CN.txt missing {cn_needle!r}")
 
+        ov_path = ws_dir / "Modules_Overview.png"
+        require(ov_path.is_file(), "docs/workshop/Modules_Overview.png missing")
+        if ov_path.is_file():
+            with Image.open(ov_path) as ov_img:
+                require(ov_img.size == (1920, 1080), f"Modules_Overview.png must be 1920x1080 (5x2 grid 16:9 layout), got {ov_img.size}")
         # CN and EN Workshop bbcode pair in docs/workshop/ (full store pages list all 10 modules/items with icons).
         bbcode_icons = [
             "TiangongAlloy", "TiangongAlloyFurnace", "TiangongPowerSupply", "TiangongPowerGuardian",
