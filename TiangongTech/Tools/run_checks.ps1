@@ -379,10 +379,20 @@ internal static class Program
         CheckClose(ring.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Flammability", false)), 0f, "Ring native Flammability");
         CheckClose(ring.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("WorkToBuild", false)), 3000f, "Ring native WorkToBuild");
         Check(alloy.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("MarketValue", false)) == 0f, "Alloy MarketValue must remain 0");
+        CheckClose(furnace.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Beauty", false)), 50f, "Furnace native Beauty must be 50 (not 600)");
+        CheckClose(terminal.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Beauty", false)), 50f, "Terminal native Beauty must be 50 (not 600)");
+        CompProperties_Power plantProps = power.comps.OfType<CompProperties_Power>().SingleOrDefault();
+        CompProperties_Stunnable plantStun = power.comps.OfType<CompProperties_Stunnable>().SingleOrDefault();
+        Check(plantProps != null && plantProps.compClass == typeof(CompPowerPlant) && plantStun != null, "Power supply must natively resolve CompPowerPlant and CompProperties_Stunnable");
+        float plantBasePC = (float)typeof(CompProperties_Power).GetField("basePowerConsumption", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(plantProps)!; CheckClose(plantBasePC, -4000f, "Power supply native basePowerConsumption must be -4000 (4,000 W)");
+        Check(plantStun.affectedDamageDefs != null && plantStun.affectedDamageDefs.Contains(DefDatabase<DamageDef>.GetNamed("EMP", false)), "Power supply Stunnable must target EMP damage def");
 
         // Superconducting storage component values.
-        Check(ring.comps != null && ring.comps.Count == 1 && ring.comps[0] is CompProperties_Battery, "Ring comps must contain exactly one native CompProperties_Battery");
-        CompProperties_Battery cbProps = ring.comps[0] as CompProperties_Battery;
+        Check(ring.comps != null && ring.comps.Count == 2, "Ring must have exactly 2 comps (battery + stunnable)");
+        CompProperties_Battery cbProps = ring.comps.OfType<CompProperties_Battery>().SingleOrDefault();
+        CompProperties_Stunnable ringStun = ring.comps.OfType<CompProperties_Stunnable>().SingleOrDefault();
+        Check(cbProps != null && ringStun != null, "Ring must resolve native CompProperties_Battery and CompProperties_Stunnable");
+        Check(ringStun.affectedDamageDefs != null && ringStun.affectedDamageDefs.Contains(DefDatabase<DamageDef>.GetNamed("EMP", false)), "Ring Stunnable must target EMP damage def");
         if (cbProps != null)
         {
             Check(cbProps.compClass == typeof(CompPowerBattery), $"Ring compClass must resolve to RimWorld.CompPowerBattery, got {cbProps.compClass}");

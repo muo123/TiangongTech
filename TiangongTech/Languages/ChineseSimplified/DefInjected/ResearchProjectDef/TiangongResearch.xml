@@ -23,7 +23,7 @@
   <TiangongArchiveTerminal.label>天宫档案终端</TiangongArchiveTerminal.label>
   <TiangongArchiveTerminal.description>解锁建造天宫档案终端。终端连接到通电的高级研究台后能提高研究速度，让殖民者逐步解开更深层的档案页面。</TiangongArchiveTerminal.description>
   <TiangongArchiveTerminal.discoveredLetterTitle>关于：天宫档案终端</TiangongArchiveTerminal.discoveredLetterTitle>
-  <TiangongArchiveTerminal.discoveredLetterText>你的研究员已经破译了天宫档案的信号结构，现在可以建造天宫档案终端了。\n\n请将档案终端放置在高级研究台附近，并将两者都接入电网。连接成功后，终端提供 +0.25 研究速度加成（可与多分析仪叠加）。每台高级研究台只能使用一台档案终端，终端运行时消耗 500 W 电力。</TiangongArchiveTerminal.discoveredLetterText>
+  <TiangongArchiveTerminal.discoveredLetterText>你的研究员已经破译了天宫档案的信号结构，现在可以建造天宫档案终端了。\n\n请将档案终端放置在高级研究台附近，并将两者都接入电网。连接成功后，终端提供 +0.15 研究速度加成（可与多分析仪叠加）。每台高级研究台只能使用一台档案终端，终端运行时消耗 500 W 电力。</TiangongArchiveTerminal.discoveredLetterText>
   <TiangongArchiveTerminal.generalRules.rulesStrings>
     <li>subject->天宫档案解码</li>
     <li>subject_story->让一台天宫档案终端重新运转起来</li>

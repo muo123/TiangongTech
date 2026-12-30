@@ -39,7 +39,7 @@ This mod uses a pure closed-loop crafting system: every Tiangong device is built
 [img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongPowerSupply.png[/img]
 
 [list]
-[*][b]Continuous generation:[/b] 1x1 footprint, steadily outputs [b]8,000 W[/b] once connected to the grid; requires no fuel, stores no power, is non-flammable, and looks refined (Beauty +50).
+[*][b]Continuous generation:[/b] 1x1 footprint, steadily outputs [b]4,000 W[/b] once connected to the grid; requires no fuel, stores no power, is non-flammable, and looks refined (Beauty +50). Briefly stunned by EMP like vanilla generators.
 [*][b]Cost:[/b] 20 Tiangong Alloy standard base cost, 2,400 work to build, no construction skill requirement.
 [*][b]Unlock research:[/b] Tiangong Power Supply - prerequisites are vanilla Electricity and Tiangong Alloy Smelting; 800 research points, available at any research bench (in the Tiangong Tech research tab).
 [/list]
@@ -51,7 +51,7 @@ This mod uses a pure closed-loop crafting system: every Tiangong device is built
 [list]
 [*][b]Large-capacity storage buffer:[/b] 2x2 footprint in the Power category, storing [b]2,000 Wd[/b] per unit at [b]95%[/b] charge efficiency (with only a tiny ~5 W inherent self-discharge), covering the power supply's lack of storage.
 [*][b]Instant charge and discharge:[/b] uses vanilla battery storage mechanics (no per-unit charge/discharge wattage cap); throughput is limited only by surplus grid power and remaining capacity, smoothing out load spikes and intermittent demand.
-[*][b]Completely safe:[/b] non-flammable, never short-circuits in rain, zero explosion mechanics, Beauty +50 (restrained metallic aesthetics). A custom inner-ring charge animation fills clockwise with stored charge (with an orbiting highlight arc when full); stored charge and efficiency are also shown in the inspect panel.
+[*][b]Completely safe:[/b] non-flammable, never short-circuits in rain, zero explosion mechanics, Beauty +50 (restrained metallic aesthetics); briefly stunned by EMP without exploding or losing stored charge. A custom inner-ring charge animation fills clockwise with stored charge (with an orbiting highlight arc when full); stored charge and efficiency are also shown in the inspect panel.
 [*][b]Cost:[/b] 30 Tiangong Alloy standard base cost, 3,000 work to build, Construction skill 4 required.
 [*][b]Unlock research:[/b] Tiangong Superconducting Ring - prerequisite is Tiangong Power Supply; 1,100 research points, available at any research bench (in the Tiangong Tech tab).
 [/list]
@@ -61,7 +61,7 @@ This mod uses a pure closed-loop crafting system: every Tiangong device is built
 [img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/TiangongArchiveTerminal.png[/img]
 
 [list]
-[*][b]Research speed facility:[/b] 2x2 footprint; linked to a Hi-tech research bench it grants [b]+0.25 research speed[/b], stacking with Multi-analyzers (for a combined 1.35 research speed). It is a facility: researchers still work at the Hi-tech research bench itself.
+[*][b]Research speed facility:[/b] 2x2 footprint; linked to a Hi-tech research bench it grants [b]+0.15 research speed[/b], stacking with Multi-analyzers (for a combined 1.25 research speed). It is a facility: researchers still work at the Hi-tech research bench itself.
 [*][b]Linking rules:[/b] within 8 cells of the Hi-tech research bench center with unobstructed line of sight; one terminal per bench; draws 500 W while active.
 [*][b]Cost:[/b] 40 Tiangong Alloy standard base cost, 5,000 work to build, Construction skill 6 required.
 [*][b]Unlock research:[/b] Tiangong Archive Terminal - prerequisites are Microelectronics Basics and Tiangong Alloy Smelting; 2,400 research points, researched at a Hi-tech research bench. Placed in the Production category.

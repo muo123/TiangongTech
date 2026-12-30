@@ -35,7 +35,7 @@
       <MaxHitPoints>300</MaxHitPoints>
       <WorkToBuild>5000</WorkToBuild>
       <Flammability>0.2</Flammability>
-      <Beauty>600</Beauty>
+      <Beauty>50</Beauty>
       <Mass>45</Mass>
     </statBases>
     <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
@@ -61,7 +61,7 @@
       <li Class="CompProperties_Flickable"/>
       <li Class="CompProperties_Facility">
         <statOffsets>
-          <ResearchSpeedFactor>0.25</ResearchSpeedFactor>
+          <ResearchSpeedFactor>0.15</ResearchSpeedFactor>
         </statOffsets>
         <maxSimultaneous>1</maxSimultaneous>
         <maxDistance>8</maxDistance>

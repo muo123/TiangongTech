@@ -23,7 +23,7 @@
   <TiangongArchiveTerminal.label>Tiangong archive terminal</TiangongArchiveTerminal.label>
   <TiangongArchiveTerminal.description>Build tiangong archive terminals. Linked to a powered hi-tech research bench, an archive terminal increases research speed and lets researchers approach deeper pages of the archive.</TiangongArchiveTerminal.description>
   <TiangongArchiveTerminal.discoveredLetterTitle>About: Tiangong archive terminal</TiangongArchiveTerminal.discoveredLetterTitle>
-  <TiangongArchiveTerminal.discoveredLetterText>Your researchers have deciphered the signal structure of the Tiangong archive and can now build a Tiangong archive terminal.\n\nPlace an archive terminal near a hi-tech research bench and connect both to your power grid. Once linked, the terminal increases research speed by 0.25 (stacking with a multi-analyzer). Each hi-tech research bench can use only one archive terminal, and the terminal consumes 500 W.</TiangongArchiveTerminal.discoveredLetterText>
+  <TiangongArchiveTerminal.discoveredLetterText>Your researchers have deciphered the signal structure of the Tiangong archive and can now build a Tiangong archive terminal.\n\nPlace an archive terminal near a hi-tech research bench and connect both to your power grid. Once linked, the terminal increases research speed by 0.15 (stacking with a multi-analyzer). Each hi-tech research bench can use only one archive terminal, and the terminal consumes 500 W.</TiangongArchiveTerminal.discoveredLetterText>
   <TiangongArchiveTerminal.generalRules.rulesStrings>
     <li>subject->Tiangong archive decoding</li>
     <li>subject_story->brought a Tiangong archive terminal online</li>

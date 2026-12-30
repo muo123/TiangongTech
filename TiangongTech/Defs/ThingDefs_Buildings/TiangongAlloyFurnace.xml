@@ -36,7 +36,7 @@
       <MaxHitPoints>300</MaxHitPoints>
       <WorkToBuild>2000</WorkToBuild>
       <Flammability>0.2</Flammability>
-      <Beauty>600</Beauty>
+      <Beauty>50</Beauty>
       <Mass>40</Mass>
     </statBases>
     <constructionSkillPrerequisite>4</constructionSkillPrerequisite>

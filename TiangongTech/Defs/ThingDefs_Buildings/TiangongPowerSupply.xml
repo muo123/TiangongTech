@@ -4,7 +4,7 @@
     Tiangong power supply for RimWorld 1.7.
 
     * 1x1 footprint
-    * CompPowerPlant with a negative basePowerConsumption produces 8,000 W
+    * CompPowerPlant with a negative basePowerConsumption produces 4,000 W
     * Flammability 0 and no CompBreakdownable / CompFlickable / refuelling
     * Fixed Beauty 50 (matches vanilla small sculpture base; non-overpowered)
     * XML defaults are the Standard preset: 20 TiangongAlloy (material 100%)
@@ -70,8 +70,14 @@
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerPlant</compClass>
-        <basePowerConsumption>-8000</basePowerConsumption>
+        <basePowerConsumption>-4000</basePowerConsumption>
         <transmitsPower>true</transmitsPower>
+      </li>
+      <li Class="CompProperties_Stunnable">
+        <useLargeEMPEffecter>true</useLargeEMPEffecter>
+        <affectedDamageDefs>
+          <li>EMP</li>
+        </affectedDamageDefs>
       </li>
     </comps>
   </ThingDef>

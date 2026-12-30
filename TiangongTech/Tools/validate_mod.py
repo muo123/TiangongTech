@@ -36,7 +36,7 @@ MOD_NAME = "Tiangong Tech"
 PACKAGE_ID = "muo.tiangong.tech"
 AUTHOR = "muo"
 MOD_VERSION = "1.4.0"
-EXPECTED_POWER_WATTS = 8000.0
+EXPECTED_POWER_WATTS = 4000.0
 EXPECTED_BEAUTY = 50.0
 EXPECTED_WORK = 2400.0
 EXPECTED_REFUND_FRACTION = 0.75
@@ -260,8 +260,12 @@ def validate_battery(thing: ET.Element, root: Path) -> dict[str, object]:
     require([li.text.strip() for li in thing.findall("researchPrerequisites/li")] == [BATTERY_RESEARCH], "battery researchPrerequisite must be TiangongPowerSupplyTech")
     costs = child_map(thing, "costList")
     require(costs == EXPECTED_BATTERY_COST, f"battery must cost only TiangongAlloy 20, got {costs}")
-    comps = thing.findall("comps/li")
-    require(len(comps) == 1 and text_of(comps[0], "compClass") == "CompPowerPlant" and float(text_of(comps[0], "basePowerConsumption")) == -EXPECTED_POWER_WATTS, "battery CompPowerPlant -8000 mismatch")
+    by_class = {c.attrib.get("Class"): c for c in thing.findall("comps/li")}
+    require(set(by_class) == {"CompProperties_Power", "CompProperties_Stunnable"}, "power supply must have CompProperties_Power and CompProperties_Stunnable")
+    comp_power = by_class["CompProperties_Power"]
+    require(text_of(comp_power, "compClass") == "CompPowerPlant" and float(text_of(comp_power, "basePowerConsumption")) == -EXPECTED_POWER_WATTS, "power supply CompPowerPlant -4000 mismatch")
+    stun = by_class["CompProperties_Stunnable"]
+    require([li.text.strip() for li in stun.findall("affectedDamageDefs/li")] == ["EMP"], "power supply Stunnable must be vulnerable to EMP")
     tex = text_of(thing.find("graphicData"), "texPath")
     return check_rgba_texture(root / "Textures" / (tex + ".png"), (128, 128), "battery")
 
@@ -331,7 +335,8 @@ def validate_terminal(thing: ET.Element, root: Path) -> dict[str, object]:
     require([li.text.strip() for li in thing.findall("researchPrerequisites/li")] == [TERMINAL_DEF], "terminal researchPrerequisite mismatch")
     by_class = {c.attrib.get("Class"): c for c in thing.findall("comps/li")}
     require(text_of(by_class["CompProperties_Power"], "basePowerConsumption") == "500", "terminal power 500 W")
-    require(float(text_of(by_class["CompProperties_Facility"].find("statOffsets"), "ResearchSpeedFactor")) == 0.25, "terminal facility 0.25")
+    require(float(text_of(by_class["CompProperties_Facility"].find("statOffsets"), "ResearchSpeedFactor")) == 0.15, "terminal facility 0.15")
+    require(float(text_of(thing.find("statBases"), "Beauty")) == 50.0, "terminal Beauty must be 50")
     tex = text_of(thing.find("graphicData"), "texPath")
     return check_rgba_texture(root / "Textures" / (tex + ".png"), (256, 256), "terminal")
 
@@ -343,6 +348,7 @@ def validate_furnace(thing: ET.Element, root: Path) -> dict[str, object]:
     require(text_of(thing, "hasInteractionCell").lower() == "true", "furnace needs interaction cell")
     require(child_map(thing, "costList") == EXPECTED_FURNACE_COST, f"furnace must cost only TiangongAlloy 10, got {child_map(thing, 'costList')}")
     require(float(text_of(thing.find("statBases"), "WorkToBuild")) == 2000.0, "furnace WorkToBuild 2000")
+    require(float(text_of(thing.find("statBases"), "Beauty")) == 50.0, "furnace Beauty must be 50")
     require(float(text_of(thing, "resourcesFractionWhenDeconstructed")) == 0.75, "furnace XML refund 0.75")
     req = thing.find("researchPrerequisites")
     require(req is None or len(list(req)) == 0, "furnace must be buildable at game start without research")
@@ -375,9 +381,10 @@ def validate_ring(thing: ET.Element, root: Path) -> dict[str, object]:
     require(costs == EXPECTED_RING_COST, f"ring must cost only TiangongAlloy 30, got {costs}")
 
     # Vanilla 1.7 storage: CompProperties_Battery + RimWorld.CompPowerBattery (CompPowerStorage does not exist in 1.7).
-    comps = thing.findall("comps/li")
-    require(len(comps) == 1 and comps[0].attrib.get("Class") == "CompProperties_Battery", "ring must have exactly one CompProperties_Battery comp")
-    comp = comps[0]
+    by_class = {c.attrib.get("Class"): c for c in thing.findall("comps/li")}
+    require(set(by_class) == {"CompProperties_Battery", "CompProperties_Stunnable"}, "ring must have CompProperties_Battery and CompProperties_Stunnable")
+    comp = by_class["CompProperties_Battery"]
+    require([li.text.strip() for li in by_class["CompProperties_Stunnable"].findall("affectedDamageDefs/li")] == ["EMP"], "ring Stunnable must be vulnerable to EMP")
     require(text_of(comp, "compClass") == "CompPowerBattery", "ring compClass must be vanilla 1.7 CompPowerBattery")
     require(float(text_of(comp, "storedEnergyMax")) == EXPECTED_RING_CAPACITY, f"ring storedEnergyMax must be {EXPECTED_RING_CAPACITY:g} Wd")
     require(float(text_of(comp, "efficiency")) == EXPECTED_RING_EFFICIENCY, f"ring efficiency must be {EXPECTED_RING_EFFICIENCY}")
@@ -441,7 +448,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     require(name == MOD_NAME and author == AUTHOR and package_id == PACKAGE_ID and mod_version == MOD_VERSION, f"About metadata mismatch: {name} {author} {package_id} {mod_version}")
     require([(li.text or "").strip() for li in about.findall("supportedVersions/li")] == ["1.7"], "supportedVersions must be ['1.7']")
     desc = text_of(about, "description")
-    for needle in ("closed-loop", "untradeable", "Tiangong Alloy Furnace", "10 Tiangong Alloy", "20 Tiangong Alloy", "30 Tiangong Alloy", "40 Tiangong Alloy", "2 Plasteel", "10 Steel", "3 Uranium", "18 Silver", "2 Gold", "4 Jade", "Starting package", "8,000 W", "2,000 Wd", "Tiangong Superconducting Ring", "clockwise", "Hi-tech research bench", "Easy", "Standard", "Hardcore", "Custom", "C#", "patch", "no external mod or DLC", "RimWorld 1.7", PACKAGE_ID):
+    for needle in ("closed-loop", "untradeable", "Tiangong Alloy Furnace", "10 Tiangong Alloy", "20 Tiangong Alloy", "30 Tiangong Alloy", "40 Tiangong Alloy", "2 Plasteel", "10 Steel", "3 Uranium", "18 Silver", "2 Gold", "4 Jade", "Starting package", "4,000 W", "2,000 Wd", "Tiangong Superconducting Ring", "clockwise", "Hi-tech research bench", "Easy", "Standard", "Hardcore", "Custom", "C#", "patch", "no external mod or DLC", "RimWorld 1.7", PACKAGE_ID):
         require(needle in desc, f"About English description missing {needle!r}")
 
     # Store-page copy lives outside the Mod source folder under docs/workshop/ alongside the
@@ -454,13 +461,13 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
         require(cn_about_path.is_file(), "docs/workshop/About_Description_CN.txt missing")
         if cn_about_path.is_file():
             cn_desc = cn_about_path.read_text(encoding="utf-8")
-            for cn_needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "30 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "8,000 W", "2,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
+            for cn_needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "30 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "4,000 W", "2,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
                 require(cn_needle in cn_desc, f"Chinese About_Description_CN.txt missing {cn_needle!r}")
 
         # CN and EN Workshop bbcode pair in docs/workshop/.
         for fname, needles in (
-            ("SteamWorkshop_Description_CN.bbcode.txt", ("天宫科技", "天宫合金", "8,000 W", "2,000 Wd", "顺时针", "1.4.0", "muo.tiangong.tech")),
-            ("SteamWorkshop_Description_EN.bbcode.txt", ("Tiangong Tech", "Tiangong Alloy", "8,000 W", "2,000 Wd", "95%", "clockwise", "1.4.0", "muo.tiangong.tech")),
+            ("SteamWorkshop_Description_CN.bbcode.txt", ("天宫科技", "天宫合金", "4,000 W", "2,000 Wd", "顺时针", "1.4.0", "muo.tiangong.tech")),
+            ("SteamWorkshop_Description_EN.bbcode.txt", ("Tiangong Tech", "Tiangong Alloy", "4,000 W", "2,000 Wd", "95%", "clockwise", "1.4.0", "muo.tiangong.tech")),
         ):
             bb_path = ws_dir / fname
             require(bb_path.is_file(), f"docs/workshop/{fname} missing")

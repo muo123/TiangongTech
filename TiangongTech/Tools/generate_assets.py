@@ -208,7 +208,7 @@ def make_preview(icon: Image.Image) -> Image.Image:
 
     draw.text((left - 2, 249), "1 × 1", font=number_font, fill=royal)
     draw.text((left + 2, 322), "占地一格", font=label_font, fill=body)
-    draw.text((left + 236, 249), "8,000 W", font=number_font, fill=ink)
+    draw.text((left + 236, 249), "4,000 W", font=number_font, fill=ink)
     draw.text((left + 240, 322), "持续输出 · 无需燃料", font=label_font, fill=body)
 
     chips = ["精致美观", "不可燃", "无需燃料", "合金建造"]
@@ -575,9 +575,9 @@ def make_workshop_modules_overview(
     cards = [
         (furnace, "天宫合金熔炉", ["2×2 · 0 W 自供电", "开局附赠一台", "10 合金扩建 · 6 矿物熔炼"], "ALLOY FURNACE"),
         (alloy, "天宫合金", ["价值 0 · 闭环唯一建材", "按矿物价值自动配比", "6 种矿物可熔炼"], "TIANGONG ALLOY"),
-        (battery, "天宫聚能电源", ["1×1 · 8,000 W 发电", "不可燃 · 美观 +50", "20 合金 · 800 研究点"], "POWER SUPPLY"),
+        (battery, "天宫聚能电源", ["1×1 · 4,000 W 发电", "不可燃 · 美观 +50", "20 合金 · 800 研究点"], "POWER SUPPLY"),
         (ring, "天宫超导储能环", ["2×2 · 2,000 Wd 储能", "效率 95% · 不短路不爆炸", "30 合金 · 1,100 研究点"], "SUPERCONDUCTING"),
-        (terminal, "天宫档案终端", ["2×2 · 研究设施", "高级研究台 +0.25 速度", "40 合金 · 2,400 研究点"], "ARCHIVE TERMINAL"),
+        (terminal, "天宫档案终端", ["2×2 · 研究设施", "高级研究台 +0.15 速度", "40 合金 · 2,400 研究点"], "ARCHIVE TERMINAL"),
     ]
     card_w, card_top, card_bottom = 284, 142, 498
     gap = 24
