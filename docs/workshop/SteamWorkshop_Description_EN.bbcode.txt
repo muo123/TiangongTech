@@ -40,8 +40,8 @@ This mod uses a pure closed-loop crafting system: every Tiangong device is built
 
 [list]
 [*][b]Continuous generation:[/b] 1x1 footprint, steadily outputs [b]4,000 W[/b] once connected to the grid; requires no fuel, stores no power, is non-flammable, and looks refined (Beauty +50). Briefly stunned by EMP like vanilla generators.
-[*][b]Cost:[/b] 20 Tiangong Alloy standard base cost, 2,400 work to build, no construction skill requirement.
-[*][b]Unlock research:[/b] Tiangong Power Supply - prerequisites are vanilla Electricity and Tiangong Alloy Smelting; 800 research points, available at any research bench (in the Tiangong Tech research tab).
+[*][b]Cost:[/b] 30 Tiangong Alloy standard base cost, 2,400 work to build, no construction skill requirement.
+[*][b]Unlock research:[/b] Tiangong Power Supply - prerequisites are vanilla Electricity and Tiangong Alloy Smelting; 1,600 research points, available at any research bench (in the Tiangong Tech research tab).
 [/list]
 
 [h2]Tiangong Superconducting Ring[/h2]
@@ -72,10 +72,10 @@ This mod uses a pure closed-loop crafting system: every Tiangong device is built
 Choose the difficulty in [b]Options -> Mod settings -> Tiangong Tech[/b] (Chinese UI label: 天宫科技) to scale alloy cost multipliers and deconstruction refund rates for all Tiangong buildings (Furnace, Power Supply, Superconducting Ring, Archive Terminal). Each colony locks its difficulty when created, so changing global settings later does not affect existing saves. Work to build and inherent generation/storage/research traits never change with difficulty.
 
 [list]
-[*][b]Easy:[/b] 50% alloy cost, 100% refund (costs 5 / 10 / 15 / 20 alloy for Furnace / Power Supply / Ring / Terminal)
-[*][b]Standard (default):[/b] 100% alloy cost, 75% refund (10 / 20 / 30 / 40 alloy)
-[*][b]Hardcore:[/b] 200% alloy cost, 50% refund (20 / 40 / 60 / 80 alloy)
-[*][b]Custom:[/b] independent sliders for 10%-500% alloy cost and 0%-100% deconstruction refund
+[*][b]Easy:[/b] 50% alloy cost, 75% refund (costs 5 / 15 / 15 / 20 alloy for Furnace / Power Supply / Ring / Terminal)
+[*][b]Standard (default):[/b] 100% alloy cost, 75% refund (10 / 30 / 30 / 40 alloy)
+[*][b]Hardcore:[/b] 200% alloy cost, 75% refund (20 / 60 / 60 / 80 alloy)
+[*][b]Custom:[/b] independent sliders for 10%-500% alloy cost and 0%-100% deconstruction refund (presets use a fixed 75% refund, locked per colony on creation)
 [/list]
 
 [h2]Compatibility and notes[/h2]

@@ -30,9 +30,10 @@ namespace TiangongTech
         public const int DefaultCustomMaterialPercent = 100;
         public const int DefaultCustomRefundPercent = 75;
 
-        public static readonly CostProfile Easy = new CostProfile(50, 100);
+        // Presets scale all four Tiangong buildings and use a fixed 75% deconstruction refund.
+        public static readonly CostProfile Easy = new CostProfile(50, 75);
         public static readonly CostProfile Standard = new CostProfile(100, 75);
-        public static readonly CostProfile Hardcore = new CostProfile(200, 50);
+        public static readonly CostProfile Hardcore = new CostProfile(200, 75);
 
         public static CostProfile ForPreset(DifficultyPreset preset)
         {

@@ -409,6 +409,7 @@ internal static class Program
         if (ringResearch != null && powerResearch != null)
         {
             CheckClose(ringResearch.baseCost, 1100f, "Ring research baseCost");
+            CheckClose(powerResearch.baseCost, 1600f, "Power research baseCost");
             Check(ringResearch.tab?.defName == "TiangongTechTab", "Ring research tab must be TiangongTechTab");
             Check(ringResearch.requiredResearchBuilding == null, "Ring research must not require a specific research bench");
             Check(ringResearch.prerequisites != null && ringResearch.prerequisites.Count == 1 && ReferenceEquals(ringResearch.prerequisites[0], powerResearch), "Ring research prerequisites must resolve to TiangongPowerSupplyTech");
@@ -445,30 +446,31 @@ internal static class Program
         TiangongMod.Settings.Preset = DifficultyPreset.Standard;
         TiangongDefTuner.Apply();
         var allCosts = new[] { furnace, power, ring, terminal };
-        AssertCostsAndRefund(allCosts, new[] { 10, 20, 30, 40 }, 0.75f, "Standard");
+        AssertCostsAndRefund(allCosts, new[] { 10, 30, 30, 40 }, 0.75f, "Standard");
 
         TiangongMod.Settings.Preset = DifficultyPreset.Easy;
         TiangongDefTuner.Apply();
-        AssertCostsAndRefund(allCosts, new[] { 5, 10, 15, 20 }, 1.0f, "Easy");
+        AssertCostsAndRefund(allCosts, new[] { 5, 15, 15, 20 }, 0.75f, "Easy");
 
         TiangongMod.Settings.Preset = DifficultyPreset.Hardcore;
         TiangongDefTuner.Apply();
-        AssertCostsAndRefund(allCosts, new[] { 20, 40, 60, 80 }, 0.5f, "Hardcore");
+        AssertCostsAndRefund(allCosts, new[] { 20, 60, 60, 80 }, 0.75f, "Hardcore (fixed 75% refund)");
+        Check(DifficultyProfiles.Easy.RefundPercent == 75 && DifficultyProfiles.Standard.RefundPercent == 75 && DifficultyProfiles.Hardcore.RefundPercent == 75, "All three presets must use fixed 75% refund");
 
         TiangongMod.Settings.Preset = DifficultyPreset.Custom;
         TiangongMod.Settings.CustomMaterialPercent = 75;
         TiangongMod.Settings.CustomRefundPercent = 60;
         TiangongDefTuner.Apply();
-        AssertCostsAndRefund(allCosts, new[] { 8, 15, 23, 30 }, 0.6f, "Custom 75%/60%");
+        AssertCostsAndRefund(allCosts, new[] { 8, 23, 23, 30 }, 0.6f, "Custom 75%/60%");
 
         TiangongMod.Settings.Preset = DifficultyPreset.Easy;
         TiangongDefTuner.Apply();
         TiangongDefTuner.Apply();
-        AssertCostsAndRefund(allCosts, new[] { 5, 10, 15, 20 }, 1.0f, "Easy repeated no-compounding");
+        AssertCostsAndRefund(allCosts, new[] { 5, 15, 15, 20 }, 0.75f, "Easy repeated no-compounding");
 
         TiangongMod.Settings.ResetToStandard();
         TiangongDefTuner.Apply();
-        AssertCostsAndRefund(allCosts, new[] { 10, 20, 30, 40 }, 0.75f, "Restored Standard");
+        AssertCostsAndRefund(allCosts, new[] { 10, 30, 30, 40 }, 0.75f, "Restored Standard");
 
         if (Failures.Count > 0)
         {

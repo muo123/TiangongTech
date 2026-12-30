@@ -42,7 +42,7 @@ EXPECTED_WORK = 2400.0
 EXPECTED_REFUND_FRACTION = 0.75
 EXPECTED_ASSEMBLY = "Assemblies/TiangongTech.dll"
 EXPECTED_MINERALS = ["Plasteel", "Steel", "Uranium", "Silver", "Gold", "Jade"]
-EXPECTED_BATTERY_COST = {ALLOY_DEF: 20.0}
+EXPECTED_BATTERY_COST = {ALLOY_DEF: 30.0}
 EXPECTED_TERMINAL_COST = {ALLOY_DEF: 40.0}
 EXPECTED_FURNACE_COST = {ALLOY_DEF: 10.0}
 EXPECTED_RING_COST = {ALLOY_DEF: 30.0}
@@ -54,13 +54,14 @@ BENCH_PATCH_XPATH = '/Defs/ThingDef[defName="HiTechResearchBench"]/comps/li[@Cla
 SETTINGS_KEYS = {
     "Tiangong_Settings.Category", "Tiangong_Settings.Title", "Tiangong_Settings.Intro",
     "Tiangong_Settings.ColonyLocked", "Tiangong_Settings.GlobalHeader", "Tiangong_Settings.PresetHeader",
-    "Tiangong_Settings.Preset.Easy", "Tiangong_Settings.Preset.Easy.Tooltip",
-    "Tiangong_Settings.Preset.Standard", "Tiangong_Settings.Preset.Standard.Tooltip",
-    "Tiangong_Settings.Preset.Hardcore", "Tiangong_Settings.Preset.Hardcore.Tooltip",
-    "Tiangong_Settings.Preset.Custom", "Tiangong_Settings.Preset.Custom.Tooltip",
-    "Tiangong_Settings.Custom.Header", "Tiangong_Settings.Custom.Material", "Tiangong_Settings.Custom.Refund",
-    "Tiangong_Settings.CurrentSummary", "Tiangong_Settings.BuildingLine", "Tiangong_Settings.RefundNone",
-    "Tiangong_Settings.ApplyNote", "Tiangong_Settings.Reset",
+    "Tiangong_Settings.Preset.Easy", "Tiangong_Settings.Preset.Easy.Tooltip", "Tiangong_Settings.Preset.Standard",
+    "Tiangong_Settings.Preset.Standard.Tooltip", "Tiangong_Settings.Preset.Hardcore", "Tiangong_Settings.Preset.Hardcore.Tooltip",
+    "Tiangong_Settings.Preset.Custom", "Tiangong_Settings.Preset.Custom.Tooltip", "Tiangong_Settings.Custom.Header",
+    "Tiangong_Settings.Custom.Material", "Tiangong_Settings.Custom.Refund", "Tiangong_Settings.CurrentSummary",
+    "Tiangong_Settings.RefundNone", "Tiangong_Settings.ApplyNote", "Tiangong_Settings.Reset",
+    "Tiangong_Settings.LockedPanelHeader", "Tiangong_Settings.PresetMeta", "Tiangong_Settings.PresetMetaCustom",
+    "Tiangong_Settings.ColTableName", "Tiangong_Settings.ColTableCost", "Tiangong_Settings.ColTableRefund",
+    "Tiangong_Settings.LockedPreviewHeader", "Tiangong_Settings.GlobalPreviewHeader", "Tiangong_Settings.ResetTooltip",
 }
 RECIPE_KEYED_KEYS = {"Tiangong_Recipe.AlloyBillSummary", "Tiangong_Recipe.AlloyRatioLine"}
 
@@ -259,7 +260,7 @@ def validate_battery(thing: ET.Element, root: Path) -> dict[str, object]:
     require(int(text_of(thing, "constructionSkillPrerequisite")) == 0, "battery skill 0")
     require([li.text.strip() for li in thing.findall("researchPrerequisites/li")] == [BATTERY_RESEARCH], "battery researchPrerequisite must be TiangongPowerSupplyTech")
     costs = child_map(thing, "costList")
-    require(costs == EXPECTED_BATTERY_COST, f"battery must cost only TiangongAlloy 20, got {costs}")
+    require(costs == EXPECTED_BATTERY_COST, f"power supply must cost only TiangongAlloy 30, got {costs}")
     by_class = {c.attrib.get("Class"): c for c in thing.findall("comps/li")}
     require(set(by_class) == {"CompProperties_Power", "CompProperties_Stunnable"}, "power supply must have CompProperties_Power and CompProperties_Stunnable")
     comp_power = by_class["CompProperties_Power"]
@@ -416,7 +417,7 @@ def validate_research_and_patch(root: Path, tab: ET.Element, projects: dict[str,
     require(text_of(met, "tab") == TAB_DEF, "metallurgy tab mismatch")
 
     bat = projects[BATTERY_RESEARCH]
-    require(float(text_of(bat, "baseCost")) == 800.0, "battery research baseCost 800")
+    require(float(text_of(bat, "baseCost")) == 1600.0, "power research baseCost 1600")
     require([li.text.strip() for li in bat.findall("prerequisites/li")] == ["Electricity", METALLURGY_RESEARCH], "battery research prerequisites must be Electricity and TiangongAlloySmelting")
     require(text_of(bat, "tab") == TAB_DEF, "battery research tab mismatch")
     require(bat.find("requiredResearchBuilding") is None, "battery research must be available at any research bench")
@@ -448,7 +449,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
     require(name == MOD_NAME and author == AUTHOR and package_id == PACKAGE_ID and mod_version == MOD_VERSION, f"About metadata mismatch: {name} {author} {package_id} {mod_version}")
     require([(li.text or "").strip() for li in about.findall("supportedVersions/li")] == ["1.7"], "supportedVersions must be ['1.7']")
     desc = text_of(about, "description")
-    for needle in ("closed-loop", "untradeable", "Tiangong Alloy Furnace", "10 Tiangong Alloy", "20 Tiangong Alloy", "30 Tiangong Alloy", "40 Tiangong Alloy", "2 Plasteel", "10 Steel", "3 Uranium", "18 Silver", "2 Gold", "4 Jade", "Starting package", "4,000 W", "2,000 Wd", "Tiangong Superconducting Ring", "clockwise", "Hi-tech research bench", "Easy", "Standard", "Hardcore", "Custom", "C#", "patch", "no external mod or DLC", "RimWorld 1.7", PACKAGE_ID):
+    for needle in ("closed-loop", "untradeable", "Tiangong Alloy Furnace", "10 Tiangong Alloy", "30 Tiangong Alloy", "40 Tiangong Alloy", "1,600", "2 Plasteel", "10 Steel", "3 Uranium", "18 Silver", "2 Gold", "4 Jade", "Starting package", "4,000 W", "2,000 Wd", "Tiangong Superconducting Ring", "clockwise", "Hi-tech research bench", "Easy", "Standard", "Hardcore", "Custom", "C#", "patch", "no external mod or DLC", "RimWorld 1.7", PACKAGE_ID):
         require(needle in desc, f"About English description missing {needle!r}")
 
     # Store-page copy lives outside the Mod source folder under docs/workshop/ alongside the
@@ -461,7 +462,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
         require(cn_about_path.is_file(), "docs/workshop/About_Description_CN.txt missing")
         if cn_about_path.is_file():
             cn_desc = cn_about_path.read_text(encoding="utf-8")
-            for cn_needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "20 天宫合金", "30 天宫合金", "40 天宫合金", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "4,000 W", "2,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
+            for cn_needle in ("纯闭环", "不可交易", "天宫合金熔炉", "10 天宫合金", "30 天宫合金", "40 天宫合金", "1,600", "2 玻璃钢", "10 钢铁", "3 铀", "18 白银", "2 黄金", "4 翡翠", "开局自带", "4,000 W", "2,000 Wd", "天宫超导储能环", "高级研究台", "轻松", "标准", "硬核", "自定义", "C# 程序集", "补丁", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
                 require(cn_needle in cn_desc, f"Chinese About_Description_CN.txt missing {cn_needle!r}")
 
         # CN and EN Workshop bbcode pair in docs/workshop/.
@@ -600,7 +601,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
 
     return {
         "name": name, "modVersion": mod_version, "packageId": package_id, "installedGame": installed,
-        "closedLoop": "Pure TiangongAlloy costs (power 20, ring 30, terminal 40, furnace 10); untradeable, non-minifiable, value 0 alloy",
+        "closedLoop": "Pure TiangongAlloy costs (power 30, ring 30, terminal 40, furnace 10); untradeable, non-minifiable, value 0 alloy",
         "superconductingRing": f"2x2 CompProperties_Battery + CompPowerBattery ({EXPECTED_RING_CAPACITY:g} Wd, eff {EXPECTED_RING_EFFICIENCY}, shortCircuitInRain=false, Building subclass w/ rotating ring charge arc no-explosion, Beauty 50), research {RING_RESEARCH} (prereq {BATTERY_RESEARCH}, cost {EXPECTED_RING_RESEARCH_COST:g})",
         "workGiverCoverage": f"{len(worktables_with_recipes)} Building_WorkTable(s) with recipes covered by WorkGiver fixedBillGiverDefs",
         "alloyRecipe": "6 minerals by market value (target value 18 -> 2 alloy), only on TiangongAlloyFurnace, NOT ElectricSmelter",

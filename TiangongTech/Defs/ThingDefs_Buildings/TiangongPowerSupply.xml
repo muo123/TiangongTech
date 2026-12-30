@@ -7,7 +7,7 @@
     * CompPowerPlant with a negative basePowerConsumption produces 4,000 W
     * Flammability 0 and no CompBreakdownable / CompFlickable / refuelling
     * Fixed Beauty 50 (matches vanilla small sculpture base; non-overpowered)
-    * XML defaults are the Standard preset: 20 TiangongAlloy (material 100%)
+    * XML defaults are the Standard preset: 30 TiangongAlloy (material 100%)
       and 75% deconstruction refund. The C# tuner scales costList and
       resourcesFractionWhenDeconstructed on every Tiangong building from the
       difficulty locked into each colony save. WorkToBuild stays fixed.
@@ -61,7 +61,7 @@
     </building>
 
     <costList>
-      <TiangongAlloy>20</TiangongAlloy>
+      <TiangongAlloy>30</TiangongAlloy>
     </costList>
     <researchPrerequisites>
       <li>TiangongPowerSupplyTech</li>
