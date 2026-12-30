@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <TiangongAlloySmelting.label>天宫合金冶炼</TiangongAlloySmelting.label>
-  <TiangongAlloySmelting.description>天宫档案最基础的金属配比蓝图，你的殖民地自开局起便已掌握这项技术。使用专属的天宫合金熔炉即可熔炼天宫合金。</TiangongAlloySmelting.description>
+  <TiangongAlloySmelting.description>掌握天宫合金的闭环熔炼方法，能在专属熔炉中把常见矿物按市场价值熔炼成致密的天宫合金，作为一切天宫设备的制造基础。</TiangongAlloySmelting.description>
   <TiangongAlloySmelting.generalRules.rulesStrings>
     <li>subject->天宫合金冶炼</li>
     <li>subject_story->破译了隐藏在天宫信号中的金属配比</li>
@@ -9,21 +9,21 @@
     <li>subject_gerund->熔炼天宫合金</li>
   </TiangongAlloySmelting.generalRules.rulesStrings>
 
-  <TiangongPowerSupplyTech.label>天宫聚能电源</TiangongPowerSupplyTech.label>
-  <TiangongPowerSupplyTech.description>破译天宫档案中聚能电源的闭环能流结构，解锁在「电力」分类中用天宫合金建造天宫聚能电源。</TiangongPowerSupplyTech.description>
-  <TiangongPowerSupplyTech.discoveredLetterTitle>蓝图已破译：天宫聚能电源</TiangongPowerSupplyTech.discoveredLetterTitle>
-  <TiangongPowerSupplyTech.discoveredLetterText>你的研究员已经破译了天宫聚能电源的蓝图，现在可以在「电力」分类中用天宫合金建造天宫聚能电源了。</TiangongPowerSupplyTech.discoveredLetterText>
+  <TiangongPowerSupplyTech.label>天宫聚能核心</TiangongPowerSupplyTech.label>
+  <TiangongPowerSupplyTech.description>解析约束磁场的能量结构，解锁可持续输出清洁电力的聚能核心机组，以及配套的电网保护装置。</TiangongPowerSupplyTech.description>
+  <TiangongPowerSupplyTech.discoveredLetterTitle>蓝图已破译：天宫聚能核心</TiangongPowerSupplyTech.discoveredLetterTitle>
+  <TiangongPowerSupplyTech.discoveredLetterText>你的研究员已经破译了天宫聚能核心的蓝图。\n\n分类：「电力」栏\n造价：30天宫合金（标准）\n发电：5,000W持续输出，无需燃料\n特性：不可燃、美观+50，会被EMP短暂眩晕</TiangongPowerSupplyTech.discoveredLetterText>
   <TiangongPowerSupplyTech.generalRules.rulesStrings>
-    <li>subject->天宫聚能电源</li>
+    <li>subject->天宫聚能核心</li>
     <li>subject_story->破译了天宫广播中的闭环能流结构</li>
-    <li>subject_story->复原了第一枚天宫聚能电源的图纸</li>
-    <li>subject_gerund->解码天宫聚能电源蓝图</li>
+    <li>subject_story->复原了第一枚天宫聚能核心的图纸</li>
+    <li>subject_gerund->解码天宫聚能核心蓝图</li>
   </TiangongPowerSupplyTech.generalRules.rulesStrings>
 
   <TiangongArchiveTerminal.label>天宫档案终端</TiangongArchiveTerminal.label>
-  <TiangongArchiveTerminal.description>解锁建造天宫档案终端。终端连接到通电的高级研究台后能提高研究速度，让殖民者逐步解开更深层的档案页面。</TiangongArchiveTerminal.description>
+  <TiangongArchiveTerminal.description>修复档案终端的解码阵列，使其能够与高级研究台协同共振，稳定加快复杂蓝图的破译速度，并开启更深层的天宫档案研究分支。</TiangongArchiveTerminal.description>
   <TiangongArchiveTerminal.discoveredLetterTitle>关于：天宫档案终端</TiangongArchiveTerminal.discoveredLetterTitle>
-  <TiangongArchiveTerminal.discoveredLetterText>你的研究员已经破译了天宫档案的信号结构，现在可以建造天宫档案终端了。\n\n请将档案终端放置在高级研究台附近，并将两者都接入电网。连接成功后，终端提供 +0.15 研究速度加成（可与多分析仪叠加）。每台高级研究台只能使用一台档案终端，终端运行时消耗 500 W 电力。</TiangongArchiveTerminal.discoveredLetterText>
+  <TiangongArchiveTerminal.discoveredLetterText>你的研究员已经破译了天宫档案的信号结构，现在可以建造天宫档案终端了。\n\n位置：放在高级研究台附近并接入电网\n加成：研究速度+0.15（可与多分析仪叠加）\n限制：每台高级研究台限连一台\n耗电：500W</TiangongArchiveTerminal.discoveredLetterText>
   <TiangongArchiveTerminal.generalRules.rulesStrings>
     <li>subject->天宫档案解码</li>
     <li>subject_story->让一台天宫档案终端重新运转起来</li>
@@ -31,14 +31,57 @@
     <li>subject_gerund->解码天宫档案</li>
   </TiangongArchiveTerminal.generalRules.rulesStrings>
 
+  <TiangongSuperconductingAlloyTech.label>天宫超导合金</TiangongSuperconductingAlloyTech.label>
+  <TiangongSuperconductingAlloyTech.description>破译高阶相合金的淬火配比，解锁在熔炉中只用天宫合金精炼超导合金，为进一步的高阶工业科技奠定材料基础。</TiangongSuperconductingAlloyTech.description>
+  <TiangongSuperconductingAlloyTech.discoveredLetterTitle>蓝图已破译：天宫超导合金</TiangongSuperconductingAlloyTech.discoveredLetterTitle>
+  <TiangongSuperconductingAlloyTech.discoveredLetterText>你的研究员已经破译了天宫超导合金的淬火配比蓝图。\n\n账单：在熔炉手动添加「精炼天宫超导合金」（不自动排单）\n配比：每批10天宫合金→2超导合金\n回炉：可将2超导合金有损回炉为6天宫合金\n说明：只用天宫合金作原料，不需要额外矿物</TiangongSuperconductingAlloyTech.discoveredLetterText>
+  <TiangongSuperconductingAlloyTech.generalRules.rulesStrings>
+    <li>subject->天宫超导合金</li>
+    <li>subject_story->破译了天宫广播中的高阶淬火配比</li>
+    <li>subject_story->从两级合金晶格中拉出了零电阻纹理</li>
+    <li>subject_gerund->淬火拉制天宫超导合金</li>
+  </TiangongSuperconductingAlloyTech.generalRules.rulesStrings>
+
+  <TiangongMatterReconstructorTech.label>天宫物质重构台</TiangongMatterReconstructorTech.label>
+  <TiangongMatterReconstructorTech.description>破译物质重构台的感应晶格结构，建造可消耗电力把常见矿物互相转化的专用工作台，缓解单一矿产瓶颈。</TiangongMatterReconstructorTech.description>
+  <TiangongMatterReconstructorTech.discoveredLetterTitle>蓝图已破译：天宫物质重构台</TiangongMatterReconstructorTech.discoveredLetterTitle>
+  <TiangongMatterReconstructorTech.discoveredLetterText>你的研究员已经破译了天宫物质重构台的感应晶格蓝图。\n\n占地：2×2（「生产」分类）\n造价：40天宫合金+10超导合金\n耗电：1,500W（带开关，断电自动停工）\n配方：6种常见矿物双向互转，共12条账单\n效率：单批约90%价值转化，往返约80%，另需工时</TiangongMatterReconstructorTech.discoveredLetterText>
+  <TiangongMatterReconstructorTech.generalRules.rulesStrings>
+    <li>subject->天宫物质重构台</li>
+    <li>subject_story->破译了天宫广播中的物质重构图谱</li>
+    <li>subject_story->搭建起第一台物质重构台的感应晶格</li>
+    <li>subject_gerund->绘制天宫物质重构表</li>
+  </TiangongMatterReconstructorTech.generalRules.rulesStrings>
+
   <TiangongSuperconductingRingTech.label>天宫超导储能环</TiangongSuperconductingRingTech.label>
-  <TiangongSuperconductingRingTech.description>破译天宫超导储能环的超导磁流约束蓝图，解锁在「电力」分类中用天宫合金建造天宫超导储能环，为聚能电源的持续供电提供大容量缓冲。</TiangongSuperconductingRingTech.description>
+  <TiangongSuperconductingRingTech.description>还原超导磁流储能环的绕组拓扑，建造高容量、高效率且不爆炸的超导储能单元，平滑电网负载尖峰。</TiangongSuperconductingRingTech.description>
   <TiangongSuperconductingRingTech.discoveredLetterTitle>蓝图已破译：天宫超导储能环</TiangongSuperconductingRingTech.discoveredLetterTitle>
-  <TiangongSuperconductingRingTech.discoveredLetterText>你的研究员已经破译了天宫超导储能环的蓝图，现在可以在「电力」分类中用天宫合金建造天宫超导储能环了。\n\n储能环单台可储存 2,000 Wd 电量，充电效率 95%，不可燃、无雨天短路且无爆炸风险，适合接在聚能电源所在的电网上缓冲负载波动。</TiangongSuperconductingRingTech.discoveredLetterText>
+  <TiangongSuperconductingRingTech.discoveredLetterText>你的研究员已经破译了天宫超导储能环的蓝图，现在可以在「电力」分类中建造了。\n\n容量：2,000Wd\n效率：充电效率95%\n造价：30天宫合金（标准）\n特性：不可燃、无雨天短路、无爆炸机制，会被EMP短暂眩晕</TiangongSuperconductingRingTech.discoveredLetterText>
   <TiangongSuperconductingRingTech.generalRules.rulesStrings>
     <li>subject->天宫超导储能环</li>
     <li>subject_story->破译了天宫广播中的超导磁流约束蓝图</li>
     <li>subject_story->复原了第一枚天宫超导储能环的图纸</li>
     <li>subject_gerund->解码天宫超导储能环蓝图</li>
   </TiangongSuperconductingRingTech.generalRules.rulesStrings>
+<TiangongComponentPrintingTech.label>天宫组件打印台</TiangongComponentPrintingTech.label>
+  <TiangongComponentPrintingTech.description>破译相态打印龙门的结构图纸，解锁只消耗天宫合金系材料、直接编织精密零部件的打印台。</TiangongComponentPrintingTech.description>
+  <TiangongComponentPrintingTech.discoveredLetterTitle>蓝图已破译：天宫组件打印台</TiangongComponentPrintingTech.discoveredLetterTitle>
+  <TiangongComponentPrintingTech.discoveredLetterText>你的研究员已经破译了天宫组件打印台的相态打印图纸。\n\n占地：5×2（与原版装配台一致）\n造价：30天宫合金+15超导合金\n耗电：2,000W（带开关，断电自动停工）\n配方：只用天宫合金与超导合金打印工业/高级零部件</TiangongComponentPrintingTech.discoveredLetterText>
+  <TiangongComponentPrintingTech.generalRules.rulesStrings>
+    <li>subject->天宫组件打印台</li>
+    <li>subject_story->破译了相态打印龙门的图纸</li>
+    <li>subject_story->校准了第一组相态打印头</li>
+    <li>subject_gerund->校准天宫组件打印阵列</li>
+  </TiangongComponentPrintingTech.generalRules.rulesStrings>
+
+  <TiangongSignalListenerTech.label>深空信号监听站</TiangongSignalListenerTech.label>
+  <TiangongSignalListenerTech.description>破译窄带低温线圈阵列的调谐参数，建造监听天宫旧频段回波的深空信号监听站，从残存广播中解出档案片段与研究线索。</TiangongSignalListenerTech.description>
+  <TiangongSignalListenerTech.discoveredLetterTitle>蓝图已破译：深空信号监听站</TiangongSignalListenerTech.discoveredLetterTitle>
+  <TiangongSignalListenerTech.discoveredLetterText>你的研究员已经破译了深空信号监听站的调谐图纸。\n\n占地：1×1（「生产」分类）\n造价：20天宫合金+6超导合金\n耗电：1,000W（断电或关闭开关时暂停累计）\n效果：定期发来剧情线索信，并给当前研究补充进度</TiangongSignalListenerTech.discoveredLetterText>
+  <TiangongSignalListenerTech.generalRules.rulesStrings>
+    <li>subject->深空信号监听站</li>
+    <li>subject_story->破译了窄带低温线圈的调谐参数</li>
+    <li>subject_story->把抛物面天线对准了古老的轨道频段</li>
+    <li>subject_gerund->调谐深空信号监听阵列</li>
+  </TiangongSignalListenerTech.generalRules.rulesStrings>
 </LanguageData>

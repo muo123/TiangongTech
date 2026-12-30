@@ -52,7 +52,11 @@
     <interactionCellOffset>(0,0,-1)</interactionCellOffset>
     <recipes>
       <li>Make_TiangongAlloy</li>
+      <li>Make_TiangongAlloyBatch</li>
+      <li>Make_TiangongSuperconductingAlloy</li>
+      <li>Make_TiangongSuperconductingAlloyBatch</li>
       <li>Destroy_TiangongAlloy</li>
+      <li>Reclaim_TiangongSuperconductingAlloy</li>
     </recipes>
     <inspectorTabs>
       <li>ITab_Bills</li>

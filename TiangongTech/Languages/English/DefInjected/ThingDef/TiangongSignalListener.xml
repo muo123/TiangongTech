@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+<TiangongSignalListener.label>tiangong signal listener</TiangongSignalListener.label>
+  <TiangongSignalListener.description>A compact superconducting parabolic array tuned to the narrowband frequencies on which the Tiangong broadcasts repeat. Powered from the colony grid, its cryogenic coils patiently untangle interference out of the static, resolving archive fragments and research hints the longer it stays connected.</TiangongSignalListener.description>
+</LanguageData>

@@ -2,32 +2,26 @@
 <LanguageData>
   <Tiangong_Settings.Category>天宫科技</Tiangong_Settings.Category>
   <Tiangong_Settings.Title>天宫科技 · 难度与造价设置</Tiangong_Settings.Title>
-  <Tiangong_Settings.Intro>难度统一控制全部四座天宫建筑（合金熔炉、聚能电源、超导储能环、档案终端）的合金用量倍率与拆除返还。三档预设的拆除返还统一固定为 75%，自定义模式可独立调节滑块。全局设置只作为新殖民地的默认值；每座殖民地在创建时会锁定自己的难度，本局内不再随全局设置变动。</Tiangong_Settings.Intro>
-  <Tiangong_Settings.ColonyLocked>材料用量 {0}% · 拆除返还 {1}%（开局锁定，本局内保持不变）</Tiangong_Settings.ColonyLocked>
+  <Tiangong_Settings.Intro>调整天宫设备的建造材料用量与拆除返还比例，不改变发电、储能或配方效率。这里的修改只影响之后新建立的殖民地。</Tiangong_Settings.Intro>
+  <Tiangong_Settings.ColonyLocked>材料{0}% · 返还{1}%</Tiangong_Settings.ColonyLocked>
+  <Tiangong_Settings.LockedHint>本存档在开局时已锁定这组比例，下方修改不会影响当前进度。</Tiangong_Settings.LockedHint>
+  <Tiangong_Settings.LockedTooltip>每个殖民地在创建时锁定当时的材料倍率与返还比例；之后修改全局默认值不会影响本存档，可在本局内一直保持不变。</Tiangong_Settings.LockedTooltip>
   <Tiangong_Settings.GlobalHeader>新殖民地默认设置（全局）</Tiangong_Settings.GlobalHeader>
-  <Tiangong_Settings.PresetHeader>难度预设（点击切换；悬停查看详情）</Tiangong_Settings.PresetHeader>
+  <Tiangong_Settings.PresetHeader>难度预设（悬停查看详情）</Tiangong_Settings.PresetHeader>
   <Tiangong_Settings.Preset.Easy>轻松</Tiangong_Settings.Preset.Easy>
-  <Tiangong_Settings.Preset.Easy.Tooltip>一半合金投入，适合轻松扩建。\n\n材料用量：50%\n拆除返还：75%（预设统一）</Tiangong_Settings.Preset.Easy.Tooltip>
+  <Tiangong_Settings.Preset.Easy.Tooltip>一半材料投入，适合轻松扩建。\n\n材料用量：50%\n拆除返还：75%（固定）</Tiangong_Settings.Preset.Easy.Tooltip>
   <Tiangong_Settings.Preset.Standard>标准</Tiangong_Settings.Preset.Standard>
-  <Tiangong_Settings.Preset.Standard.Tooltip>标准材料投入与适度拆除损耗，推荐的默认节奏。\n\n材料用量：100%\n拆除返还：75%（预设统一）</Tiangong_Settings.Preset.Standard.Tooltip>
+  <Tiangong_Settings.Preset.Standard.Tooltip>标准材料投入与返还，推荐默认节奏。\n\n材料用量：100%\n拆除返还：75%（固定）</Tiangong_Settings.Preset.Standard.Tooltip>
   <Tiangong_Settings.Preset.Hardcore>硬核</Tiangong_Settings.Preset.Hardcore>
-  <Tiangong_Settings.Preset.Hardcore.Tooltip>双倍合金投入，适合更高造价压力的挑战。\n\n材料用量：200%\n拆除返还：75%（预设统一）</Tiangong_Settings.Preset.Hardcore.Tooltip>
+  <Tiangong_Settings.Preset.Hardcore.Tooltip>双倍材料投入，适合挑战更高造价压力。\n\n材料用量：200%\n拆除返还：75%（固定）</Tiangong_Settings.Preset.Hardcore.Tooltip>
   <Tiangong_Settings.Preset.Custom>自定义</Tiangong_Settings.Preset.Custom>
-  <Tiangong_Settings.Preset.Custom.Tooltip>使用下方滑块分别设置全部天宫建筑的合金用量倍率与拆除返还比例。</Tiangong_Settings.Preset.Custom.Tooltip>
-  <Tiangong_Settings.Custom.Header>自定义滑块参数（作用于全部四座建筑）</Tiangong_Settings.Custom.Header>
-  <Tiangong_Settings.Custom.Material>合金用量倍率：{0}%</Tiangong_Settings.Custom.Material>
+  <Tiangong_Settings.Preset.Custom.Tooltip>使用下方滑块分别设置各合金设备的天宫建材用量倍率与拆除返还比例（具体造价见建造预览或建筑面板）。</Tiangong_Settings.Preset.Custom.Tooltip>
+  <Tiangong_Settings.Custom.Header>自定义滑块参数</Tiangong_Settings.Custom.Header>
+  <Tiangong_Settings.Custom.Hint>拖动下面两条滑块分别设定材料用量和拆除返还，松开立即生效，只对新殖民地起效。</Tiangong_Settings.Custom.Hint>
+  <Tiangong_Settings.Custom.Material>材料用量倍率：{0}%</Tiangong_Settings.Custom.Material>
   <Tiangong_Settings.Custom.Refund>拆除返还比例：{0}%</Tiangong_Settings.Custom.Refund>
-  <Tiangong_Settings.CurrentSummary>当前全局预设（材料 {0}%，返还 {1}%）</Tiangong_Settings.CurrentSummary>
-  <Tiangong_Settings.RefundNone>无</Tiangong_Settings.RefundNone>
-  <Tiangong_Settings.ApplyNote>计算说明：合金造价按「基础造价 × 材料倍率」向上取整（至少 1 个）。拆除返还按原版概率取整结算且不超过造价，仅影响拆建容错，因合金不可交易不会产生经济收益。三档预设统一 75% 返还；已锁定存档的返还沿用存档内数值。熔炼配方与发电/储能功率不受难度影响。</Tiangong_Settings.ApplyNote>
+  <Tiangong_Settings.ApplyNote>计算说明：每项建材造价按「基础造价×材料倍率」向上取整（至少1个），返还对每种材料分别结算。三档预设统一75%返还，已锁定存档沿用原值。具体造价请看建造预览或建筑面板；配方、发电与储能参数不受难度影响。</Tiangong_Settings.ApplyNote>
   <Tiangong_Settings.Reset>恢复标准预设</Tiangong_Settings.Reset>
-  <Tiangong_Settings.LockedPanelHeader>当前殖民地生效设置</Tiangong_Settings.LockedPanelHeader>
-  <Tiangong_Settings.PresetMeta>材料 {0}% · 返还 {1}%</Tiangong_Settings.PresetMeta>
-  <Tiangong_Settings.PresetMetaCustom>自定义滑块</Tiangong_Settings.PresetMetaCustom>
-  <Tiangong_Settings.ColTableName>建筑</Tiangong_Settings.ColTableName>
-  <Tiangong_Settings.ColTableCost>天宫合金造价</Tiangong_Settings.ColTableCost>
-  <Tiangong_Settings.ColTableRefund>拆除返还（约）</Tiangong_Settings.ColTableRefund>
-  <Tiangong_Settings.LockedPreviewHeader>当前殖民地实际生效造价：</Tiangong_Settings.LockedPreviewHeader>
-  <Tiangong_Settings.GlobalPreviewHeader>新殖民地预设造价预览（材料 {0}%，返还 {1}%）：</Tiangong_Settings.GlobalPreviewHeader>
-  <Tiangong_Settings.ResetTooltip>仅将新殖民地的全局默认设置恢复为标准预设（材料 100%，返还 75%）；不会改动当前已锁定存档的造价。</Tiangong_Settings.ResetTooltip>
+  <Tiangong_Settings.LockedPanelHeader>当前殖民地</Tiangong_Settings.LockedPanelHeader>
+  <Tiangong_Settings.ResetTooltip>仅将新殖民地默认设置恢复为标准预设（材料100%、返还75%），不影响当前已锁定存档。</Tiangong_Settings.ResetTooltip>
 </LanguageData>

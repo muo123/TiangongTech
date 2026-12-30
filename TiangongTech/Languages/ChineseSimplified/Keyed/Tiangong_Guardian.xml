@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Tiangong_Guardian.GizmoModeAuto>自动保护</Tiangong_Guardian.GizmoModeAuto>
+  <Tiangong_Guardian.GizmoModeAutoDesc>根据主电网电池电量自动管理支路供电：电量低于所选阈值时切断支路，回升到该阈值及以上自动恢复供电（每次自动切换后至少间隔1小时防抖动）。点击切换为「手动供电」。</Tiangong_Guardian.GizmoModeAutoDesc>
+  <Tiangong_Guardian.GizmoModeForcedOn>手动供电</Tiangong_Guardian.GizmoModeForcedOn>
+  <Tiangong_Guardian.GizmoModeForcedOnDesc>手动供电：忽略电池电量，持续向下游支路供电。点击切换为「手动断电」。</Tiangong_Guardian.GizmoModeForcedOnDesc>
+  <Tiangong_Guardian.GizmoModeForcedOff>手动断电</Tiangong_Guardian.GizmoModeForcedOff>
+  <Tiangong_Guardian.GizmoModeForcedOffDesc>手动断电：切断下游支路的供电，不受电池电量影响，方便检修或临时省电。点击切回「自动保护」。</Tiangong_Guardian.GizmoModeForcedOffDesc>
+  <Tiangong_Guardian.ThresholdTitle>欠压保护：{0}</Tiangong_Guardian.ThresholdTitle>
+  <Tiangong_Guardian.ThresholdBarLabel>断电阈值 {0}%</Tiangong_Guardian.ThresholdBarLabel>
+  <Tiangong_Guardian.ThresholdLow>低档</Tiangong_Guardian.ThresholdLow>
+  <Tiangong_Guardian.ThresholdMedium>中档</Tiangong_Guardian.ThresholdMedium>
+  <Tiangong_Guardian.ThresholdHigh>高档</Tiangong_Guardian.ThresholdHigh>
+  <Tiangong_Guardian.GizmoThresholdDesc>当前为{0}：主电网电池电量低于{1}%时自动断开支路，回升到{1}%及以上自动恢复供电。
+
+青色槽条为主电网当前电量，白色标线就是断电阈值位置（真实刻度对应20%、30%、45%）。点击或左右拖动即可切换：
+· 低档（20%）：电量快见底才断电，尽量延长支路运行时间。
+· 中档（30%）：均衡保护，日常推荐。
+· 高档（45%）：较早断电保主网，优先保住照明、冷藏和研究。
+每次自动切换后至少间隔1小时以防抖动；手动切换档位时立即按新阈值判定。</Tiangong_Guardian.GizmoThresholdDesc>
+  <Tiangong_Guardian.InspectAutoClosed>自动保护：支路供电中</Tiangong_Guardian.InspectAutoClosed>
+  <Tiangong_Guardian.InspectAutoOpen>自动保护：支路已断电</Tiangong_Guardian.InspectAutoOpen>
+  <Tiangong_Guardian.InspectForcedOn>手动模式：支路供电中</Tiangong_Guardian.InspectForcedOn>
+  <Tiangong_Guardian.InspectForcedOff>手动模式：支路已断电</Tiangong_Guardian.InspectForcedOff>
+  <Tiangong_Guardian.InspectChargeLine>电量{0}% · 断电阈值{1}%</Tiangong_Guardian.InspectChargeLine>
+</LanguageData>

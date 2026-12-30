@@ -30,7 +30,20 @@ namespace TiangongTech
 
         public override string ExtraDescriptionLine(RecipeDef recipe)
         {
-            return "Tiangong_Recipe.AlloyRatioLine".Translate().ToString();
+            int alloyYield = 0;
+            if (recipe != null && recipe.products != null)
+            {
+                foreach (ThingDefCountClass product in recipe.products)
+                {
+                    if (product != null && product.thingDef != null && product.thingDef.defName == "TiangongAlloy")
+                    {
+                        alloyYield += (int)product.count;
+                    }
+                }
+            }
+
+            string key = alloyYield >= 10 ? "Tiangong_Recipe.AlloyBatchRatioLine" : "Tiangong_Recipe.AlloyRatioLine";
+            return key.Translate().ToString();
         }
     }
 }

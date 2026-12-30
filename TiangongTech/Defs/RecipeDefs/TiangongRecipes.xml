@@ -53,6 +53,100 @@
     <displayPriority>10</displayPriority>
   </RecipeDef>
 
+
+  <!--
+    Batch base TiangongAlloy smelting: exact 5x target mineral value (90 vs 18) -> 10 alloy (vs 2).
+    Same TiangongAlloyValueGetter (market-value conversion, mixed minerals allowed, zero material bonus).
+    Work 5,400 vs 5 x 1,200 = 6,000 (~10% less repeated labor), step size 10. Unlocked with TiangongAlloySmelting.
+  -->
+  <RecipeDef>
+    <defName>Make_TiangongAlloyBatch</defName>
+    <label>batch smelt tiangong alloy</label>
+    <description>Load several racks of mineral feedstock into the deepened arc crucible and fuse them in one sustained burn into a full batch of dense tiangong alloy ingots, sparing the crucible repeated heat-up cycles.</description>
+    <jobString>Batch smelting tiangong alloy.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>5400</workAmount>
+    <ingredientValueGetterClass>TiangongTech.TiangongAlloyValueGetter</ingredientValueGetterClass>
+    <allowMixingIngredients>true</allowMixingIngredients>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Plasteel</li>
+            <li>Steel</li>
+            <li>Uranium</li>
+            <li>Silver</li>
+            <li>Gold</li>
+            <li>Jade</li>
+          </thingDefs>
+        </filter>
+        <count>90</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>Plasteel</li>
+        <li>Steel</li>
+        <li>Uranium</li>
+        <li>Silver</li>
+        <li>Gold</li>
+        <li>Jade</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <TiangongAlloy>10</TiangongAlloy>
+    </products>
+    <targetCountAdjustment>10</targetCountAdjustment>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongAlloySmelting</researchPrerequisite>
+    <displayPriority>11</displayPriority>
+  </RecipeDef>
+
+  <!--
+    Second-tier alloy refined purely from base TiangongAlloy (literal item count, no value getter):
+    10 TiangongAlloy -> 2 TiangongSuperconductingAlloy (5:1 refinement).
+    Gated by TiangongSuperconductingAlloyTech; reuses DoBillsTiangongAlloyFurnace on the furnace.
+  -->
+  <RecipeDef>
+    <defName>Make_TiangongSuperconductingAlloy</defName>
+    <label>refine tiangong superconducting alloy</label>
+    <description>Reforge dense tiangong alloy alone in the arc furnace and quench it inside a ring crucible until its lattice reorders into pure superconducting coil cores.</description>
+    <jobString>Refining tiangong superconducting alloy.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1800</workAmount>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>TiangongAlloy</li>
+          </thingDefs>
+        </filter>
+        <count>10</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>TiangongAlloy</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>TiangongAlloy</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+    <products>
+      <TiangongSuperconductingAlloy>2</TiangongSuperconductingAlloy>
+    </products>
+    <targetCountAdjustment>2</targetCountAdjustment>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongSuperconductingAlloyTech</researchPrerequisite>
+    <displayPriority>15</displayPriority>
+  </RecipeDef>
+
   <!--
     Pure disposal recipe for surplus TiangongAlloy (mirrors vanilla DestroyWeapon):
     no <products> element -> yields nothing, consumes 10 alloy per batch, cannot be traded for profit.
@@ -89,5 +183,90 @@
     </defaultIngredientFilter>
     <researchPrerequisite>TiangongAlloySmelting</researchPrerequisite>
     <displayPriority>20</displayPriority>
+  </RecipeDef>
+
+  <!--
+    Lossy reclaim of surplus second-tier alloy back into base alloy (literal 2 -> 6).
+    Producing 2 SC alloy costs 10 base alloy, reclaiming returns only 6 (40% loss), so
+    alloy <-> superconducting alloy round trips can never be farmed.
+  -->
+  <RecipeDef>
+    <defName>Reclaim_TiangongSuperconductingAlloy</defName>
+    <label>reclaim superconducting alloy</label>
+    <description>Melt surplus superconducting coil rings back down in the arc crucible and recover a portion of their base alloy matrix, losing some mass to flash and heat.</description>
+    <jobString>Reclaiming surplus superconducting alloy.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>600</workAmount>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>TiangongSuperconductingAlloy</li>
+          </thingDefs>
+        </filter>
+        <count>2</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>TiangongSuperconductingAlloy</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>TiangongSuperconductingAlloy</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+    <products>
+      <TiangongAlloy>6</TiangongAlloy>
+    </products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongSuperconductingAlloyTech</researchPrerequisite>
+    <displayPriority>30</displayPriority>
+  </RecipeDef>
+
+  <!--
+    Batch SC alloy refinement: strict 5:1 material ratio (25 base alloy -> 5 SC alloy, identical to 10 -> 2).
+    Work 4,200 vs proportional 4,500 (~6.7% less repeated labor/setup time, zero material bonus, zero arbitrage).
+    Same furnace WorkGiver DoBillsTiangongAlloyFurnace covers it automatically.
+  -->
+  <RecipeDef>
+    <defName>Make_TiangongSuperconductingAlloyBatch</defName>
+    <label>batch refine superconducting alloy</label>
+    <description>Load a full rack of dense tiangong alloy bars into the deep crucible and quench five ring cores in a single continuous arc cycle, sparing the crucible repeated cooldowns.</description>
+    <jobString>Batch refining superconducting alloy.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>4200</workAmount>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>TiangongAlloy</li>
+          </thingDefs>
+        </filter>
+        <count>25</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>TiangongAlloy</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>TiangongAlloy</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+    <products>
+      <TiangongSuperconductingAlloy>5</TiangongSuperconductingAlloy>
+    </products>
+    <targetCountAdjustment>2</targetCountAdjustment>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongSuperconductingAlloyTech</researchPrerequisite>
+    <displayPriority>16</displayPriority>
   </RecipeDef>
 </Defs>

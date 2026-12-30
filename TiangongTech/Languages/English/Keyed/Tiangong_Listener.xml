@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+<Tiangong_Listener.LetterTitle>Orbital narrowband signal decoded</Tiangong_Listener.LetterTitle>
+  <Tiangong_Listener.Lore1>After filtering out the low hum of the ice giant's magnetosphere, a steady mechanical cadence emerges: an early archival summary on closed-loop heat exchange. Its geometric parameters are incomplete, but the lab has already cross-checked a page of old blueprints against its topology.</Tiangong_Listener.Lore1>
+  <Tiangong_Listener.Lore2>In the gap between narrowband repeats, the listener catches a lost checksum sequence. Deep in the recording a phrase keeps repeating: "Let all things endure in cycle, until someone answers." Researchers copy the embedded equations into their notebooks.</Tiangong_Listener.Lore2>
+  <Tiangong_Listener.Lore3>A faint pulse pierces the ionosphere like a beacon from an orbital ring on the far side of the ice giant. The handful of decoded formulas are sent straight to the research bench to be joined with surviving archive fragments.</Tiangong_Listener.Lore3>
+  <Tiangong_Listener.ProgressLine>Decoded notes added to "{0}" (+{1} research points).</Tiangong_Listener.ProgressLine>
+  <Tiangong_Listener.NoActiveResearchLine>No research project is currently active; this signal fragment has been archived for reference.</Tiangong_Listener.NoActiveResearchLine>
+  <Tiangong_Listener.InspectProgress>Next decode in {0}h powered</Tiangong_Listener.InspectProgress>
+</LanguageData>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+<Print_TiangongComponentIndustrial.label>print industrial component</Print_TiangongComponentIndustrial.label>
+  <Print_TiangongComponentIndustrial.description>Feed pure Tiangong alloy through the printer gantry, drawing alloy filaments into tiny drive cogs and actuators to form a finished industrial component.</Print_TiangongComponentIndustrial.description>
+  <Print_TiangongComponentIndustrial.jobString>Printing industrial components.</Print_TiangongComponentIndustrial.jobString>
+
+  <Print_TiangongComponentSpacer.label>print spacer component</Print_TiangongComponentSpacer.label>
+  <Print_TiangongComponentSpacer.description>Draw superconducting alloy cores and base alloy sheaths into microscopic lattice threads and fuse them layer by layer into a spacer-grade component.</Print_TiangongComponentSpacer.description>
+  <Print_TiangongComponentSpacer.jobString>Printing spacer components.</Print_TiangongComponentSpacer.jobString>
+</LanguageData>

@@ -13,12 +13,22 @@ namespace TiangongTech
     /// that sweeps clockwise from 12 o'clock with stored charge, a bright leading tip cap,
     /// and a slow orbiting highlight when fully charged.
     /// </summary>
+    [StaticConstructorOnStartup]
     public sealed class TiangongSuperconductingRingBuilding : Building
     {
         // Placed on the inner dark channel (drawSize 2.2): wraps just outside the inner bright core
         // ring (at r ~ 0.22 cells), inside the open dark groove from r = 0.24 to 0.50 cells.
         private const float InnerRadius = 0.28f;
         private const float OuterRadius = 0.42f;
+        // Outer flow-rate halo sits right outside the inner charge band inside the open channel.
+        private const float FlowInnerRadius = 0.445f;
+        private const float FlowOuterRadius = 0.48f;
+        // Ignore the ~5 W self-discharge baseline so idle rings stay dark.
+        private const float FlowThresholdWatts = 20f;
+        private const float FlowFullScaleWatts = 2500f;
+        private const int IntensitySteps = 8;
+        private const int SampleIntervalTicks = 15;
+        private const float WdPerWattTick = 1f / 60000f;
 
         // 120 steps = exact 3-degree sweep granularity, smooth and pre-baked with zero per-frame allocations.
         private const int StepCount = 120;
@@ -30,6 +40,8 @@ namespace TiangongTech
         private static readonly Color ChargeColor = new Color(0.24f, 0.85f, 1.0f);
         private static readonly Color FullChargeColor = new Color(0.36f, 0.94f, 1.0f);
         private static readonly Color HighlightColor = new Color(0.86f, 0.99f, 1.0f);
+        private static readonly Color FlowChargeColor = new Color(0.24f, 0.88f, 1.0f);
+        private static readonly Color FlowDischargeColor = new Color(1.0f, 0.66f, 0.24f);
 
         private static Mesh trackMesh;
         private static Mesh[] stepArcMeshes;
@@ -40,6 +52,14 @@ namespace TiangongTech
         private static Material chargeMat;
         private static Material fullChargeMat;
         private static Material highlightMat;
+        private static Material[] flowChargeMats;
+        private static Material[] flowDischargeMats;
+        private static Mesh flowMesh;
+
+        // Transient charge/discharge telemetry (re-sampled after load, never scribed).
+        private int lastSampleTick = -1;
+        private float lastSampleEnergy = -1f;
+        private float smoothedFlowWatts;
 
         private CompPowerBattery batteryComp;
 
@@ -97,6 +117,18 @@ namespace TiangongTech
                 }
             }
 
+            // Outer flow-rate halo: cyan while charging, warm amber while discharging,
+            // brightness scaled by instantaneous flow relative to FlowFullScaleWatts.
+            float absFlow = Mathf.Abs(smoothedFlowWatts);
+            if (absFlow >= FlowThresholdWatts && flowMesh != null)
+            {
+                float intensity = Mathf.Clamp01((absFlow - FlowThresholdWatts) / FlowFullScaleWatts);
+                int bucket = Mathf.Clamp(Mathf.RoundToInt(intensity * IntensitySteps), 0, IntensitySteps);
+                Material flowMat = smoothedFlowWatts > 0f ? flowChargeMats[bucket] : flowDischargeMats[bucket];
+                Matrix4x4 flowMatrix = Matrix4x4.TRS(drawLoc + Vector3.up * 0.12f, Quaternion.identity, Vector3.one);
+                Graphics.DrawMesh(flowMesh, flowMatrix, flowMat, 0);
+            }
+
             // When full, a soft highlight segment slowly orbits clockwise to show saturated superconducting flow.
             if (isFull)
             {
@@ -105,6 +137,67 @@ namespace TiangongTech
                 Matrix4x4 runnerMatrix = Matrix4x4.TRS(drawLoc + Vector3.up * 0.15f, Quaternion.Euler(0f, spinDeg, 0f), Vector3.one);
                 Graphics.DrawMesh(runnerMesh, runnerMatrix, highlightMat, 0);
             }
+        }
+
+        protected override void Tick()
+        {
+            base.Tick();
+            SampleFlow();
+        }
+
+        private void SampleFlow()
+        {
+            CompPowerBattery comp = Battery;
+            if (comp == null || Find.TickManager == null)
+            {
+                return;
+            }
+
+            int now = Find.TickManager.TicksGame;
+            if (lastSampleTick < 0 || lastSampleEnergy < 0f)
+            {
+                lastSampleTick = now;
+                lastSampleEnergy = comp.StoredEnergy;
+                return;
+            }
+
+            int dt = now - lastSampleTick;
+            if (dt < SampleIntervalTicks)
+            {
+                return;
+            }
+            if (dt > 3000)
+            {
+                lastSampleTick = now;
+                lastSampleEnergy = comp.StoredEnergy;
+                return;
+            }
+
+            float deltaWd = comp.StoredEnergy - lastSampleEnergy;
+            float instantWatts = deltaWd / (dt * WdPerWattTick);
+            smoothedFlowWatts = smoothedFlowWatts * 0.65f + instantWatts * 0.35f;
+            lastSampleTick = now;
+            lastSampleEnergy = comp.StoredEnergy;
+        }
+
+        public override string GetInspectString()
+        {
+            string baseText = base.GetInspectString();
+            float absFlow = Mathf.Abs(smoothedFlowWatts);
+            string flowLine;
+            if (absFlow >= FlowThresholdWatts && smoothedFlowWatts > 0f)
+            {
+                flowLine = "Tiangong_Recipe.RingFlowCharging".Translate(Mathf.RoundToInt(absFlow).ToString());
+            }
+            else if (absFlow >= FlowThresholdWatts)
+            {
+                flowLine = "Tiangong_Recipe.RingFlowDischarging".Translate(Mathf.RoundToInt(absFlow).ToString());
+            }
+            else
+            {
+                flowLine = "Tiangong_Recipe.RingFlowIdle".Translate();
+            }
+            return string.IsNullOrEmpty(baseText) ? flowLine : baseText + "\n" + flowLine;
         }
 
         private static void EnsureVisualAssets()
@@ -126,6 +219,21 @@ namespace TiangongTech
                 highlightMat = SolidColorMaterials.SimpleSolidColorMaterial(HighlightColor, false);
             }
 
+            if (flowChargeMats == null)
+            {
+                flowChargeMats = new Material[IntensitySteps + 1];
+                flowDischargeMats = new Material[IntensitySteps + 1];
+                for (int i = 0; i <= IntensitySteps; i++)
+                {
+                    float t = 0.25f + 0.75f * (i / (float)IntensitySteps);
+                    flowChargeMats[i] = SolidColorMaterials.SimpleSolidColorMaterial(Color.Lerp(TrackColor, FlowChargeColor, t), false);
+                    flowDischargeMats[i] = SolidColorMaterials.SimpleSolidColorMaterial(Color.Lerp(TrackColor, FlowDischargeColor, t), false);
+                }
+            }
+            if (flowMesh == null)
+            {
+                flowMesh = BuildArcMesh(0f, 360f, FlowInnerRadius, FlowOuterRadius);
+            }
             if (trackMesh == null)
             {
                 trackMesh = BuildArcMesh(0f, 360f, InnerRadius, OuterRadius);

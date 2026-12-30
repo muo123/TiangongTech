@@ -3,4 +3,10 @@
   <DoBillsTiangongAlloyFurnace.label>熔炼天宫合金</DoBillsTiangongAlloyFurnace.label>
   <DoBillsTiangongAlloyFurnace.verb>在天宫合金熔炉熔炼</DoBillsTiangongAlloyFurnace.verb>
   <DoBillsTiangongAlloyFurnace.gerund>在天宫合金熔炉熔炼</DoBillsTiangongAlloyFurnace.gerund>
+  <DoBillsTiangongMatterReconstructor.label>在物质重构台转化矿物</DoBillsTiangongMatterReconstructor.label>
+  <DoBillsTiangongMatterReconstructor.verb>在物质重构台转化</DoBillsTiangongMatterReconstructor.verb>
+  <DoBillsTiangongMatterReconstructor.gerund>在物质重构台转化</DoBillsTiangongMatterReconstructor.gerund>
+<DoBillsTiangongComponentPrinter.label>在组件打印台打印零件</DoBillsTiangongComponentPrinter.label>
+  <DoBillsTiangongComponentPrinter.verb>在组件打印台打印</DoBillsTiangongComponentPrinter.verb>
+  <DoBillsTiangongComponentPrinter.gerund>在组件打印台打印</DoBillsTiangongComponentPrinter.gerund>
 </LanguageData>

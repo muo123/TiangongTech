@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    Tiangong Signal Listener: 1x1 heavy-load listening station.
+    Draws 1,000 W continuously via CompPowerTrader (switchable via Flickable, EMP vulnerable).
+    While powered on it accumulates listening time and periodically decodes archive lore fragments
+    plus a modest burst of research progress for the current project (knowledge reward only, never sellable loot).
+  -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>TiangongSignalListener</defName>
+    <label>tiangong signal listener</label>
+    <description>A compact superconducting parabolic array tuned to the narrowband frequencies on which the Tiangong broadcasts repeat. Powered from the colony grid, its cryogenic coils patiently untangle interference out of the static, resolving archive fragments and research hints the longer it stays connected.</description>
+    <thingClass>TiangongTech.TiangongSignalListenerBuilding</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Building/TiangongSignalListener/TiangongSignalListener</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.2,1.2)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>1</fillPercent>
+    <canOverlapZones>false</canOverlapZones>
+    <rotatable>false</rotatable>
+    <blockWind>true</blockWind>
+    <castEdgeShadows>true</castEdgeShadows>
+    <staticSunShadowHeight>0.25</staticSunShadowHeight>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <size>(1,1)</size>
+    <tickerType>Normal</tickerType>
+    <minifiedDef />
+    <thingCategories Inherit="false" />
+    <tradeability>None</tradeability>
+    <statBases>
+      <MaxHitPoints>250</MaxHitPoints>
+      <WorkToBuild>2600</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Beauty>50</Beauty>
+      <Mass>25</Mass>
+    </statBases>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+    <resourcesFractionWhenDeconstructed>0.75</resourcesFractionWhenDeconstructed>
+    <costList>
+      <TiangongAlloy>20</TiangongAlloy>
+      <TiangongSuperconductingAlloy>6</TiangongSuperconductingAlloy>
+    </costList>
+    <designationCategory>Production</designationCategory>
+    <uiOrder>2640</uiOrder>
+    <constructEffect>ConstructMetal</constructEffect>
+    <surfaceType>Item</surfaceType>
+    <researchPrerequisites>
+      <li>TiangongSignalListenerTech</li>
+    </researchPrerequisites>
+    <building>
+      <destroySound>BuildingDestroyed_Metal_Medium</destroySound>
+    </building>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>1000</basePowerConsumption>
+        <shortCircuitInRain>true</shortCircuitInRain>
+      </li>
+      <li Class="CompProperties_Flickable"/>
+      <li Class="CompProperties_Stunnable">
+        <useLargeEMPEffecter>true</useLargeEMPEffecter>
+        <affectedDamageDefs>
+          <li>EMP</li>
+        </affectedDamageDefs>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>3</glowRadius>
+        <glowColor>(110,220,240,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

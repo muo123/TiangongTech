@@ -336,7 +336,20 @@ internal static class Program
             "TiangongAlloy", "TiangongAlloyFurnace", "TiangongPowerSupply", "TiangongArchiveTerminal",
             "TiangongSuperconductingRing", "Make_TiangongAlloy", "Destroy_TiangongAlloy", "DoBillsTiangongAlloyFurnace",
             "TiangongTechTab", "TiangongAlloySmelting", "TiangongPowerSupplyTech", "TiangongArchiveTerminal",
-            "TiangongSuperconductingRingTech"
+            "TiangongSuperconductingRingTech",
+            "TiangongSuperconductingAlloy", "TiangongMatterReconstructor",
+            "Make_TiangongSuperconductingAlloy", "DoBillsTiangongMatterReconstructor",
+            "TiangongSuperconductingAlloyTech", "TiangongMatterReconstructorTech",
+            "Reconstruct_PlasteelFromSteel", "Reconstruct_SteelFromPlasteel",
+            "Reconstruct_UraniumFromSteel", "Reconstruct_SteelFromUranium",
+            "Reconstruct_GoldFromSilver", "Reconstruct_SilverFromGold",
+            "Reconstruct_JadeFromSilver", "Reconstruct_SilverFromJade",
+            "Reconstruct_UraniumFromPlasteel", "Reconstruct_PlasteelFromUranium",
+            "Reconstruct_JadeFromPlasteel", "Reconstruct_PlasteelFromJade",
+            "TiangongComponentPrinter", "TiangongSignalListener",
+            "Reclaim_TiangongSuperconductingAlloy", "Print_TiangongComponentIndustrial", "Print_TiangongComponentSpacer",
+            "DoBillsTiangongComponentPrinter", "TiangongComponentPrintingTech", "TiangongSignalListenerTech",
+            "TiangongPowerGuardian", "Make_TiangongSuperconductingAlloyBatch", "Make_TiangongAlloyBatch"
         };
         foreach (string expectedName in expectedDefNames)
         {
@@ -363,12 +376,15 @@ internal static class Program
         ThingDef power = DefDatabase<ThingDef>.GetNamed("TiangongPowerSupply", false);
         ThingDef terminal = DefDatabase<ThingDef>.GetNamed("TiangongArchiveTerminal", false);
         ThingDef ring = DefDatabase<ThingDef>.GetNamed("TiangongSuperconductingRing", false);
-        Check(alloy != null && furnace != null && power != null && terminal != null && ring != null, "Missing expected ThingDefs in DefDatabase after native parse");
+        ThingDef scAlloy = DefDatabase<ThingDef>.GetNamed("TiangongSuperconductingAlloy", false);
+        ThingDef reconstructor = DefDatabase<ThingDef>.GetNamed("TiangongMatterReconstructor", false);
+        Check(alloy != null && furnace != null && power != null && terminal != null && ring != null && scAlloy != null && reconstructor != null, "Missing expected ThingDefs in DefDatabase after native parse");
 
         Check(ring.thingClass == typeof(TiangongSuperconductingRingBuilding), $"Ring thingClass must resolve to custom TiangongSuperconductingRingBuilding, got {ring.thingClass}");
         Check(ring.thingClass.BaseType == typeof(Building) && !typeof(Building_Battery).IsAssignableFrom(ring.thingClass), "Ring class must inherit plain Verse.Building directly, never Building_Battery");
         Check(ring.thingClass.GetMethod("DrawAt", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType == typeof(TiangongSuperconductingRingBuilding), "Ring class must override DrawAt to render the custom rotating ring charge animation");
         Check(ring.thingClass.GetMethod("PostApplyDamage", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType != typeof(Building_Battery), "Ring must not inherit Building_Battery.PostApplyDamage explosion wick logic");
+        Check(ring.thingClass.GetMethod("GetInspectString", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType == typeof(TiangongSuperconductingRingBuilding), "Ring class must override GetInspectString to show instantaneous charge/discharge flow");
         Check(ring.size.x == 2 && ring.size.z == 2, "Ring size must be 2x2");
         Check(ring.designationCategory?.defName == "Power", "Ring designationCategory must resolve to Power");
         Check(ring.tradeability.ToString() == "None", "Ring tradeability must resolve to None");
@@ -379,12 +395,15 @@ internal static class Program
         CheckClose(ring.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Flammability", false)), 0f, "Ring native Flammability");
         CheckClose(ring.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("WorkToBuild", false)), 3000f, "Ring native WorkToBuild");
         Check(alloy.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("MarketValue", false)) == 0f, "Alloy MarketValue must remain 0");
+        Check(scAlloy.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("MarketValue", false)) == 0f, "Superconducting alloy MarketValue must remain 0");
+        Check(scAlloy.tradeability.ToString() == "None" && !scAlloy.smeltable && scAlloy.stuffProps == null && scAlloy.stackLimit == 75, "Superconducting alloy closed-loop flags mismatch");
         CheckClose(furnace.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Beauty", false)), 50f, "Furnace native Beauty must be 50 (not 600)");
         CheckClose(terminal.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Beauty", false)), 50f, "Terminal native Beauty must be 50 (not 600)");
         CompProperties_Power plantProps = power.comps.OfType<CompProperties_Power>().SingleOrDefault();
         CompProperties_Stunnable plantStun = power.comps.OfType<CompProperties_Stunnable>().SingleOrDefault();
+        Check(power.size.x == 2 && power.size.z == 2, "Power supply size must be 2x2 after footprint upgrade");
         Check(plantProps != null && plantProps.compClass == typeof(CompPowerPlant) && plantStun != null, "Power supply must natively resolve CompPowerPlant and CompProperties_Stunnable");
-        float plantBasePC = (float)typeof(CompProperties_Power).GetField("basePowerConsumption", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(plantProps)!; CheckClose(plantBasePC, -4000f, "Power supply native basePowerConsumption must be -4000 (4,000 W)");
+        float plantBasePC = (float)typeof(CompProperties_Power).GetField("basePowerConsumption", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(plantProps)!; CheckClose(plantBasePC, -5000f, "Power supply native basePowerConsumption must be -5000 (5,000 W)");
         Check(plantStun.affectedDamageDefs != null && plantStun.affectedDamageDefs.Contains(DefDatabase<DamageDef>.GetNamed("EMP", false)), "Power supply Stunnable must target EMP damage def");
 
         // Superconducting storage component values.
@@ -417,6 +436,15 @@ internal static class Program
         }
         var coords = loadedDefs.OfType<ResearchProjectDef>().Select(r => (r.researchViewX, r.researchViewY)).ToList();
         Check(coords.Distinct().Count() == coords.Count, "Native researchView coordinates must not overlap");
+        Check(loadedDefs.OfType<ResearchProjectDef>().All(r => r.researchViewX >= 0f && r.researchViewY >= 0f), "Native researchView coordinates must be >= 0");
+        // 1.7 native research UI: X*190px, Y*100px, button 140x50px -> require >=170px horizontal or >=68px vertical separation.
+        for (int i = 0; i < coords.Count; i++)
+            for (int j = i + 1; j < coords.Count; j++)
+            {
+                float pxDx = Math.Abs(coords[i].researchViewX - coords[j].researchViewX) * 190f;
+                float pxDy = Math.Abs(coords[i].researchViewY - coords[j].researchViewY) * 100f;
+                Check(pxDx >= 170f - 1e-3f || pxDy >= 68f - 1e-3f, $"Native research nodes at {coords[i]} and {coords[j]} have insufficient pixel spacing (dx={pxDx}, dy={pxDy})");
+            }
 
         // WorkGiver native resolution (furnace covered by DoBillsTiangongAlloyFurnace).
         WorkGiverDef wgDef = DefDatabase<WorkGiverDef>.GetNamed("DoBillsTiangongAlloyFurnace", false);
@@ -424,7 +452,202 @@ internal static class Program
         Check(wgDef?.Worker is RimWorld.WorkGiver_DoBill, "WorkGiverDef.Worker must instantiate WorkGiver_DoBill");
         RecipeDef makeAlloy = DefDatabase<RecipeDef>.GetNamed("Make_TiangongAlloy", false);
         Check(makeAlloy?.IngredientValueGetter is TiangongAlloyValueGetter, "RecipeDef.IngredientValueGetter must instantiate TiangongAlloyValueGetter");
-        Check(furnace.recipes != null && furnace.recipes.Select(r => r.defName).OrderBy(x => x).SequenceEqual(new[] { "Destroy_TiangongAlloy", "Make_TiangongAlloy" }), "Furnace recipes must resolve natively");
+        Check(furnace.recipes != null && furnace.recipes.Select(r => r.defName).SequenceEqual(new[] { "Make_TiangongAlloy", "Make_TiangongAlloyBatch", "Make_TiangongSuperconductingAlloy", "Make_TiangongSuperconductingAlloyBatch", "Destroy_TiangongAlloy", "Reclaim_TiangongSuperconductingAlloy" }), "Furnace recipes must resolve natively in exact order (smelt, batch smelt, SC, batch SC, destroy, reclaim)");
+        RecipeDef batchAlloy = DefDatabase<RecipeDef>.GetNamed("Make_TiangongAlloyBatch", false);
+        Check(batchAlloy != null && batchAlloy.IngredientValueGetter is TiangongAlloyValueGetter && batchAlloy.allowMixingIngredients, "Batch alloy must use TiangongAlloyValueGetter and allow mixed minerals");
+        Check(batchAlloy != null && batchAlloy.ingredients.Count == 1 && Math.Abs(batchAlloy.ingredients[0].GetBaseCount() - 90f) < 1e-4f, "Batch alloy must target 90 mineral value per slot");
+        Check(batchAlloy != null && batchAlloy.products.Count == 1 && ReferenceEquals(batchAlloy.products[0].thingDef, alloy) && (int)batchAlloy.products[0].count == 10, "Batch alloy must produce 10 TiangongAlloy");
+        Check(batchAlloy != null && batchAlloy.researchPrerequisite?.defName == "TiangongAlloySmelting", "Batch alloy researchPrerequisite must be TiangongAlloySmelting (unlocked at start)");
+        if (batchAlloy != null && batchAlloy.ingredients.Count == 1)
+        {
+            var baDefs = typeof(ThingFilter).GetField("thingDefs", AllFlags)!.GetValue(batchAlloy.ingredients[0].filter) as System.Collections.IList;
+            Check(baDefs != null && baDefs.Count == 6, "Batch alloy slot filter must contain the 6 minerals");
+        }
+
+        // v1.5 superconducting alloy recipe: pure TiangongAlloy raw material only, literal 10 -> 2 counts (no custom value getter).
+        RecipeDef makeSCAlloy = DefDatabase<RecipeDef>.GetNamed("Make_TiangongSuperconductingAlloy", false);
+        Check(makeSCAlloy != null && makeSCAlloy.IngredientValueGetter != null && makeSCAlloy.IngredientValueGetter.GetType().Namespace != "TiangongTech", "Make_TiangongSuperconductingAlloy must use default literal-count value getter (no custom IngredientValueGetter)");
+        Check(makeSCAlloy != null && makeSCAlloy.researchPrerequisite?.defName == "TiangongSuperconductingAlloyTech", "Make_TiangongSuperconductingAlloy researchPrerequisite mismatch");
+        // Note: ThingFilter.allowedDefs HashSet is only populated by ResolveReferences() at full game load;
+        // in this test fixture check the deserialized XML list `thingDefs` directly.
+        var slot0Defs = (makeSCAlloy != null && makeSCAlloy.ingredients.Count == 1)
+            ? typeof(ThingFilter).GetField("thingDefs", AllFlags)!.GetValue(makeSCAlloy.ingredients[0].filter) as System.Collections.IList
+            : null;
+        Check(slot0Defs != null && slot0Defs.Count == 1 && ((ThingDef)slot0Defs[0]).defName == "TiangongAlloy", "Make_TiangongSuperconductingAlloy must accept ONLY TiangongAlloy in a single slot");
+        Check(makeSCAlloy != null && makeSCAlloy.products.Count == 1 && makeSCAlloy.products[0].thingDef == scAlloy && (int)makeSCAlloy.products[0].count == 2, "Make_TiangongSuperconductingAlloy products must be 2 SC alloy");
+        if (makeSCAlloy != null && makeSCAlloy.ingredients.Count == 1)
+        {
+            IngredientCount alloySlot = makeSCAlloy.ingredients[0];
+            CheckClose(alloySlot.CountFor(makeSCAlloy), 10f, "SC alloy single slot CountFor (literal 10 TiangongAlloy)");
+            Check(Math.Abs(alloySlot.GetBaseCount() - 10f) < 1e-4f, "SC alloy ingredient GetBaseCount() must be literal 10");
+            CheckClose(makeSCAlloy.IngredientValueGetter.ValuePerUnitOf(alloy), 1f, "Default value getter ValuePerUnitOf(TiangongAlloy) must be 1");
+        }
+
+        // v1.5 Matter Reconstructor native building, power switch, EMP, WorkGiver and 12 recipes.
+        Check(reconstructor.thingClass == typeof(Building_WorkTable), "Reconstructor thingClass must resolve to Building_WorkTable");
+        Check(reconstructor.size.x == 2 && reconstructor.size.z == 2, "Reconstructor size must be 2x2");
+        Check(reconstructor.designationCategory?.defName == "Production" && reconstructor.uiOrder == 2625, "Reconstructor category/uiOrder mismatch");
+        Check(reconstructor.tradeability.ToString() == "None" && reconstructor.minifiedDef == null, "Reconstructor must be untradeable and non-minifiable");
+        CheckClose(reconstructor.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Beauty", false)), 50f, "Reconstructor Beauty");
+        CheckClose(reconstructor.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("WorkToBuild", false)), 4000f, "Reconstructor WorkToBuild");
+        Check(reconstructor.costList != null && reconstructor.costList.Count == 2
+            && ReferenceEquals(reconstructor.costList[0].thingDef, alloy) && reconstructor.costList[0].count == 40f
+            && ReferenceEquals(reconstructor.costList[1].thingDef, scAlloy) && reconstructor.costList[1].count == 10f, "Reconstructor native costList must resolve to 40 TiangongAlloy + 10 TiangongSuperconductingAlloy");
+        Check(reconstructor.researchPrerequisites != null && reconstructor.researchPrerequisites.Count == 1 && reconstructor.researchPrerequisites[0].defName == "TiangongMatterReconstructorTech", "Reconstructor researchPrerequisites resolution mismatch");
+        CompProperties_Power reconPowerProps = reconstructor.comps.OfType<CompProperties_Power>().SingleOrDefault();
+        Check(reconPowerProps != null && reconPowerProps.compClass == typeof(CompPowerTrader) && reconstructor.comps.OfType<CompProperties_Flickable>().Count() == 1 && reconstructor.comps.OfType<CompProperties_Breakdownable>().Count() == 0, "Reconstructor must have CompPowerTrader, Flickable switch, and no Breakdownable comp");
+        if (reconPowerProps != null)
+        {
+            float reconPC = (float)typeof(CompProperties_Power).GetField("basePowerConsumption", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(reconPowerProps)!;
+            CheckClose(reconPC, 1500f, "Reconstructor basePowerConsumption must be 1500 (1,500 W)");
+        }
+        CompProperties_Stunnable reconStun = reconstructor.comps.OfType<CompProperties_Stunnable>().SingleOrDefault();
+        Check(reconStun != null && reconStun.affectedDamageDefs != null && reconStun.affectedDamageDefs.Any(d => d != null && d.defName == "EMP"), "Reconstructor Stunnable must target EMP");
+        Check(reconstructor.recipes != null && reconstructor.recipes.Count == 12 && reconstructor.recipes.All(r => r.ingredients.Count == 1 && r.products.Count == 1 && r.IngredientValueGetter.GetType().Namespace != "TiangongTech"), "Reconstructor must resolve 12 single-slot single-product fixed-count recipes");
+        Check(reconstructor.recipes != null && reconstructor.recipes.Select(r => r.defName).SequenceEqual(new[] { "Reconstruct_PlasteelFromSteel", "Reconstruct_UraniumFromSteel", "Reconstruct_SteelFromPlasteel", "Reconstruct_UraniumFromPlasteel", "Reconstruct_JadeFromPlasteel", "Reconstruct_SteelFromUranium", "Reconstruct_PlasteelFromUranium", "Reconstruct_GoldFromSilver", "Reconstruct_JadeFromSilver", "Reconstruct_SilverFromGold", "Reconstruct_PlasteelFromJade", "Reconstruct_SilverFromJade" }), "Reconstructor recipes must resolve in source-grouped order matching XML <recipes>");
+Check(reconstructor.recipes != null && reconstructor.recipes.All(r => r.researchPrerequisite?.defName == "TiangongMatterReconstructorTech"), "All reconstructor recipes must carry researchPrerequisite TiangongMatterReconstructorTech");
+        WorkGiverDef reconWg = DefDatabase<WorkGiverDef>.GetNamed("DoBillsTiangongMatterReconstructor", false);
+        Check(reconWg != null && reconWg.fixedBillGiverDefs != null && reconWg.fixedBillGiverDefs.Count == 1 && reconWg.fixedBillGiverDefs.Contains(reconstructor), "DoBillsTiangongMatterReconstructor fixedBillGiverDefs must point to reconstructor");
+        Check(reconWg?.Worker is RimWorld.WorkGiver_DoBill && reconWg.workType?.defName == "Crafting", "Reconstructor WorkGiver must be WorkGiver_DoBill with Crafting workType");
+
+        ResearchProjectDef scResearch = DefDatabase<ResearchProjectDef>.GetNamed("TiangongSuperconductingAlloyTech", false);
+        ResearchProjectDef recResearch = DefDatabase<ResearchProjectDef>.GetNamed("TiangongMatterReconstructorTech", false);
+        Check(scResearch != null && recResearch != null, "v1.5 research projects missing from DefDatabase");
+        if (scResearch != null && recResearch != null)
+        {
+            CheckClose(scResearch.baseCost, 1800f, "Superconducting alloy research baseCost");
+            CheckClose(recResearch.baseCost, 2400f, "Reconstructor research baseCost");
+            ResearchProjectDef terminalResearch = DefDatabase<ResearchProjectDef>.GetNamed("TiangongArchiveTerminal", false);
+            Check(terminalResearch != null && scResearch.prerequisites != null && scResearch.prerequisites.Count == 1 && ReferenceEquals(scResearch.prerequisites[0], terminalResearch), "SC alloy research prerequisite must resolve to TiangongArchiveTerminal");
+            Check(recResearch.prerequisites != null && recResearch.prerequisites.Count == 1 && ReferenceEquals(recResearch.prerequisites[0], scResearch), "Reconstructor research prerequisite must resolve to TiangongSuperconductingAlloyTech");
+            Check(scResearch.tab?.defName == "TiangongTechTab" && recResearch.tab?.defName == "TiangongTechTab", "v1.5 research tab must be TiangongTechTab");
+            Check(scResearch.requiredResearchBuilding == null && recResearch.requiredResearchBuilding == null, "v1.5 research must be available at any research bench");
+            CheckClose(scResearch.researchViewX, 2.0f, "SC alloy research X");
+            CheckClose(scResearch.researchViewY, 0f, "SC alloy research Y");
+            CheckClose(recResearch.researchViewX, 3.0f, "Reconstructor research X");
+            CheckClose(recResearch.researchViewY, 0f, "Reconstructor research Y");
+        }
+
+        // Reclaim recipe native literal 2 SC alloy -> 6 TiangongAlloy.
+        RecipeDef reclaimRecipe = DefDatabase<RecipeDef>.GetNamed("Reclaim_TiangongSuperconductingAlloy", false);
+        Check(reclaimRecipe != null && reclaimRecipe.IngredientValueGetter != null && reclaimRecipe.IngredientValueGetter.GetType().Namespace != "TiangongTech", "Reclaim recipe must use literal counts");
+        if (reclaimRecipe != null)
+        {
+            Check(reclaimRecipe.ingredients.Count == 1 && reclaimRecipe.ingredients[0].CountFor(reclaimRecipe) == 2f, "Reclaim must consume 2 SC alloy via CountFor");
+            var rcSlotDefs = typeof(ThingFilter).GetField("thingDefs", AllFlags)!.GetValue(reclaimRecipe.ingredients[0].filter) as System.Collections.IList;
+            Check(rcSlotDefs != null && rcSlotDefs.Count == 1 && ReferenceEquals(rcSlotDefs[0], scAlloy), "Reclaim slot filter must accept only SC alloy");
+            Check(reclaimRecipe.products.Count == 1 && reclaimRecipe.products[0].thingDef == alloy && (int)reclaimRecipe.products[0].count == 6, "Reclaim products must be 6 TiangongAlloy");
+            Check(reclaimRecipe.researchPrerequisite?.defName == "TiangongSuperconductingAlloyTech", "Reclaim researchPrerequisite mismatch");
+        }
+
+        // Batch SC recipe native literal 25 TiangongAlloy -> 5 SC alloy.
+        RecipeDef batchSc = DefDatabase<RecipeDef>.GetNamed("Make_TiangongSuperconductingAlloyBatch", false);
+        Check(batchSc != null && batchSc.ingredients.Count == 1 && batchSc.ingredients[0].CountFor(batchSc) == 25f, "Batch SC recipe must consume literal 25 TiangongAlloy via CountFor");
+        Check(batchSc != null && batchSc.products.Count == 1 && batchSc.products[0].thingDef == scAlloy && (int)batchSc.products[0].count == 5, "Batch SC recipe must produce 5 SC alloy");
+        Check(batchSc != null && batchSc.researchPrerequisite?.defName == "TiangongSuperconductingAlloyTech", "Batch SC researchPrerequisite mismatch");
+        if (batchSc != null && batchSc.ingredients.Count == 1)
+        {
+            var bDefs = typeof(ThingFilter).GetField("thingDefs", AllFlags)!.GetValue(batchSc.ingredients[0].filter) as System.Collections.IList;
+            Check(bDefs != null && bDefs.Count == 1 && ReferenceEquals(bDefs[0], alloy), "Batch SC slot filter must accept only TiangongAlloy");
+        }
+
+        // Power guardian native checks (1x1 auto load-shedding switch, custom Building class).
+        ThingDef guardian = DefDatabase<ThingDef>.GetNamed("TiangongPowerGuardian", false);
+        Check(guardian != null, "TiangongPowerGuardian ThingDef missing in DefDatabase");
+        Check(guardian.thingClass == typeof(TiangongPowerGuardianBuilding) && guardian.thingClass.BaseType == typeof(Building), "Guardian thingClass must be TiangongPowerGuardianBuilding : Building");
+        Check(guardian.thingClass.GetMethod("get_TransmitsPowerNow", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType == typeof(TiangongPowerGuardianBuilding), "Guardian must override get_TransmitsPowerNow");
+        Check(guardian.thingClass.GetMethod("Tick", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType == typeof(TiangongPowerGuardianBuilding), "Guardian must override Tick (tickerType Normal dispatches Tick only, never TickRare)");
+        Check(guardian.thingClass.GetMethod("GetGizmos", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType == typeof(TiangongPowerGuardianBuilding), "Guardian must override GetGizmos");
+        Check(guardian.thingClass.GetMethod("GetInspectString", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType == typeof(TiangongPowerGuardianBuilding), "Guardian must override GetInspectString");
+        Check(System.Attribute.IsDefined(typeof(TiangongTech.TiangongGuardianThresholdGizmo), typeof(StaticConstructorOnStartup)), "TiangongGuardianThresholdGizmo must carry [StaticConstructorOnStartup] for its static Texture2D fields");
+        Check(guardian.size.x == 1 && guardian.size.z == 1 && guardian.designationCategory?.defName == "Power" && guardian.uiOrder == 2027, "Guardian must be 1x1 in Power category with uiOrder 2027");
+        Check(guardian.tradeability.ToString() == "None" && guardian.minifiedDef == null, "Guardian must be untradeable and non-minifiable");
+        Check(guardian.costList != null && guardian.costList.Count == 1 && ReferenceEquals(guardian.costList[0].thingDef, alloy) && guardian.costList[0].count == 20f, "Guardian native costList must be 20 TiangongAlloy");
+        CheckClose(guardian.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Beauty", false)), 50f, "Guardian Beauty");
+        CheckClose(guardian.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Flammability", false)), 0f, "Guardian Flammability");
+        CompProperties_Power guardPower = guardian.comps.OfType<CompProperties_Power>().SingleOrDefault();
+        Check(guardian.comps.Count == 1 && guardPower != null && guardPower.compClass == typeof(CompPowerTransmitter) && guardian.comps.OfType<CompProperties_Flickable>().Count() == 0 && guardian.comps.OfType<CompProperties_Breakdownable>().Count() == 0, "Guardian must have ONLY CompPowerTransmitter comp (custom Gizmos, no Flickable, 0 W self draw)");
+        Check(guardian.researchPrerequisites != null && guardian.researchPrerequisites.Count == 1 && ReferenceEquals(guardian.researchPrerequisites[0], ringResearch), "Guardian researchPrerequisite must resolve to TiangongSuperconductingRingTech");
+        Check(TiangongPowerGuardianBuilding.CutoffPresets.Length == 3 && TiangongPowerGuardianBuilding.CutoffPresets[0] == 20 && TiangongPowerGuardianBuilding.CutoffPresets[1] == 30 && TiangongPowerGuardianBuilding.CutoffPresets[2] == 45, "Guardian single-threshold presets must be 20, 30, 45");
+
+        // Component printer native checks (5x2 footprint matching vanilla FabricationBench).
+        ThingDef printer = DefDatabase<ThingDef>.GetNamed("TiangongComponentPrinter", false);
+        ThingDef listener = DefDatabase<ThingDef>.GetNamed("TiangongSignalListener", false);
+        Check(printer != null && listener != null, "Printer and listener ThingDefs missing in DefDatabase");
+        Check(printer.thingClass == typeof(Building_WorkTable) && printer.size.x == 5 && printer.size.z == 2, "Printer must be Building_WorkTable 5x2");
+        Check(printer.tradeability.ToString() == "None" && printer.minifiedDef == null, "Printer must be untradeable and non-minifiable");
+        CheckClose(printer.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Beauty", false)), 50f, "Printer Beauty");
+        CheckClose(printer.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("WorkToBuild", false)), 5000f, "Printer WorkToBuild");
+        Check(printer.costList != null && printer.costList.Count == 2
+            && ReferenceEquals(printer.costList[0].thingDef, alloy) && printer.costList[0].count == 30f
+            && ReferenceEquals(printer.costList[1].thingDef, scAlloy) && printer.costList[1].count == 15f, "Printer costList must be 30 alloy + 15 SC alloy");
+        CompProperties_Power printPower = printer.comps.OfType<CompProperties_Power>().SingleOrDefault();
+        Check(printPower != null && printPower.compClass == typeof(CompPowerTrader) && printer.comps.OfType<CompProperties_Flickable>().Count() == 1 && printer.comps.OfType<CompProperties_Stunnable>().Count() == 1 && printer.comps.OfType<CompProperties_Breakdownable>().Count() == 0, "Printer must have CompPowerTrader + Flickable + Stunnable and no Breakdownable");
+        if (printPower != null)
+        {
+            float printPC = (float)typeof(CompProperties_Power).GetField("basePowerConsumption", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(printPower)!;
+            CheckClose(printPC, 2000f, "Printer basePowerConsumption must be 2000");
+        }
+        Check(printer.recipes != null && printer.recipes.Select(r => r.defName).OrderBy(x => x).SequenceEqual(new[] { "Print_TiangongComponentIndustrial", "Print_TiangongComponentSpacer" }), "Printer must own exactly its 2 recipes");
+        Check(printer.researchPrerequisites != null && printer.researchPrerequisites.Count == 1 && printer.researchPrerequisites[0].defName == "TiangongComponentPrintingTech", "Printer researchPrerequisite mismatch");
+        WorkGiverDef printWg = DefDatabase<WorkGiverDef>.GetNamed("DoBillsTiangongComponentPrinter", false);
+        Check(printWg != null && printWg.fixedBillGiverDefs != null && printWg.fixedBillGiverDefs.Count == 1 && printWg.fixedBillGiverDefs.Contains(printer) && printWg.Worker is RimWorld.WorkGiver_DoBill && printWg.workType?.defName == "Crafting", "Printer WorkGiver must resolve to Crafting WorkGiver_DoBill on printer");
+
+        RecipeDef printInd = DefDatabase<RecipeDef>.GetNamed("Print_TiangongComponentIndustrial", false);
+        RecipeDef printSp = DefDatabase<RecipeDef>.GetNamed("Print_TiangongComponentSpacer", false);
+        Check(printInd != null && printSp != null, "Printer RecipeDefs missing from DefDatabase");
+        if (printInd != null && printSp != null)
+        {
+            Check(printInd.IngredientValueGetter != null && printInd.IngredientValueGetter.GetType().Namespace != "TiangongTech", "Printer recipes must use literal counts");
+            Check(printInd.ingredients.Count == 1 && printInd.ingredients[0].CountFor(printInd) == 8f && printInd.products.Count == 1 && printInd.products[0].thingDef?.defName == "ComponentIndustrial" && (int)printInd.products[0].count == 1, "Industrial printer recipe must consume 8 pure TiangongAlloy -> 1 ComponentIndustrial");
+            Check(printSp.ingredients.Count == 2 && printSp.products.Count == 1 && printSp.products[0].thingDef?.defName == "ComponentSpacer" && (int)printSp.products[0].count == 1, "Spacer printer recipe must have 2 alloy inputs -> 1 ComponentSpacer");
+            foreach (RecipeDef prRec in new[] { printInd, printSp })
+            {
+                foreach (IngredientCount prSlot in prRec.ingredients)
+                {
+                    var prDefs = typeof(ThingFilter).GetField("thingDefs", AllFlags)!.GetValue(prSlot.filter) as System.Collections.IList;
+                    Check(prDefs != null && prDefs.Count == 1 && (ReferenceEquals(prDefs[0], alloy) || ReferenceEquals(prDefs[0], scAlloy)), "Printer raw material slots must contain only Tiangong alloy or SC alloy");
+                }
+            }
+            Check(printInd.skillRequirements != null && printInd.skillRequirements.Count == 1 && printSp.skillRequirements != null && printSp.skillRequirements.Count == 1, "Printer recipes must have single Crafting skill requirement");
+            Check(printInd.researchPrerequisite?.defName == "TiangongComponentPrintingTech" && printSp.researchPrerequisite?.defName == "TiangongComponentPrintingTech", "Printer recipes researchPrerequisite mismatch");
+        }
+
+        // Signal listener native checks (1x1, 1,000 W, custom Building subclass).
+        Check(listener.thingClass == typeof(TiangongSignalListenerBuilding) && listener.thingClass.BaseType == typeof(Building), "Listener thingClass must resolve to TiangongSignalListenerBuilding : Building");
+        Check(listener.size.x == 1 && listener.size.z == 1, "Listener size must be 1x1");
+        Check(listener.recipes == null || listener.recipes.Count == 0, "Listener must not have recipes");
+        CheckClose(listener.GetStatValueAbstract(DefDatabase<StatDef>.GetNamed("Beauty", false)), 50f, "Listener Beauty");
+        Check(listener.costList != null && listener.costList.Count == 2
+            && ReferenceEquals(listener.costList[0].thingDef, alloy) && listener.costList[0].count == 20f
+            && ReferenceEquals(listener.costList[1].thingDef, scAlloy) && listener.costList[1].count == 6f, "Listener costList must be 20 alloy + 6 SC alloy");
+        CompProperties_Power listenPower = listener.comps.OfType<CompProperties_Power>().SingleOrDefault();
+        Check(listenPower != null && listenPower.compClass == typeof(CompPowerTrader) && listener.comps.OfType<CompProperties_Flickable>().Count() == 1 && listener.comps.OfType<CompProperties_Stunnable>().Count() == 1 && listener.comps.OfType<CompProperties_Breakdownable>().Count() == 0, "Listener must have CompPowerTrader + Flickable + Stunnable and no Breakdownable");
+        if (listenPower != null)
+        {
+            float listenPC = (float)typeof(CompProperties_Power).GetField("basePowerConsumption", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(listenPower)!;
+            CheckClose(listenPC, 1000f, "Listener basePowerConsumption must be 1000");
+        }
+        Check(listener.thingClass.GetMethod("Tick", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType == typeof(TiangongSignalListenerBuilding), "Listener must override Tick");
+        Check(listener.thingClass.GetMethod("GetInspectString", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.DeclaringType == typeof(TiangongSignalListenerBuilding), "Listener must override GetInspectString");
+        Check(TiangongSignalListenerBuilding.RequiredPoweredTicks(0) == 15000L && TiangongSignalListenerBuilding.RequiredPoweredTicks(1) == 195000L, "Listener signal interval thresholds mismatch");
+        Check(listener.researchPrerequisites != null && listener.researchPrerequisites.Count == 1 && listener.researchPrerequisites[0].defName == "TiangongSignalListenerTech", "Listener researchPrerequisite mismatch");
+
+        ResearchProjectDef printResearch = DefDatabase<ResearchProjectDef>.GetNamed("TiangongComponentPrintingTech", false);
+        ResearchProjectDef listenResearch = DefDatabase<ResearchProjectDef>.GetNamed("TiangongSignalListenerTech", false);
+        Check(printResearch != null && listenResearch != null, "Printer and listener research missing from DefDatabase");
+        if (printResearch != null && listenResearch != null)
+        {
+            CheckClose(printResearch.baseCost, 2600f, "Printer research baseCost");
+            Check(printResearch.prerequisites != null && printResearch.prerequisites.Count == 1 && ReferenceEquals(printResearch.prerequisites[0], scResearch), "Printer research prereq must be TiangongSuperconductingAlloyTech");
+            CheckClose(printResearch.researchViewX, 3.0f, "Printer research X");
+            CheckClose(printResearch.researchViewY, 0.7f, "Printer research Y");
+            CheckClose(listenResearch.baseCost, 1200f, "Listener research baseCost");
+            ResearchProjectDef archiveResearch = DefDatabase<ResearchProjectDef>.GetNamed("TiangongArchiveTerminal", false);
+            Check(archiveResearch != null && listenResearch.prerequisites != null && listenResearch.prerequisites.Count == 1 && ReferenceEquals(listenResearch.prerequisites[0], archiveResearch), "Listener research prereq must be TiangongArchiveTerminal");
+            CheckClose(listenResearch.researchViewX, 2.0f, "Listener research X");
+            CheckClose(listenResearch.researchViewY, 0.7f, "Listener research Y");
+        }
 
         // Exercise native CompPowerBattery behavior directly on a constructed instance (no Map/ThingID engine state needed).
         var plainBuilding = (Building)Activator.CreateInstance(ring.thingClass)!;
@@ -441,20 +664,32 @@ internal static class Program
         Check(batComp.AmountCanAccept > 0f, "Ring AmountCanAccept must be positive when not full");
         Check(batComp.GetType() != typeof(CompPowerPlant), "Ring must NOT be a power generator");
 
-        // Difficulty tuner scaling on all four alloy-cost buildings (and non-compounding).
+        // Difficulty tuner scaling on all seven Tiangong-cost buildings (three dual-material machines, non-compounding).
         TiangongMod.Settings = new TiangongModSettings();
         TiangongMod.Settings.Preset = DifficultyPreset.Standard;
         TiangongDefTuner.Apply();
         var allCosts = new[] { furnace, power, ring, terminal };
         AssertCostsAndRefund(allCosts, new[] { 10, 30, 30, 40 }, 0.75f, "Standard");
+        AssertDualCost(reconstructor, alloy, scAlloy, 40, 10, 0.75f, "Standard");
+        AssertDualCost(printer, alloy, scAlloy, 30, 15, 0.75f, "Standard");
+        AssertDualCost(listener, alloy, scAlloy, 20, 6, 0.75f, "Standard");
+        AssertCostsAndRefund(new[] { guardian }, new[] { 20 }, 0.75f, "Standard guardian");
 
         TiangongMod.Settings.Preset = DifficultyPreset.Easy;
         TiangongDefTuner.Apply();
         AssertCostsAndRefund(allCosts, new[] { 5, 15, 15, 20 }, 0.75f, "Easy");
+        AssertDualCost(reconstructor, alloy, scAlloy, 20, 5, 0.75f, "Easy");
+        AssertDualCost(printer, alloy, scAlloy, 15, 8, 0.75f, "Easy (15*0.5=7.5 ceil 8)");
+        AssertDualCost(listener, alloy, scAlloy, 10, 3, 0.75f, "Easy");
+        AssertCostsAndRefund(new[] { guardian }, new[] { 10 }, 0.75f, "Easy guardian");
 
         TiangongMod.Settings.Preset = DifficultyPreset.Hardcore;
         TiangongDefTuner.Apply();
         AssertCostsAndRefund(allCosts, new[] { 20, 60, 60, 80 }, 0.75f, "Hardcore (fixed 75% refund)");
+        AssertDualCost(reconstructor, alloy, scAlloy, 80, 20, 0.75f, "Hardcore");
+        AssertDualCost(printer, alloy, scAlloy, 60, 30, 0.75f, "Hardcore");
+        AssertDualCost(listener, alloy, scAlloy, 40, 12, 0.75f, "Hardcore");
+        AssertCostsAndRefund(new[] { guardian }, new[] { 40 }, 0.75f, "Hardcore guardian");
         Check(DifficultyProfiles.Easy.RefundPercent == 75 && DifficultyProfiles.Standard.RefundPercent == 75 && DifficultyProfiles.Hardcore.RefundPercent == 75, "All three presets must use fixed 75% refund");
 
         TiangongMod.Settings.Preset = DifficultyPreset.Custom;
@@ -462,15 +697,35 @@ internal static class Program
         TiangongMod.Settings.CustomRefundPercent = 60;
         TiangongDefTuner.Apply();
         AssertCostsAndRefund(allCosts, new[] { 8, 23, 23, 30 }, 0.6f, "Custom 75%/60%");
+        AssertDualCost(reconstructor, alloy, scAlloy, 30, 8, 0.6f, "Custom 75%/60% (10 * 0.75 = 7.5 ceil 8)");
+        AssertDualCost(printer, alloy, scAlloy, 23, 12, 0.6f, "Custom 75%/60% printer (ceil 22.5=23, ceil 11.25=12)");
+        AssertDualCost(listener, alloy, scAlloy, 15, 5, 0.6f, "Custom 75%/60% listener (ceil 4.5=5)");
+        AssertCostsAndRefund(new[] { guardian }, new[] { 15 }, 0.6f, "Custom 75%/60% guardian (20*0.75=15)");
+
+        TiangongMod.Settings.CustomMaterialPercent = 10;
+        TiangongMod.Settings.CustomRefundPercent = 0;
+        TiangongDefTuner.Apply();
+        AssertDualCost(reconstructor, alloy, scAlloy, 4, 1, 0f, "Custom 10% min-1 clamp");
+        AssertDualCost(printer, alloy, scAlloy, 3, 2, 0f, "Custom 10%/0% printer");
+        AssertDualCost(listener, alloy, scAlloy, 2, 1, 0f, "Custom 10%/0% listener");
+        AssertCostsAndRefund(new[] { guardian }, new[] { 2 }, 0f, "Custom 10%/0% guardian (20*0.1=2)");
 
         TiangongMod.Settings.Preset = DifficultyPreset.Easy;
         TiangongDefTuner.Apply();
         TiangongDefTuner.Apply();
         AssertCostsAndRefund(allCosts, new[] { 5, 15, 15, 20 }, 0.75f, "Easy repeated no-compounding");
+        AssertDualCost(reconstructor, alloy, scAlloy, 20, 5, 0.75f, "Easy repeated no-compounding reconstructor");
+        AssertDualCost(printer, alloy, scAlloy, 15, 8, 0.75f, "Easy repeated no-compounding printer");
+        AssertDualCost(listener, alloy, scAlloy, 10, 3, 0.75f, "Easy repeated no-compounding listener");
+        AssertCostsAndRefund(new[] { guardian }, new[] { 10 }, 0.75f, "Easy repeated no-compounding guardian");
 
         TiangongMod.Settings.ResetToStandard();
         TiangongDefTuner.Apply();
         AssertCostsAndRefund(allCosts, new[] { 10, 30, 30, 40 }, 0.75f, "Restored Standard");
+        AssertDualCost(reconstructor, alloy, scAlloy, 40, 10, 0.75f, "Restored Standard reconstructor");
+        AssertDualCost(printer, alloy, scAlloy, 30, 15, 0.75f, "Restored Standard printer");
+        AssertDualCost(listener, alloy, scAlloy, 20, 6, 0.75f, "Restored Standard listener");
+        AssertCostsAndRefund(new[] { guardian }, new[] { 20 }, 0.75f, "Restored Standard guardian");
 
         if (Failures.Count > 0)
         {
@@ -479,8 +734,23 @@ internal static class Program
             return 1;
         }
 
-        Console.WriteLine("NATIVE TESTS PASSED: native DefFromNodeNew deserialization, cross-refs, CompPowerBattery storage/efficiency, non-explosive plain Building class, research prerequisites/coords, WorkGiver, 4-building difficulty tuner & anti-compounding all verified.");
+        Console.WriteLine("NATIVE TESTS PASSED: 42 Defs deserialized/cross-referenced; CompPowerBattery storage/efficiency; non-explosive ring w/ outer flow halo & inspect override; pure-alloy SC recipe (10->2) & lossy reclaim (2 SC -> 6 alloy); reconstructor (1,500 W, 12 recipes); 5x2 component printer (2,000 W, 2 recipes + WorkGiver); 1x1 signal listener (1,000 W, custom Tick/inspect); 8 research projects on vanilla dx=1.0/dy=0.7 pixel non-overlapping grid; power guardian auto load-shedding overrides & presets; 8-device multi-material difficulty tuner (incl. guardian) & anti-compounding all verified.");
         return 0;
+    }
+
+    private static void AssertDualCost(ThingDef def, ThingDef alloy, ThingDef scAlloy, int alloyExpected, int scAlloyExpected, float refund, string label)
+    {
+        if (def.costList == null || def.costList.Count != 2)
+        {
+            Failures.Add($"{label}: {def.defName} costList count expected 2, got {def.costList?.Count}");
+            return;
+        }
+        if (!ReferenceEquals(def.costList[0].thingDef, alloy) || (int)def.costList[0].count != alloyExpected)
+            Failures.Add($"{label}: {def.defName} alloy cost expected {alloyExpected}, got {def.costList[0].count}");
+        if (!ReferenceEquals(def.costList[1].thingDef, scAlloy) || (int)def.costList[1].count != scAlloyExpected)
+            Failures.Add($"{label}: {def.defName} SC alloy cost expected {scAlloyExpected}, got {def.costList[1].count}");
+        if (Math.Abs(def.resourcesFractionWhenDeconstructed - refund) > 1e-5f)
+            Failures.Add($"{label}: {def.defName} refund expected {refund}, got {def.resourcesFractionWhenDeconstructed}");
     }
 
     private static void AssertCostsAndRefund(ThingDef[] defs, int[] expected, float refund, string label)

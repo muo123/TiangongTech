@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 
@@ -7,16 +6,10 @@ namespace TiangongTech
 {
     public sealed class TiangongMod : Mod
     {
-        private const float SettingsContentHeight = 1120f;
+        // Updated from listing.CurHeight after each layout pass so the scroll area exactly matches
+        // rendered content (Custom sliders visible vs hidden, localized text wrapping, menu vs colony).
+        private float settingsContentHeight = 900f;
 
-        // Display order matches player documentation: Furnace -> Power -> Ring -> Terminal.
-        private static readonly string[] BuildingDisplayOrder =
-        {
-            "TiangongAlloyFurnace",
-            "TiangongPowerSupply",
-            "TiangongSuperconductingRing",
-            "TiangongArchiveTerminal"
-        };
 
         private static readonly DifficultyPreset[] PresetOrder =
         {
@@ -43,34 +36,47 @@ namespace TiangongTech
 
         public override void DoSettingsWindowContents(Rect inRect)
         {
-            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, SettingsContentHeight);
+            float viewWidth = Mathf.Max(100f, inRect.width - 20f);
+            Rect viewRect = new Rect(0f, 0f, viewWidth, Mathf.Max(inRect.height, settingsContentHeight));
             Widgets.BeginScrollView(inRect, ref settingsScroll, viewRect);
             var listing = new Listing_Standard();
             listing.Begin(viewRect);
 
-            Text.Font = GameFont.Medium;
-            listing.Label("Tiangong_Settings.Title".Translate());
-            Text.Font = GameFont.Small;
-            listing.Label("Tiangong_Settings.Intro".Translate());
-            listing.Gap(6f);
+            string detailTip = "Tiangong_Settings.ApplyNote".Translate().ToString();
+            string lockTip = "Tiangong_Settings.LockedTooltip".Translate().ToString();
 
-            // 1. Active colony panel (separate from global defaults so in-game users see actual locked costs).
+            Text.Font = GameFont.Medium;
+            DrawLabelWithTip(listing, "Tiangong_Settings.Title".Translate().ToString(), detailTip, 4200, 30f);
+            Text.Font = GameFont.Small;
+            GUI.color = new Color(0.82f, 0.88f, 0.93f);
+            listing.Label("Tiangong_Settings.Intro".Translate());
+            GUI.color = Color.white;
+
+            // 1. Active colony panel (locked summary + one-line lock hint; full detail on hover).
             if (Current.Game != null)
             {
                 TiangongGameComponent colony = TiangongGameComponent.GetOrCreate();
                 if (colony != null)
                 {
+                    listing.Gap(4f);
                     DrawSectionHeader(listing, "Tiangong_Settings.LockedPanelHeader".Translate());
                     CostProfile lockedProfile = colony.LockedProfile;
-                    listing.Label("Tiangong_Settings.ColonyLocked".Translate(lockedProfile.MaterialPercent, lockedProfile.RefundPercent));
-                    DrawCostTable(listing, lockedProfile, "Tiangong_Settings.LockedPreviewHeader".Translate().ToString());
-                    listing.Gap(4f);
+                    DrawLabelWithTip(
+                        listing,
+                        "Tiangong_Settings.ColonyLocked".Translate(lockedProfile.MaterialPercent, lockedProfile.RefundPercent).ToString(),
+                        lockTip,
+                        4201);
+                    GUI.color = new Color(0.76f, 0.82f, 0.87f);
+                    listing.Label("Tiangong_Settings.LockedHint".Translate());
+                    GUI.color = Color.white;
                 }
             }
 
             // 2. Global defaults for future colonies.
             listing.GapLine(10f);
-            DrawSectionHeader(listing, "Tiangong_Settings.GlobalHeader".Translate());
+            Text.Font = GameFont.Medium;
+            DrawLabelWithTip(listing, "Tiangong_Settings.GlobalHeader".Translate().ToString(), detailTip, 4202, 28f);
+            Text.Font = GameFont.Small;
             listing.Label("Tiangong_Settings.PresetHeader".Translate());
 
             for (int i = 0; i < PresetOrder.Length; i++)
@@ -83,31 +89,28 @@ namespace TiangongTech
             {
                 listing.GapLine(8f);
                 listing.Label("Tiangong_Settings.Custom.Header".Translate());
+                GUI.color = new Color(0.76f, 0.82f, 0.87f);
+                listing.Label("Tiangong_Settings.Custom.Hint".Translate());
+                GUI.color = Color.white;
                 DrawIntSlider(
                     listing,
                     "Tiangong_Settings.Custom.Material".Translate(Settings.CustomMaterialPercent),
                     ref Settings.CustomMaterialPercent,
                     DifficultyProfiles.MinMaterialPercent,
-                    DifficultyProfiles.MaxMaterialPercent);
+                    DifficultyProfiles.MaxMaterialPercent,
+                    detailTip,
+                    4210);
                 DrawIntSlider(
                     listing,
                     "Tiangong_Settings.Custom.Refund".Translate(Settings.CustomRefundPercent),
                     ref Settings.CustomRefundPercent,
                     DifficultyProfiles.MinRefundPercent,
-                    DifficultyProfiles.MaxRefundPercent);
+                    DifficultyProfiles.MaxRefundPercent,
+                    detailTip,
+                    4211);
             }
 
-            // 4. Aligned cost preview table for the selected new-colony preset.
-            listing.GapLine(10f);
-            CostProfile globalProfile = Settings.CurrentProfile;
-            DrawCostTable(listing, globalProfile, "Tiangong_Settings.GlobalPreviewHeader".Translate(globalProfile.MaterialPercent, globalProfile.RefundPercent).ToString());
-
-            listing.Gap(8f);
-            GUI.color = new Color(0.86f, 0.89f, 0.92f);
-            listing.Label("Tiangong_Settings.ApplyNote".Translate());
-            GUI.color = Color.white;
-
-            listing.Gap(8f);
+            listing.Gap(12f);
             Rect resetRect = listing.GetRect(32f);
             Rect resetBtn = new Rect(resetRect.xMax - 230f, resetRect.y, 230f, 30f);
             if (Widgets.ButtonText(resetBtn, "Tiangong_Settings.Reset".Translate()))
@@ -118,7 +121,12 @@ namespace TiangongTech
             string resetTip = "Tiangong_Settings.ResetTooltip".Translate();
             TooltipHandler.TipRegion(resetBtn, () => resetTip, 4199);
 
+            settingsContentHeight = listing.CurHeight;
             listing.End();
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            GUI.color = Color.white;
+            settingsScroll.y = Mathf.Clamp(settingsScroll.y, 0f, Mathf.Max(0f, settingsContentHeight - inRect.height));
             Widgets.EndScrollView();
             base.DoSettingsWindowContents(inRect);
         }
@@ -143,24 +151,13 @@ namespace TiangongTech
                 Widgets.DrawHighlight(rowRect);
             }
 
-            Rect radioRect = new Rect(rowRect.x, rowRect.y, rowRect.width - 215f, rowRect.height);
+            Rect radioRect = new Rect(rowRect.x, rowRect.y, rowRect.width, rowRect.height);
             bool chosen = Settings.Preset == preset;
             if (Widgets.RadioButtonLabeled(radioRect, label, chosen))
             {
                 Settings.Preset = preset;
                 TiangongDefTuner.Apply();
             }
-
-            string meta = preset == DifficultyPreset.Custom
-                ? "Tiangong_Settings.PresetMetaCustom".Translate().ToString()
-                : "Tiangong_Settings.PresetMeta".Translate(DifficultyProfiles.ForPreset(preset).MaterialPercent, DifficultyProfiles.ForPreset(preset).RefundPercent).ToString();
-
-            Rect metaRect = new Rect(rowRect.xMax - 210f, rowRect.y, 204f, rowRect.height);
-            Text.Anchor = TextAnchor.MiddleRight;
-            GUI.color = chosen ? new Color(0.85f, 0.96f, 1f) : new Color(0.82f, 0.86f, 0.9f);
-            Widgets.Label(metaRect, meta);
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft;
 
             TooltipHandler.TipRegion(rowRect, () => tipText, tooltipId);
         }
@@ -170,76 +167,19 @@ namespace TiangongTech
             return key.Translate().ToString();
         }
 
-        private static void DrawCostTable(Listing_Standard listing, CostProfile profile, string tableTitle)
+        private static void DrawLabelWithTip(Listing_Standard listing, string text, string tip, int tipId, float height = 24f)
         {
-            listing.Label(tableTitle);
-
-            Rect headerRect = listing.GetRect(22f);
-            DrawThreeColumns(headerRect, new Color(0.74f, 0.84f, 0.9f), new Color(0.74f, 0.84f, 0.9f), new Color(0.74f, 0.84f, 0.9f),
-                "Tiangong_Settings.ColTableName".Translate(), "Tiangong_Settings.ColTableCost".Translate(), "Tiangong_Settings.ColTableRefund".Translate());
-
-            foreach (string thingDefName in BuildingDisplayOrder)
-            {
-                GetBuildingCostStrings(thingDefName, profile, out string nameText, out string costText, out string refundText);
-                if (nameText != null)
-                {
-                    Rect r = listing.GetRect(24f);
-                    DrawThreeColumns(r, Color.white, Color.white, new Color(0.82f, 0.92f, 0.95f), nameText, costText, refundText);
-                }
-            }
+            Rect rect = listing.GetRect(height);
+            Widgets.Label(rect, text);
+            TooltipHandler.TipRegion(rect, () => tip, tipId);
         }
 
-        private static void DrawThreeColumns(Rect rect, Color nameColor, Color costColor, Color refundColor, string c1, string c2, string c3)
+        private static void DrawIntSlider(Listing_Standard listing, string label, ref int value, int min, int max, string tip, int tipId)
         {
-            float w = rect.width;
-            Rect r1 = new Rect(rect.x, rect.y, w * 0.36f, rect.height);
-            Rect r2 = new Rect(rect.x + w * 0.36f, rect.y, w * 0.34f, rect.height);
-            Rect r3 = new Rect(rect.x + w * 0.70f, rect.y, w * 0.30f, rect.height);
-
-            Text.Anchor = TextAnchor.MiddleLeft;
-            GUI.color = nameColor;
-            Widgets.Label(r1, c1);
-            GUI.color = costColor;
-            Widgets.Label(r2, c2);
-            GUI.color = refundColor;
-            Widgets.Label(r3, c3);
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft;
-        }
-
-        private static void GetBuildingCostStrings(string thingDefName, CostProfile profile, out string nameText, out string costText, out string refundText)
-        {
-            nameText = null;
-            costText = null;
-            refundText = null;
-            ThingDef def = DefDatabase<ThingDef>.GetNamed(thingDefName, false);
-            if (def == null)
-            {
-                return;
-            }
-
-            List<KeyValuePair<ThingDef, int>> scaled = TiangongDefTuner.GetScaledCostEntries(thingDefName, profile.MaterialPercent);
-            var costParts = new List<string>();
-            var refundParts = new List<string>();
-            foreach (KeyValuePair<ThingDef, int> pair in scaled)
-            {
-                costParts.Add(pair.Value + " " + pair.Key.label);
-                int refundCount = Math.Min(pair.Value, (int)Math.Round(pair.Value * profile.RefundPercent / 100.0, MidpointRounding.AwayFromZero));
-                if (refundCount > 0)
-                {
-                    refundParts.Add(refundCount + " " + pair.Key.label);
-                }
-            }
-
-            nameText = def.label.ToString();
-            costText = costParts.Count > 0 ? string.Join(" / ", costParts) : "0";
-            refundText = refundParts.Count > 0 ? string.Join(" / ", refundParts) : "Tiangong_Settings.RefundNone".Translate().ToString();
-        }
-
-        private static void DrawIntSlider(Listing_Standard listing, string label, ref int value, int min, int max)
-        {
-            listing.Label(label);
-            float sliderValue = listing.Slider(value, min, max);
+            DrawLabelWithTip(listing, label, tip, tipId);
+            Rect sliderRect = listing.GetRect(22f);
+            float sliderValue = Widgets.HorizontalSlider(sliderRect, value, min, max);
+            TooltipHandler.TipRegion(sliderRect, () => tip, tipId + 20);
             int rounded = (int)Math.Round(sliderValue, MidpointRounding.AwayFromZero);
             if (rounded != value)
             {

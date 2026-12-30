@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Reconstruct_PlasteelFromSteel.label>将钢铁重构为玻璃钢</Reconstruct_PlasteelFromSteel.label>
+  <Reconstruct_PlasteelFromSteel.description>把致密的钢铁原料送入感应重构腔，在强场约束下重排晶格，使其凝聚为玻璃钢。</Reconstruct_PlasteelFromSteel.description>
+  <Reconstruct_PlasteelFromSteel.jobString>正在将钢铁重构为玻璃钢。</Reconstruct_PlasteelFromSteel.jobString>
+
+  <Reconstruct_UraniumFromSteel.label>将钢铁重构为铀</Reconstruct_UraniumFromSteel.label>
+  <Reconstruct_UraniumFromSteel.description>让钢铁原料通过重场压缩循环，在感应腔底部析出沉重的铀金属结晶。</Reconstruct_UraniumFromSteel.description>
+  <Reconstruct_UraniumFromSteel.jobString>正在将钢铁重构为铀。</Reconstruct_UraniumFromSteel.jobString>
+
+  <Reconstruct_SteelFromPlasteel.label>将玻璃钢重构为钢铁</Reconstruct_SteelFromPlasteel.label>
+  <Reconstruct_SteelFromPlasteel.description>解开玻璃钢的复合晶格键，把释放出的金属基质重新冷凝为熟悉的钢铁。</Reconstruct_SteelFromPlasteel.description>
+  <Reconstruct_SteelFromPlasteel.jobString>正在将玻璃钢重构为钢铁。</Reconstruct_SteelFromPlasteel.jobString>
+
+  <Reconstruct_UraniumFromPlasteel.label>将玻璃钢重构为铀</Reconstruct_UraniumFromPlasteel.label>
+  <Reconstruct_UraniumFromPlasteel.description>以玻璃钢为原料引发重元素级联反应，收集在晶格深处冷凝析出的铀金属。</Reconstruct_UraniumFromPlasteel.description>
+  <Reconstruct_UraniumFromPlasteel.jobString>正在将玻璃钢重构为铀。</Reconstruct_UraniumFromPlasteel.jobString>
+
+  <Reconstruct_JadeFromPlasteel.label>将玻璃钢重构为翡翠</Reconstruct_JadeFromPlasteel.label>
+  <Reconstruct_JadeFromPlasteel.description>让玻璃钢原料沿类硅酸盐的缓慢生长前沿重排，凝结成可供雕琢的翡翠块。</Reconstruct_JadeFromPlasteel.description>
+  <Reconstruct_JadeFromPlasteel.jobString>正在将玻璃钢重构为翡翠。</Reconstruct_JadeFromPlasteel.jobString>
+
+  <Reconstruct_SteelFromUranium.label>将铀重构为钢铁</Reconstruct_SteelFromUranium.label>
+  <Reconstruct_SteelFromUranium.description>在受约束的感应场中溶解铀锭，让释放出的物质沿普通金属晶格重新生长为钢铁。</Reconstruct_SteelFromUranium.description>
+  <Reconstruct_SteelFromUranium.jobString>正在将铀重构为钢铁。</Reconstruct_SteelFromUranium.jobString>
+
+  <Reconstruct_PlasteelFromUranium.label>将铀重构为玻璃钢</Reconstruct_PlasteelFromUranium.label>
+  <Reconstruct_PlasteelFromUranium.description>让铀在层层约束场中逐级精炼，直接拉取出纯净的玻璃钢晶格，省去矿石冶炼步骤。</Reconstruct_PlasteelFromUranium.description>
+  <Reconstruct_PlasteelFromUranium.jobString>正在将铀重构为玻璃钢。</Reconstruct_PlasteelFromUranium.jobString>
+
+  <Reconstruct_GoldFromSilver.label>将白银重构为黄金</Reconstruct_GoldFromSilver.label>
+  <Reconstruct_GoldFromSilver.description>在重构线圈的磁场中压缩白银晶格，直至更沉重的黄金晶核在其中成核析出。</Reconstruct_GoldFromSilver.description>
+  <Reconstruct_GoldFromSilver.jobString>正在将白银重构为黄金。</Reconstruct_GoldFromSilver.jobString>
+
+  <Reconstruct_JadeFromSilver.label>将白银重构为翡翠</Reconstruct_JadeFromSilver.label>
+  <Reconstruct_JadeFromSilver.description>让电离银蒸气沿档案中的结晶路径缓慢冷却，凝结成色泽温润的青绿翡翠。</Reconstruct_JadeFromSilver.description>
+  <Reconstruct_JadeFromSilver.jobString>正在将白银重构为翡翠。</Reconstruct_JadeFromSilver.jobString>
+
+  <Reconstruct_SilverFromGold.label>将黄金重构为白银</Reconstruct_SilverFromGold.label>
+  <Reconstruct_SilverFromGold.description>在重构腔中解开黄金紧密堆叠的晶格结构，从中抽离出明亮的银质晶丝。</Reconstruct_SilverFromGold.description>
+  <Reconstruct_SilverFromGold.jobString>正在将黄金重构为白银。</Reconstruct_SilverFromGold.jobString>
+
+  <Reconstruct_PlasteelFromJade.label>将翡翠重构为玻璃钢</Reconstruct_PlasteelFromJade.label>
+  <Reconstruct_PlasteelFromJade.description>在重构腔中把翡翠研磨至元素共振态，再重新锻造成坚韧的玻璃钢。</Reconstruct_PlasteelFromJade.description>
+  <Reconstruct_PlasteelFromJade.jobString>正在将翡翠重构为玻璃钢。</Reconstruct_PlasteelFromJade.jobString>
+
+  <Reconstruct_SilverFromJade.label>将翡翠重构为白银</Reconstruct_SilverFromJade.label>
+  <Reconstruct_SilverFromJade.description>在重构场中打散翡翠致密的矿物交织结构，提炼其中的金属组分并凝成白银。</Reconstruct_SilverFromJade.description>
+  <Reconstruct_SilverFromJade.jobString>正在将翡翠重构为白银。</Reconstruct_SilverFromJade.jobString>
+</LanguageData>

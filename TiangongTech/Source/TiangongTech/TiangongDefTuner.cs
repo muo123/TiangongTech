@@ -17,7 +17,11 @@ namespace TiangongTech
             "TiangongPowerSupply",
             "TiangongSuperconductingRing",
             "TiangongArchiveTerminal",
-            "TiangongAlloyFurnace"
+            "TiangongAlloyFurnace",
+            "TiangongMatterReconstructor",
+            "TiangongComponentPrinter",
+            "TiangongSignalListener",
+            "TiangongPowerGuardian"
         };
 
         private static Dictionary<string, List<KeyValuePair<string, int>>> baseCostSnapshots;

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    TiangongPowerGuardian (欠压保护器): 1x1 automatic load-shedding switch (no vanilla equivalent).
+    Custom thingClass TiangongPowerGuardianBuilding overrides TransmitsPowerNow and checks the connected
+    PowerNet's battery charge fraction on TickRare with hysteresis + 1-game-hour auto dwell.
+    CompPowerTransmitter (0 W self draw, no CompProperties_Flickable -> uses custom mode/threshold Gizmos instead).
+    Base cost: 20 TiangongAlloy; scaled by TiangongDefTuner.
+  -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>TiangongPowerGuardian</defName>
+    <label>tiangong power guardian</label>
+    <description>An inline protection node placed between the main power bus and secondary machinery. It senses storage reserves continuously, releasing the branch circuit when charge runs too low to keep primary lights, refrigeration and research benches running, and restoring supply once reserves recover.</description>
+    <thingClass>TiangongTech.TiangongPowerGuardianBuilding</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Building/TiangongPowerGuardian/TiangongPowerGuardian</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.12,1.12)</drawSize>
+      <damageData>
+        <rect>(0.2,0.2,0.6,0.6)</rect>
+      </damageData>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0.2</fillPercent>
+    <canOverlapZones>false</canOverlapZones>
+    <category>Building</category>
+    <size>(1,1)</size>
+    <tradeability>None</tradeability>
+    <minifiedDef />
+    <thingCategories Inherit="false" />
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>false</neverMultiSelect>
+    <tickerType>Normal</tickerType>
+    <statBases>
+      <MaxHitPoints>220</MaxHitPoints>
+      <WorkToBuild>1600</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Beauty>50</Beauty>
+    </statBases>
+    <costList>
+      <TiangongAlloy>20</TiangongAlloy>
+    </costList>
+    <resourcesFractionWhenDeconstructed>0.75</resourcesFractionWhenDeconstructed>
+    <constructionSkillPrerequisite>4</constructionSkillPrerequisite>
+    <designationCategory>Power</designationCategory>
+    <uiOrder>2027</uiOrder>
+    <constructEffect>ConstructMetal</constructEffect>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <allowWireConnection>false</allowWireConnection>
+    </building>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTransmitter</compClass>
+        <transmitsPower>true</transmitsPower>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>TiangongSuperconductingRingTech</li>
+    </researchPrerequisites>
+  </ThingDef>
+</Defs>

@@ -22,4 +22,43 @@
     </requiredCapacities>
     <prioritizeSustains>true</prioritizeSustains>
   </WorkGiverDef>
+
+  <!--
+    Dedicated WorkGiver for TiangongMatterReconstructor bills.
+    WorkType Crafting (same as furnace/smelter family), slightly lower priorityInType than alloy furnace.
+  -->
+  <WorkGiverDef>
+    <defName>DoBillsTiangongMatterReconstructor</defName>
+    <label>reconstruct matter</label>
+    <giverClass>WorkGiver_DoBill</giverClass>
+    <workType>Crafting</workType>
+    <priorityInType>70</priorityInType>
+    <fixedBillGiverDefs>
+      <li>TiangongMatterReconstructor</li>
+    </fixedBillGiverDefs>
+    <verb>reconstruct at</verb>
+    <gerund>reconstructing at</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+
+  <!-- Dedicated WorkGiver for TiangongComponentPrinter bills. -->
+  <WorkGiverDef>
+    <defName>DoBillsTiangongComponentPrinter</defName>
+    <label>print components</label>
+    <giverClass>WorkGiver_DoBill</giverClass>
+    <workType>Crafting</workType>
+    <priorityInType>60</priorityInType>
+    <fixedBillGiverDefs>
+      <li>TiangongComponentPrinter</li>
+    </fixedBillGiverDefs>
+    <verb>print at</verb>
+    <gerund>printing at</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
 </Defs>

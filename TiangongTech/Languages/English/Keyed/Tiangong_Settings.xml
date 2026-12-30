@@ -2,32 +2,26 @@
 <LanguageData>
   <Tiangong_Settings.Category>Tiangong Tech</Tiangong_Settings.Category>
   <Tiangong_Settings.Title>Tiangong Tech · Difficulty &amp; Costs</Tiangong_Settings.Title>
-  <Tiangong_Settings.Intro>Difficulty scales alloy cost and deconstruction refund across all four Tiangong buildings (Alloy Furnace, Power Supply, Superconducting Ring, Archive Terminal). The three presets all use a fixed 75% deconstruction refund; Custom lets you adjust sliders independently. Global settings are defaults for future colonies only: each colony locks its difficulty on creation and keeps it for the whole save.</Tiangong_Settings.Intro>
-  <Tiangong_Settings.ColonyLocked>Material cost {0}% · Deconstruction refund {1}% (locked at start, unchanged for this save)</Tiangong_Settings.ColonyLocked>
+  <Tiangong_Settings.Intro>Adjusts build material costs and deconstruction refunds for Tiangong devices without changing power, storage, or recipe output. Changes here only apply to colonies created afterwards.</Tiangong_Settings.Intro>
+  <Tiangong_Settings.ColonyLocked>Material {0}% · Refund {1}%</Tiangong_Settings.ColonyLocked>
+  <Tiangong_Settings.LockedHint>This save locked these values on creation; editing below will not affect current progress.</Tiangong_Settings.LockedHint>
+  <Tiangong_Settings.LockedTooltip>Each colony locks the material and refund percentages active at its creation; later changes to global defaults never affect this save.</Tiangong_Settings.LockedTooltip>
   <Tiangong_Settings.GlobalHeader>Defaults for future colonies (global)</Tiangong_Settings.GlobalHeader>
-  <Tiangong_Settings.PresetHeader>Difficulty preset (click to select, hover for details)</Tiangong_Settings.PresetHeader>
+  <Tiangong_Settings.PresetHeader>Difficulty preset (hover for details)</Tiangong_Settings.PresetHeader>
   <Tiangong_Settings.Preset.Easy>Easy</Tiangong_Settings.Preset.Easy>
-  <Tiangong_Settings.Preset.Easy.Tooltip>Half alloy cost for relaxed expansion.\n\nMaterial cost: 50%\nDeconstruction refund: 75% (fixed for presets)</Tiangong_Settings.Preset.Easy.Tooltip>
+  <Tiangong_Settings.Preset.Easy.Tooltip>Half material cost for relaxed expansion.\n\nMaterial: 50%\nRefund: 75% (fixed)</Tiangong_Settings.Preset.Easy.Tooltip>
   <Tiangong_Settings.Preset.Standard>Standard</Tiangong_Settings.Preset.Standard>
-  <Tiangong_Settings.Preset.Standard.Tooltip>Standard alloy cost with a moderate refund rate. Recommended default pace.\n\nMaterial cost: 100%\nDeconstruction refund: 75% (fixed for presets)</Tiangong_Settings.Preset.Standard.Tooltip>
+  <Tiangong_Settings.Preset.Standard.Tooltip>Balanced material cost and refund.\n\nMaterial: 100%\nRefund: 75% (fixed)</Tiangong_Settings.Preset.Standard.Tooltip>
   <Tiangong_Settings.Preset.Hardcore>Hardcore</Tiangong_Settings.Preset.Hardcore>
-  <Tiangong_Settings.Preset.Hardcore.Tooltip>Double alloy cost for a tighter material challenge.\n\nMaterial cost: 200%\nDeconstruction refund: 75% (fixed for presets)</Tiangong_Settings.Preset.Hardcore.Tooltip>
+  <Tiangong_Settings.Preset.Hardcore.Tooltip>Double material cost for a tighter challenge.\n\nMaterial: 200%\nRefund: 75% (fixed)</Tiangong_Settings.Preset.Hardcore.Tooltip>
   <Tiangong_Settings.Preset.Custom>Custom</Tiangong_Settings.Preset.Custom>
-  <Tiangong_Settings.Preset.Custom.Tooltip>Use the sliders below to set alloy cost multiplier and deconstruction refund independently.</Tiangong_Settings.Preset.Custom.Tooltip>
-  <Tiangong_Settings.Custom.Header>Custom sliders (apply to all four buildings)</Tiangong_Settings.Custom.Header>
-  <Tiangong_Settings.Custom.Material>Alloy cost multiplier: {0}%</Tiangong_Settings.Custom.Material>
+  <Tiangong_Settings.Preset.Custom.Tooltip>Use the sliders below to set the material cost multiplier and deconstruction refund rate for alloy devices (see build preview or inspect panel for exact costs).</Tiangong_Settings.Preset.Custom.Tooltip>
+  <Tiangong_Settings.Custom.Header>Custom slider parameters</Tiangong_Settings.Custom.Header>
+  <Tiangong_Settings.Custom.Hint>Drag the sliders to set material cost and refund independently; applies immediately to future colonies.</Tiangong_Settings.Custom.Hint>
+  <Tiangong_Settings.Custom.Material>Material cost multiplier: {0}%</Tiangong_Settings.Custom.Material>
   <Tiangong_Settings.Custom.Refund>Deconstruction refund: {0}%</Tiangong_Settings.Custom.Refund>
-  <Tiangong_Settings.CurrentSummary>Current global preset (material {0}%, refund {1}%)</Tiangong_Settings.CurrentSummary>
-  <Tiangong_Settings.RefundNone>nothing</Tiangong_Settings.RefundNone>
-  <Tiangong_Settings.ApplyNote>How it works: alloy cost = base cost × multiplier, rounded up (minimum 1). Refunds use vanilla probabilistic rounding capped at the cost paid and affect layout flexibility only; since alloy has no market value it cannot generate profit. Presets all refund 75%; already locked saves keep their saved refund rate. Smelting ratios and power/storage stats never change.</Tiangong_Settings.ApplyNote>
+  <Tiangong_Settings.ApplyNote>How it works: each material entry scales as base cost×multiplier, rounded up independently (minimum 1). Presets refund a fixed 75%; locked colonies keep their saved rate. See build previews for exact costs; recipes, power output and storage never scale.</Tiangong_Settings.ApplyNote>
   <Tiangong_Settings.Reset>Restore Standard preset</Tiangong_Settings.Reset>
-  <Tiangong_Settings.LockedPanelHeader>Active colony settings (locked)</Tiangong_Settings.LockedPanelHeader>
-  <Tiangong_Settings.PresetMeta>Cost {0}% · Refund {1}%</Tiangong_Settings.PresetMeta>
-  <Tiangong_Settings.PresetMetaCustom>Custom sliders</Tiangong_Settings.PresetMetaCustom>
-  <Tiangong_Settings.ColTableName>Building</Tiangong_Settings.ColTableName>
-  <Tiangong_Settings.ColTableCost>Alloy cost</Tiangong_Settings.ColTableCost>
-  <Tiangong_Settings.ColTableRefund>Est. refund</Tiangong_Settings.ColTableRefund>
-  <Tiangong_Settings.LockedPreviewHeader>Active costs in this colony:</Tiangong_Settings.LockedPreviewHeader>
-  <Tiangong_Settings.GlobalPreviewHeader>New-colony preset cost preview (material {0}%, refund {1}%):</Tiangong_Settings.GlobalPreviewHeader>
-  <Tiangong_Settings.ResetTooltip>Resets only the global defaults for future colonies to Standard (100% cost, 75% refund). Does not change locked costs of any active colony.</Tiangong_Settings.ResetTooltip>
+  <Tiangong_Settings.LockedPanelHeader>Active colony</Tiangong_Settings.LockedPanelHeader>
+  <Tiangong_Settings.ResetTooltip>Resets future-colony defaults to Standard (100% cost, 75% refund). Locked saves are unaffected.</Tiangong_Settings.ResetTooltip>
 </LanguageData>

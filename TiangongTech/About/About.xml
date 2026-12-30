@@ -3,18 +3,13 @@
   <name>Tiangong Tech</name>
   <author>muo</author>
   <packageId>muo.tiangong.tech</packageId>
-  <modVersion>1.4.0</modVersion>
+  <modVersion>1.5.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>Tiangong Tech is a blueprint archive received by the rimworlds from a long-silent orbital research consortium. Its keepers are gone, yet narrowband signals still repeat on the old frequencies, waiting for someone to turn lost blueprints into reality.
+  <description>A modular technology archive from a long-silent orbital research consortium, built around a pure closed-loop alloy economy: structures and advanced materials are forged by your colony from value-zero, untradeable Tiangong alloys, never bought from traders or looted.
 
-Pure closed-loop manufacturing: all Tiangong buildings are built solely from Tiangong Alloy, which is untradeable, cannot be packed or sold, and never appears in trader stock, quest rewards, or ancient shrine loot. Every unit must be smelted and built by your own colony.
-- Starting package: Tiangong Alloy Smelting research is pre-completed and one finished Tiangong Alloy Furnace is placed near your starting base (self-powered arc core, 0 W draw). Additional furnaces cost 10 Tiangong Alloy (Standard).
-- Market-value smelting: each batch yields 2 Tiangong Alloy and consumes about 2 Plasteel, 10 Steel, 3 Uranium, 18 Silver, 2 Gold, or 4 Jade by market value (mixed minerals supported), independent of the vanilla electric smelter.
-- Tiangong Power Supply: Standard cost 30 Tiangong Alloy, 1x1 footprint, steady 4,000 W output with no fuel or storage, non-flammable, Beauty +50, briefly stunned by EMP like vanilla generators. Unlocked by research Tiangong Power Supply (prerequisites: Electricity and Tiangong Alloy Smelting, 1,600 research points; any research bench).
-- Tiangong Superconducting Ring: Standard cost 30 Tiangong Alloy, 2x2 footprint, 2,000 Wd capacity at 95% charge efficiency, no per-unit charge/discharge rate cap, and a custom inner-ring charge animation whose arc fills clockwise with stored charge. Non-flammable, no rain short-circuit, no explosion logic; briefly stunned by EMP without losing stored charge. Unlocked by research (prerequisite: Tiangong Power Supply, 1,100 research points, any research bench).
-- Tiangong Archive Terminal: Standard cost 40 Tiangong Alloy, placed near a Hi-tech research bench for +0.15 research speed (stacks with Multi-analyzers, one per bench), draws 500 W. Unlocked by research Tiangong Archive Terminal.
+Blueprints unlock gradually on a dedicated Tiangong research tab, and material costs scale under per-colony difficulty presets. No Harmony, no external mod or DLC dependencies.
 
-Universal difficulty settings: four presets scale alloy cost and deconstruction refund across all Tiangong buildings - Easy 50%, Standard 100%, and Hardcore 200% alloy cost across all four buildings with a fixed 75% deconstruction refund on presets, plus Custom sliders from 10-500% material cost and 0-100% refund, locked per colony. Includes a lightweight C# assembly and one vanilla Hi-tech research bench facility patch; no Harmony, no external mod or DLC dependencies. Supports RimWorld 1.7. Package ID: muo.tiangong.tech.</description>
+Supports RimWorld 1.7. Package ID: muo.tiangong.tech.</description>
 </ModMetaData>

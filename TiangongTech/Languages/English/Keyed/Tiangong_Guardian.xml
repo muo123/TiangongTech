@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Tiangong_Guardian.GizmoModeAuto>Auto protect</Tiangong_Guardian.GizmoModeAuto>
+  <Tiangong_Guardian.GizmoModeAutoDesc>Cuts branch power when main-grid battery charge falls below the selected threshold, and restores it once charge returns to that level (at least 1 hour between auto switches). Click for Manual power.</Tiangong_Guardian.GizmoModeAutoDesc>
+  <Tiangong_Guardian.GizmoModeForcedOn>Manual power</Tiangong_Guardian.GizmoModeForcedOn>
+  <Tiangong_Guardian.GizmoModeForcedOnDesc>Manual power: keeps supplying the downstream branch regardless of battery charge. Click for Manual off.</Tiangong_Guardian.GizmoModeForcedOnDesc>
+  <Tiangong_Guardian.GizmoModeForcedOff>Manual off</Tiangong_Guardian.GizmoModeForcedOff>
+  <Tiangong_Guardian.GizmoModeForcedOffDesc>Manual off: cuts downstream power regardless of battery charge, handy for maintenance or saving power. Click to return to Auto protect.</Tiangong_Guardian.GizmoModeForcedOffDesc>
+  <Tiangong_Guardian.ThresholdTitle>Protection: {0}</Tiangong_Guardian.ThresholdTitle>
+  <Tiangong_Guardian.ThresholdBarLabel>Cutoff {0}%</Tiangong_Guardian.ThresholdBarLabel>
+  <Tiangong_Guardian.ThresholdLow>Low</Tiangong_Guardian.ThresholdLow>
+  <Tiangong_Guardian.ThresholdMedium>Medium</Tiangong_Guardian.ThresholdMedium>
+  <Tiangong_Guardian.ThresholdHigh>High</Tiangong_Guardian.ThresholdHigh>
+  <Tiangong_Guardian.GizmoThresholdDesc>Current tier: {0}. Branch power cuts below {1}% battery and restores at or above {1}%.
+
+Bar fill shows live main-grid battery charge; the white marker is the single cutoff line on a true 0-100% scale. Click or drag to switch tiers:
+- Low (20%): cuts only when batteries are nearly empty, keeping branch running as long as possible.
+- Medium (30%): balanced everyday protection.
+- High (45%): cuts earlier to protect lights, refrigeration and research on the main grid.
+At least 1 hour between automatic switches; changing tiers applies immediately.</Tiangong_Guardian.GizmoThresholdDesc>
+  <Tiangong_Guardian.InspectAutoClosed>Auto protect: powering branch</Tiangong_Guardian.InspectAutoClosed>
+  <Tiangong_Guardian.InspectAutoOpen>Auto protect: branch off</Tiangong_Guardian.InspectAutoOpen>
+  <Tiangong_Guardian.InspectForcedOn>Manual mode: powering branch</Tiangong_Guardian.InspectForcedOn>
+  <Tiangong_Guardian.InspectForcedOff>Manual mode: branch off</Tiangong_Guardian.InspectForcedOff>
+  <Tiangong_Guardian.InspectChargeLine>Charge {0}% · Cutoff {1}%</Tiangong_Guardian.InspectChargeLine>
+</LanguageData>

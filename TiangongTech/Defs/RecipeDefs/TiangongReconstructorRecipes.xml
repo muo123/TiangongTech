@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    Tiangong Matter Reconstructor recipes: 6 bidirectional pairs (12 fixed recipes).
+    Each conversion is a fixed literal item count (no IngredientValueGetter), listed ONLY
+    on TiangongMatterReconstructor's <recipes> (never on vanilla ElectricSmelter via recipeUsers).
+    Every direction converts ~89-90% of input market value; round trips retain ~80-81% of value,
+    and the building draws 1,500 W continuously while powered plus pawn work per batch.
+  -->
+  <RecipeDef>
+    <defName>Reconstruct_PlasteelFromSteel</defName>
+    <label>reconstruct plasteel from steel</label>
+    <description>Rebind dense steel feedstock inside the induction chamber until its crystal lattice settles into plasteel.</description>
+    <jobString>Reconstructing plasteel from steel.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Steel</li></thingDefs></filter><count>100</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Steel</li></thingDefs></fixedIngredientFilter>
+    <products><Plasteel>19</Plasteel></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>10</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_UraniumFromSteel</defName>
+    <label>reconstruct uranium from steel</label>
+    <description>Drive steel feedstock through a heavy-field compression cycle to precipitate dense uranium metal.</description>
+    <jobString>Reconstructing uranium from steel.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Steel</li></thingDefs></filter><count>70</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Steel</li></thingDefs></fixedIngredientFilter>
+    <products><Uranium>20</Uranium></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>20</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_SteelFromPlasteel</defName>
+    <label>reconstruct steel from plasteel</label>
+    <description>Strip plasteel lattice bonds in the recomposition chamber and condense the freed mass into familiar steel.</description>
+    <jobString>Reconstructing steel from plasteel.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Plasteel</li></thingDefs></filter><count>20</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Plasteel</li></thingDefs></fixedIngredientFilter>
+    <products><Steel>85</Steel></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>30</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_UraniumFromPlasteel</defName>
+    <label>reconstruct uranium from plasteel</label>
+    <description>Seed a heavy-element cascade inside plasteel feedstock and harvest the uranium that condenses out of the lattice.</description>
+    <jobString>Reconstructing uranium from plasteel.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Plasteel</li></thingDefs></filter><count>20</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Plasteel</li></thingDefs></fixedIngredientFilter>
+    <products><Uranium>27</Uranium></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>40</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_JadeFromPlasteel</defName>
+    <label>reconstruct jade from plasteel</label>
+    <description>Re-order plasteel feedstock along slow silicate-like growth fronts to form deep-cut jade blocks.</description>
+    <jobString>Reconstructing jade from plasteel.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Plasteel</li></thingDefs></filter><count>20</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Plasteel</li></thingDefs></fixedIngredientFilter>
+    <products><Jade>32</Jade></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>50</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_SteelFromUranium</defName>
+    <label>reconstruct steel from uranium</label>
+    <description>Dissolve uranium ingots in a confined induction field and recrystallize their lattice into workable steel.</description>
+    <jobString>Reconstructing steel from uranium.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Uranium</li></thingDefs></filter><count>20</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Uranium</li></thingDefs></fixedIngredientFilter>
+    <products><Steel>57</Steel></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>60</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_PlasteelFromUranium</defName>
+    <label>reconstruct plasteel from uranium</label>
+    <description>Refine uranium through layered containment fields to draw out a clean plasteel lattice without ore smelting.</description>
+    <jobString>Reconstructing plasteel from uranium.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Uranium</li></thingDefs></filter><count>20</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Uranium</li></thingDefs></fixedIngredientFilter>
+    <products><Plasteel>12</Plasteel></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>70</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_GoldFromSilver</defName>
+    <label>reconstruct gold from silver</label>
+    <description>Compress silver lattices within the reconstructor's field coils until heavier golden crystals nucleate.</description>
+    <jobString>Reconstructing gold from silver.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Silver</li></thingDefs></filter><count>100</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Silver</li></thingDefs></fixedIngredientFilter>
+    <products><Gold>9</Gold></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>80</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_JadeFromSilver</defName>
+    <label>reconstruct jade from silver</label>
+    <description>Cool ionized silver vapor along the archival crystallization path to grow pale green jade stone.</description>
+    <jobString>Reconstructing jade from silver.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Silver</li></thingDefs></filter><count>100</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Silver</li></thingDefs></fixedIngredientFilter>
+    <products><Jade>18</Jade></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>90</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_SilverFromGold</defName>
+    <label>reconstruct silver from gold</label>
+    <description>Unbind the close-packed structure of gold inside the chamber and draw off bright threads of silver.</description>
+    <jobString>Reconstructing silver from gold.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Gold</li></thingDefs></filter><count>10</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Gold</li></thingDefs></fixedIngredientFilter>
+    <products><Silver>90</Silver></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>100</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_PlasteelFromJade</defName>
+    <label>reconstruct plasteel from jade</label>
+    <description>Grind jade down to its elemental resonance in the chamber and reforge it into resilient plasteel.</description>
+    <jobString>Reconstructing plasteel from jade.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>20</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Jade</li></thingDefs></fixedIngredientFilter>
+    <products><Plasteel>10</Plasteel></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>110</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Reconstruct_SilverFromJade</defName>
+    <label>reconstruct silver from jade</label>
+    <description>Break jade's mineral weave in the recomposition field and refine its metallic fraction into silver.</description>
+    <jobString>Reconstructing silver from jade.</jobString>
+    <workSpeedStat>SmeltingSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>1000</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>20</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Jade</li></thingDefs></fixedIngredientFilter>
+    <products><Silver>90</Silver></products>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongMatterReconstructorTech</researchPrerequisite>
+    <displayPriority>120</displayPriority>
+  </RecipeDef>
+</Defs>

@@ -2,11 +2,13 @@
 """Draw all Tiangong Tech sprites, ModIcon, and the series preview card.
 
 Generates:
-- Textures/Things/Building/TiangongPowerSupply/TiangongPowerSupply.png (128x128)
+- Textures/Things/Building/TiangongPowerSupply/TiangongPowerSupply.png (256x256, 2x2 footprint)
 - Textures/Things/Item/Resource/TiangongAlloy/TiangongAlloy.png (128x128)
 - Textures/Things/Building/Research/TiangongArchiveTerminal/TiangongArchiveTerminal.png (256x256)
 - Textures/Things/Building/Production/TiangongAlloyFurnace/TiangongAlloyFurnace.png (256x256)
 - Textures/Things/Building/TiangongSuperconductingRing/TiangongSuperconductingRing.png (256x256)
+- Textures/Things/Item/Resource/TiangongSuperconductingAlloy/TiangongSuperconductingAlloy.png (128x128)
+- Textures/Things/Building/Production/TiangongMatterReconstructor/TiangongMatterReconstructor.png (256x256)
 - About/Preview.png (1234x500 deep-space brand banner with five module cards) and About/ModIcon.png (256x256 orbital 「天宫」 emblem)
 
 All artwork is original procedural drawing at 4x (or 2x for the terminal),
@@ -107,40 +109,116 @@ def cycle_power_glyph(size: int) -> Image.Image:
 
 
 def draw_icon() -> Image.Image:
+    """Tiangong Power Supply: 2x2 top-down superconducting arc-core generator (256x256, stator coils + plasma core)."""
+    global SUPERSAMPLE, N
+    saved_s, saved_n = SUPERSAMPLE, N
+    SUPERSAMPLE, N = saved_s * 2, saved_n * 2
+    try:
+        return _draw_power_supply_2x2()
+    finally:
+        SUPERSAMPLE, N = saved_s, saved_n
+
+
+def _draw_power_supply_2x2() -> Image.Image:
+    s = SUPERSAMPLE
     canvas = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+
+    # Soft plasma corona glow, strictly masked to radius 50 (keeps >=14px transparent margin on every side).
+    glow = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse(box(24, 24, 104, 104), fill=(48, 206, 248, 90))
+    glow = glow.filter(ImageFilter.GaussianBlur(7 * s))
+    mask = Image.new("L", (N, N), 0)
+    ImageDraw.Draw(mask).ellipse(box(14, 14, 114, 114), fill=255)
+    clipped_alpha = Image.fromarray(
+        (np.asarray(glow.getchannel("A"), dtype=np.uint16) * np.asarray(mask, dtype=np.uint16) // 255).astype(np.uint8),
+        mode="L",
+    )
+    glow.putalpha(clipped_alpha)
+    canvas = Image.alpha_composite(canvas, glow)
     draw = ImageDraw.Draw(canvas)
 
-    # Chamfered-square battery with an even thicker two-layer shell:
-    # 8px deep-navy outer outline followed by a 7px teal casing.
-    polygon(
-        draw,
-        [(17, 43), (31, 25), (97, 25), (111, 43), (111, 85), (97, 103), (31, 103), (17, 85)],
-        OUTLINE,
-    )
-    polygon(
-        draw,
-        [(25, 44), (37.5, 33), (90.5, 33), (103, 44), (103, 84), (90.5, 95), (37.5, 95), (25, 84)],
-        SHELL,
-    )
+    # Four diagonal shock-absorbing floor anchor plates for the heavy 2x2 machine base.
+    import math as _m
+    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        cx0, cy0 = 64.0 + sx * 37.0, 64.0 + sy * 37.0
+        # Strut from housing toward diagonal foot
+        draw.line(
+            [(int(round((64.0 + sx * 26.0) * s)), int(round((64.0 + sy * 26.0) * s))),
+             (int(round((64.0 + sx * 39.0) * s)), int(round((64.0 + sy * 39.0) * s)))],
+            fill=(28, 48, 68, 255), width=int(round(8.0 * s)),
+        )
+        # Chamfered square foot pad centered at cx0, cy0 (half-extent 7.2 -> stays >= 18 logical margin)
+        hw, ch = 7.2, 2.2
+        pad = [
+            (cx0 - hw + ch, cy0 - hw), (cx0 + hw - ch, cy0 - hw),
+            (cx0 + hw, cy0 - hw + ch), (cx0 + hw, cy0 + hw - ch),
+            (cx0 + hw - ch, cy0 + hw), (cx0 - hw + ch, cy0 + hw),
+            (cx0 - hw, cy0 + hw - ch), (cx0 - hw, cy0 - hw + ch),
+        ]
+        polygon(draw, pad, (28, 48, 68, 255))
+        draw.line([(int(round(x * s)), int(round(y * s))) for x, y in pad + [pad[0]]], fill=(104, 162, 192, 255), width=int(round(1.5 * s)), joint="curve")
+        draw.ellipse(box(cx0 - 2.2, cy0 - 2.2, cx0 + 2.2, cy0 + 2.2), fill=(96, 228, 250, 255))
 
-    # One enlarged subtly graded blue panel, separated from the shell by a
-    # single restrained cyan rim. No dark recess or extra frame.
-    panel_bounds = (32, 40, 96, 88)
-    panel = gradient_rr(panel_bounds, 8.5, CORE_BLUE_LIGHT, CORE_BLUE_DEEP)
-    canvas = Image.alpha_composite(canvas, panel)
+    # Four radial heat-sink / busbar fins (cardinal directions) with cyan energy tips.
+    fin_fill = (36, 62, 84, 255)
+    fin_edge = (104, 160, 190, 255)
+    for pts in (
+        [(54, 15), (74, 15), (72, 36), (56, 36)],   # top fin
+        [(54, 113), (74, 113), (72, 92), (56, 92)], # bottom fin
+        [(15, 54), (15, 74), (36, 72), (36, 56)],   # left fin
+        [(113, 54), (113, 74), (92, 72), (92, 56)], # right fin
+    ):
+        polygon(draw, pts, OUTLINE)
+        inner = [(x * 0.94 + 64 * 0.06, y * 0.94 + 64 * 0.06) for x, y in pts]
+        polygon(draw, inner, fin_fill)
+    # Cyan busbar tip strips on the 4 fins
+    for bx1, by1, bx2, by2 in ((58, 17, 70, 21), (58, 107, 70, 111), (17, 58, 21, 70), (107, 58, 111, 70)):
+        draw.rectangle(box(bx1, by1, bx2, by2), fill=(96, 230, 250, 255))
+
+    # Octagonal heavy alloy stator housing.
+    cx = cy = 64.0
+    import math
+    outer_pts = []
+    for i in range(8):
+        a = math.radians(22.5 + i * 45)
+        outer_pts.append((cx + 46 * math.cos(a), cy + 46 * math.sin(a)))
+    polygon(draw, outer_pts, (24, 36, 52, 255))
+    # Stroke outline around outer octagon
+    draw.line([(int(round(x * s)), int(round(y * s))) for x, y in outer_pts + [outer_pts[0]]], fill=(110, 158, 188, 255), width=int(round(2.2 * s)), joint="curve")
+
+    # Dark recess ring for the stator coils.
+    draw.ellipse(box(24, 24, 104, 104), fill=(16, 26, 40, 255), outline=(72, 112, 140, 255), width=int(round(1.5 * s)))
+
+    # 8 copper-cyan stator coil segments arranged around the plasma core.
+    for i in range(8):
+        a = math.radians(i * 45)
+        ca, sa = math.cos(a), math.sin(a)
+        px, py = cx + 33.5 * ca, cy + 33.5 * sa
+        # Oriented coil block via 4 rotated corners (radial depth 15, tangential width 14)
+        ux, uy = ca, sa
+        vx, vy = -sa, ca
+        corners = []
+        for dr, dt in ((-7.5, -7.0), (7.5, -7.0), (7.5, 7.0), (-7.5, 7.0)):
+            corners.append((px + dr * ux + dt * vx, py + dr * uy + dt * vy))
+        polygon(draw, corners, (36, 108, 144, 255))
+        draw.line([(int(round(x * s)), int(round(y * s))) for x, y in corners + [corners[0]]], fill=(110, 214, 240, 255), width=int(round(1.2 * s)), joint="curve")
+        # Inner bright copper/cyan coil bar facing the core
+        bx1, by1 = px - 4.0 * ux - 5.0 * vx, py - 4.0 * uy - 5.0 * vy
+        bx2, by2 = px - 4.0 * ux + 5.0 * vx, py - 4.0 * uy + 5.0 * vy
+        draw.line([(int(round(bx1 * s)), int(round(by1 * s))), (int(round(bx2 * s)), int(round(by2 * s)))], fill=(170, 246, 255, 255), width=int(round(2.5 * s)))
+
+    # Inner containment rim and bright plasma core.
+    draw.ellipse(box(41, 41, 87, 87), fill=(20, 86, 128, 255), outline=(150, 238, 255, 255), width=int(round(2 * s)))
+    core = gradient_rr((44.5, 44.5, 83.5, 83.5), 19.5, (128, 238, 255, 255), (36, 168, 230, 255))
+    canvas = Image.alpha_composite(canvas, core)
     draw = ImageDraw.Draw(canvas)
-    rr(draw, panel_bounds, 8.5, outline=CORE_RIM, width=0.95)
+    # White-hot central star spark
+    draw.ellipse(box(54, 54, 74, 74), fill=(236, 254, 255, 255))
+    draw.line([(int(64 * s), int(50 * s)), (int(64 * s), int(78 * s))], fill=(248, 255, 255, 255), width=int(round(2.2 * s)))
+    draw.line([(int(50 * s), int(64 * s)), (int(78 * s), int(64 * s))], fill=(248, 255, 255, 255), width=int(round(2.2 * s)))
 
-    # Supplied cycle-power mark: three circular arrows around a lightning bolt,
-    # recoloured to a bright electric cyan that reads as energy, not a white
-    # medical emblem.
-    glyph_size = 38
-    glyph = cycle_power_glyph(glyph_size * SUPERSAMPLE)
-    glyph_left = int(round((64.0 - glyph_size / 2.0) * SUPERSAMPLE))
-    glyph_top = int(round((64.0 - glyph_size / 2.0) * SUPERSAMPLE))
-    canvas.alpha_composite(glyph, (glyph_left, glyph_top))
-
-    return canvas.resize((ICON_SIZE, ICON_SIZE), Image.Resampling.LANCZOS)
+    return canvas.resize((256, 256), Image.Resampling.LANCZOS)
 
 
 def load_font(path: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -201,14 +279,14 @@ def make_preview(icon: Image.Image) -> Image.Image:
     body = (36, 72, 95)
 
     draw_tracked(draw, (left, 51), "RIMWORLD 1.7 MOD  /  ONE-TILE POWER", kicker_font, royal, 2.1)
-    draw.text((left - 3, 79), "天宫聚能电源", font=title_font, fill=ink)
+    draw.text((left - 3, 79), "天宫聚能核心", font=title_font, fill=ink)
     draw_tracked(draw, (left + 2, 176), "TIANGONG AETHER CELL BATTERY", subtitle_font, sky, 2.5)
     draw.line([(left, 225), (1187, 225)], fill=(141, 188, 210), width=2)
     draw.line([(left, 225), (left + 94, 225)], fill=(22, 151, 205), width=4)
 
     draw.text((left - 2, 249), "1 × 1", font=number_font, fill=royal)
     draw.text((left + 2, 322), "占地一格", font=label_font, fill=body)
-    draw.text((left + 236, 249), "4,000 W", font=number_font, fill=ink)
+    draw.text((left + 236, 249), "5,000 W", font=number_font, fill=ink)
     draw.text((left + 240, 322), "持续输出 · 无需燃料", font=label_font, fill=body)
 
     chips = ["精致美观", "不可燃", "无需燃料", "合金建造"]
@@ -545,13 +623,20 @@ def make_workshop_modules_overview(
     terminal: Image.Image,
     furnace: Image.Image,
     ring: Image.Image,
+    sc_alloy: Image.Image | None = None,
+    reconstructor: Image.Image | None = None,
+    printer: Image.Image | None = None,
+    listener: Image.Image | None = None,
 ) -> Image.Image:
     """Standalone item showcase banner for optional Steam Workshop screenshot/gallery upload.
 
     Stored outside mod runtime dirs (repo docs/workshop/). All card text is centered
-    below the icon in a single clean 5-column landscape layout with width checks.
+    below the icon in a clean 7-column landscape layout with width checks.
     """
-    width, height = 1600, 560
+    card_w, card_top, card_bottom = 256, 142, 498
+    gap = 20
+    n_cards_est = 7 + (1 if printer is not None else 0) + (1 if listener is not None else 0)
+    width, height = int(2 * 40 + n_cards_est * card_w + (n_cards_est - 1) * gap + 40), 560
     img = _make_space_background(width, height, seed=31415)
     _draw_ice_giant(img, 1480, 30, 210, ring_angle=-16.0, ring_alpha=110)
     halo = Image.new("RGBA", (width, height), (0, 0, 0, 0))
@@ -562,26 +647,33 @@ def make_workshop_modules_overview(
     kicker_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 14)
     title_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 44)
     sub_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 17)
-    label_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 22)
+    label_font = load_font(r"C:\Windows\Fonts\msyhbd.ttc", 21)
     body_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 14)
     tag_font = load_font(r"C:\Windows\Fonts\bahnschrift.ttf", 12)
     footer_font = load_font(r"C:\Windows\Fonts\msyh.ttc", 14)
 
     r_k = _draw_tracked_centered(draw, width / 2, 22, "TIANGONG TECH  /  MODULE OVERVIEW", kicker_font, (*BRAND_GOLD, 255), 2.8)
     r_t = _draw_centered_ink(draw, width / 2, 46, "天宫科技 · 模块图鉴", title_font, (*BRAND_ICE, 255))
-    r_s = _draw_centered_ink(draw, width / 2, 106, "纯闭环制造 · 所有天宫设备只消耗「天宫合金」· 四档难度按殖民地锁定", sub_font, (174, 216, 236, 255))
+    r_s = _draw_centered_ink(draw, width / 2, 106, "纯闭环制造 · 天宫设备只消耗天宫合金与超导合金 · 四档难度按殖民地锁定", sub_font, (174, 216, 236, 255))
     assert r_k[3] < r_t[1] - 4 and r_t[3] < r_s[1] - 4, f"Header overlap: {r_k}, {r_t}, {r_s}"
 
     cards = [
-        (furnace, "天宫合金熔炉", ["2×2 · 0 W 自供电", "开局附赠一台", "10 合金扩建 · 6 矿物熔炼"], "ALLOY FURNACE"),
-        (alloy, "天宫合金", ["价值 0 · 闭环唯一建材", "按矿物价值自动配比", "6 种矿物可熔炼"], "TIANGONG ALLOY"),
-        (battery, "天宫聚能电源", ["1×1 · 4,000 W 发电", "不可燃 · 美观 +50", "30 合金 · 1,600 研究点"], "POWER SUPPLY"),
+        (furnace, "天宫合金熔炉", ["2×2 · 0 W 自供电", "开局附赠一台", "10 合金扩建 · 可炼二级合金"], "ALLOY FURNACE"),
+        (alloy, "天宫合金", ["价值 0 · 闭环基础建材", "按矿物价值自动配比", "6 种矿物可熔炼"], "TIANGONG ALLOY"),
+        (battery, "天宫聚能核心", ["2×2 · 5,000 W 发电", "不可燃 · 美观 +50", "30 合金 · 1,600 研究点"], "POWER CORE"),
         (ring, "天宫超导储能环", ["2×2 · 2,000 Wd 储能", "效率 95% · 不短路不爆炸", "30 合金 · 1,100 研究点"], "SUPERCONDUCTING"),
         (terminal, "天宫档案终端", ["2×2 · 研究设施", "高级研究台 +0.15 速度", "40 合金 · 2,400 研究点"], "ARCHIVE TERMINAL"),
     ]
-    card_w, card_top, card_bottom = 284, 142, 498
-    gap = 24
-    total_w = 5 * card_w + 4 * gap
+    if sc_alloy is not None:
+        cards.append((sc_alloy, "天宫超导合金", ["二级闭环材料 · 价值 0", "5 合金 + 矿物价值 30", "每批产出 2 超导合金"], "SUPERCONDUCTING ALLOY"))
+    if reconstructor is not None:
+        cards.append((reconstructor, "天宫物质重构台", ["2×2 · 1,500 W 持续耗电", "6 种矿物双向互转", "40 合金 + 10 超导合金"], "MATTER RECONSTRUCTOR"))
+    if printer is not None:
+        cards.append((printer, "天宫组件打印台", ["5×2 · 与原版装配台同宽", "2,000 W 持续耗电", "30 合金 + 15 超导合金"], "COMPONENT PRINTER"))
+    if listener is not None:
+        cards.append((listener, "深空信号监听站", ["1×1 · 1,000 W 持续耗电", "解码轨道档案片段", "20 合金 + 6 超导合金"], "SIGNAL LISTENER"))
+    n_cards = len(cards)
+    total_w = n_cards * card_w + (n_cards - 1) * gap
     margin_x = (width - total_w) / 2.0
 
     for i, (sprite, title, lines, tag) in enumerate(cards):
@@ -807,15 +899,237 @@ def draw_superconducting_ring_icon() -> Image.Image:
     return canvas.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def draw_superconducting_alloy_icon() -> Image.Image:
+    """Miniature superconducting torus coil with four clamps and a levitating plasma core.
+
+    Intentionally NOT an ingot silhouette: TiangongAlloy is two stacked angular blocks,
+    while this item is a circular cryogenic coil ring with a bright cyan core so players
+    can tell the two tiers apart at a glance in stockpiles and bills.
+    """
+    design_size = 256
+    s = 2  # 512x512 supersample -> 128x128
+    canvas = Image.new("RGBA", (design_size * s, design_size * s), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+    cx = cy = 128 * s
+
+    def circle(radius: float, fill=None, outline=None, width: float = 1.0) -> None:
+        r = radius * s
+        draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=fill, outline=outline, width=int(round(width * s)) if outline else 0)
+
+    # Round metallic outer shell and dark bevel (distinct round silhouette).
+    circle(108, fill=(5, 20, 36, 255))
+    circle(102, fill=(40, 84, 122, 255))
+    circle(95, fill=(122, 176, 210, 255))
+    circle(89, fill=(22, 54, 86, 255))
+
+    # Glowing superconducting torus winding channel.
+    circle(76, outline=(56, 222, 255, 255), width=11)
+    circle(76, outline=(150, 244, 255, 255), width=4)
+    circle(64, fill=(7, 22, 38, 255))
+
+    # Four silver-blue radial clamp blocks at the diagonals bridging bezel to coil.
+    import math
+    for deg in (45, 135, 225, 315):
+        a = math.radians(deg)
+        px, py = 128 + math.cos(a) * 91, 128 + math.sin(a) * 91
+        half = 12.0
+        draw.rounded_rectangle(
+            ((px - half) * s, (py - half) * s, (px + half) * s, (py + half) * s),
+            radius=int(4 * s),
+            fill=(18, 48, 78, 255),
+            outline=(172, 226, 248, 255),
+            width=int(2 * s),
+        )
+        ir = 4.5 * s
+        draw.ellipse((px * s - ir, py * s - ir, px * s + ir, py * s + ir), fill=(92, 236, 255, 255))
+
+    # Thin orbital confinement ring and bright levitating core in the center.
+    circle(45, outline=(76, 198, 236, 255), width=2.5)
+    circle(32, fill=(28, 158, 226, 255))
+    circle(21, fill=(118, 240, 255, 255))
+    circle(10, fill=(242, 254, 255, 255))
+
+    canvas = canvas.resize((ICON_SIZE, ICON_SIZE), Image.Resampling.LANCZOS)
+    return canvas
+
+
+def draw_matter_reconstructor_icon() -> Image.Image:
+    """2x2 recomposition chamber: octagonal frame, rotating flux rings and tri-cycle glyph."""
+    size = 256
+    s = 2
+    canvas = Image.new("RGBA", (size * s, size * s), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    def sp_pts(pts: list[tuple[float, float]]) -> list[tuple[int, int]]:
+        return [(int(round(x * s)), int(round(y * s))) for x, y in pts]
+
+    outline_pts = [(24, 70), (70, 24), (186, 24), (232, 70), (232, 186), (186, 232), (70, 232), (24, 186)]
+    draw.polygon(sp_pts(outline_pts), fill=OUTLINE)
+    shell_pts = [(33, 73), (73, 33), (183, 33), (223, 73), (223, 183), (183, 223), (73, 223), (33, 183)]
+    draw.polygon(sp_pts(shell_pts), fill=SHELL)
+    deck_pts = [(44, 78), (78, 44), (178, 44), (212, 78), (212, 178), (178, 212), (78, 212), (44, 178)]
+    draw.polygon(sp_pts(deck_pts), fill=(13, 40, 64, 255))
+    draw.line(sp_pts(deck_pts + [deck_pts[0]]), fill=(84, 172, 206, 255), width=3)
+
+    cx = cy = 128 * s
+
+    def ring(radius: float, fill=None, outline=None, width: float = 1.0) -> None:
+        r = radius * s
+        draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=fill, outline=outline, width=int(round(width * s)) if outline else 0)
+
+    ring(86, fill=(24, 76, 108, 255))
+    ring(78, outline=(112, 204, 232, 255), width=3)
+    ring(62, fill=(8, 28, 46, 255))
+
+    # Segmented induction coils on outer ring.
+    for deg in (0, 60, 120, 180, 240, 300):
+        import math
+        a = math.radians(deg)
+        px, py = 128 + math.cos(a) * 74, 128 + math.sin(a) * 74
+        half = 9.0
+        draw.rounded_rectangle(
+            ((px - half) * s, (py - half) * s, (px + half) * s, (py + half) * s),
+            radius=int(3 * s),
+            fill=(22, 62, 90, 255),
+            outline=CORE_RIM,
+            width=int(2 * s),
+        )
+
+    # Tri-cycle conversion arrows around central core (three curved arrows).
+    import math
+    for base_deg in (-90, 30, 150):
+        bbox = ((128 - 46) * s, (128 - 46) * s, (128 + 46) * s, (128 + 46) * s)
+        draw.arc(bbox, start=base_deg + 8, end=base_deg + 82, fill=(104, 232, 255, 255), width=int(7 * s))
+        tip_angle = math.radians(base_deg + 82)
+        tx, ty = 128 + math.cos(tip_angle) * 46, 128 + math.sin(tip_angle) * 46
+        a1, a2 = math.radians(base_deg + 58), math.radians(base_deg + 96)
+        p1 = (128 + math.cos(a1) * 32, 128 + math.sin(a1) * 32)
+        p2 = (128 + math.cos(a2) * 56, 128 + math.sin(a2) * 56)
+        draw.polygon(sp_pts([(tx, ty), p1, p2]), fill=(168, 248, 255, 255))
+
+    ring(20, fill=CORE_BLUE_LIGHT)
+    ring(11, fill=CORE_RIM)
+    ring(5, fill=(238, 254, 255, 255))
+
+    return canvas.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def draw_component_printer_icon() -> Image.Image:
+    """5:2 wide gantry component printer matching FabricationBench footprint (640x256 RGBA)."""
+    w, h = 640, 256
+    s = 2
+    canvas = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    def pts(coords):
+        return [(int(round(x * s)), int(round(y * s))) for x, y in coords]
+
+    def rr2(b, radius, fill=None, outline=None, width=1.0):
+        draw.rounded_rectangle(tuple(int(round(v * s)) for v in b), radius=int(round(radius * s)), fill=fill, outline=outline, width=int(round(width * s)) if outline else 0)
+
+    # Chamfered elongated navy frame and teal shell.
+    draw.polygon(pts([(18, 62), (52, 24), (588, 24), (622, 62), (622, 194), (588, 232), (52, 232), (18, 194)]), fill=OUTLINE)
+    draw.polygon(pts([(28, 66), (58, 34), (582, 34), (612, 66), (612, 190), (582, 222), (58, 222), (28, 190)]), fill=SHELL)
+    draw.polygon(pts([(40, 72), (64, 46), (576, 46), (600, 72), (600, 184), (576, 210), (64, 210), (40, 184)]), fill=(14, 42, 68, 255))
+    draw.line(pts([(40, 72), (64, 46), (576, 46), (600, 72), (600, 184), (576, 210), (64, 210), (40, 184), (40, 72)]), fill=(90, 180, 212, 255), width=int(2 * s))
+
+    # Three horizontal precision rails across the 5x2 deck.
+    for y in (72, 128, 184):
+        rr2((56, y - 5, 584, y + 5), 3, fill=(40, 104, 140, 255), outline=(108, 198, 226, 255), width=1.2)
+
+    # Four vertical gantry crossbeams.
+    for x in (112, 252, 388, 528):
+        rr2((x - 12, 56, x + 12, 200), 4, fill=(24, 66, 98, 255), outline=(150, 226, 246, 255), width=1.8)
+        rr2((x - 4, 66, x + 4, 190), 2, fill=CORE_BLUE_LIGHT)
+
+    # Central glowing print-head bar and three mould bays along the front rail.
+    rr2((134, 112, 506, 144), 8, fill=(10, 32, 52, 255), outline=CORE_RIM, width=2)
+    rr2((142, 120, 498, 136), 5, fill=CORE_BLUE_LIGHT)
+    rr2((248, 115, 392, 141), 5, fill=(140, 236, 255, 255))
+
+    for cx in (82, 180, 460, 558):
+        rr2((cx - 18, 154, cx + 18, 178), 4, fill=(20, 58, 86, 255), outline=CORE_RIM, width=1.4)
+        rr2((cx - 9, 161, cx + 9, 171), 2, fill=(96, 234, 255, 255))
+
+    return canvas.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def draw_signal_listener_icon() -> Image.Image:
+    """1x1 narrowband listening dish with broadcast arcs (128x128 RGBA)."""
+    s = 4
+    canvas = Image.new("RGBA", (128 * s, 128 * s), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    def pts(coords):
+        return [(int(round(x * s)), int(round(y * s))) for x, y in coords]
+
+    # Compact chamfered plinth in shared navy/teal shell.
+    draw.polygon(pts([(30, 86), (40, 76), (88, 76), (98, 86), (98, 104), (88, 114), (40, 114), (30, 104)]), fill=OUTLINE)
+    draw.polygon(pts([(36, 88), (44, 81), (84, 81), (92, 88), (92, 102), (84, 109), (44, 109), (36, 102)]), fill=SHELL)
+    draw.rounded_rectangle((54 * s, 100 * s, 74 * s, 105 * s), radius=2 * s, fill=CORE_BLUE_LIGHT)
+
+    # Support mast and angled strut.
+    draw.polygon(pts([(58, 82), (61, 52), (67, 52), (70, 82)]), fill=(54, 120, 156, 255), outline=OUTLINE)
+    draw.line(pts([(62, 76), (78, 54)]), fill=(120, 200, 228, 255), width=3 * s)
+
+    # Parabolic dish bowl tilted toward the upper-right sky.
+    bowl = [(26, 50), (28, 34), (42, 20), (68, 14), (84, 16), (76, 34), (60, 50), (42, 58)]
+    draw.polygon(pts(bowl), fill=OUTLINE)
+    inner = [(31, 49), (33, 35), (45, 25), (67, 20), (77, 21), (70, 33), (57, 46), (42, 53)]
+    draw.polygon(pts(inner), fill=(88, 166, 202, 255))
+    inner2 = [(36, 47), (39, 36), (49, 28), (66, 24), (71, 25), (64, 35), (53, 45), (43, 50)]
+    draw.polygon(pts(inner2), fill=(170, 230, 248, 255))
+
+    # Feed horn node and three concentric narrowband signal arcs.
+    draw.line(pts([(56, 40), (68, 30)]), fill=CORE_RIM, width=int(2.5 * s))
+    fx, fy = int(68 * s), int(30 * s)
+    draw.ellipse((fx - 4 * s, fy - 4 * s, fx + 4 * s, fy + 4 * s), fill=(210, 252, 255, 255))
+    for r in (11, 18, 25):
+        box = ((68 - r) * s, (30 - r) * s, (68 + r) * s, (30 + r) * s)
+        draw.arc(box, start=-80, end=-10, fill=(104, 236, 255, 255), width=int(2.4 * s))
+
+    return canvas.resize((128, 128), Image.Resampling.LANCZOS)
+
+
+def draw_power_guardian_icon() -> Image.Image:
+    """128x128 shield-emblem grid protection node for TiangongPowerGuardian."""
+    s = 4
+    canvas = Image.new("RGBA", (128 * s, 128 * s), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    # Alloy octagon/chamfered housing
+    pts = [(38*s, 14*s), (90*s, 14*s), (114*s, 38*s), (114*s, 90*s), (90*s, 114*s), (38*s, 114*s), (14*s, 90*s), (14*s, 38*s)]
+    draw.polygon(pts, fill=(28, 40, 54, 255), outline=(104, 140, 164, 255), width=3 * s)
+    draw.ellipse((24 * s, 24 * s, 104 * s, 104 * s), fill=(18, 30, 42, 255), outline=(66, 200, 232, 255), width=int(2.5 * s))
+
+    # Protective shield silhouette
+    shield = [(64*s, 32*s), (92*s, 42*s), (88*s, 74*s), (64*s, 94*s), (40*s, 74*s), (36*s, 42*s)]
+    draw.polygon(shield, fill=(34, 96, 124, 255), outline=(152, 240, 255, 255), width=int(2.5 * s))
+    # Lightning bolt inside shield
+    bolt = [(68*s, 42*s), (54*s, 64*s), (64*s, 64*s), (59*s, 82*s), (76*s, 58*s), (66*s, 58*s)]
+    draw.polygon(bolt, fill=(224, 252, 255, 255))
+
+    # Four terminal nodes on cardinal points
+    for cx, cy in ((64, 18), (64, 110), (18, 64), (110, 64)):
+        draw.ellipse(((cx - 5) * s, (cy - 5) * s, (cx + 5) * s, (cy + 5) * s), fill=(96, 228, 250, 255), outline=(20, 40, 56, 255), width=int(1.5 * s))
+
+    return canvas.resize((128, 128), Image.Resampling.LANCZOS)
+
+
 def main() -> None:
     texture_path = ROOT / "Textures" / "Things" / "Building" / "TiangongPowerSupply" / "TiangongPowerSupply.png"
     alloy_path = ROOT / "Textures" / "Things" / "Item" / "Resource" / "TiangongAlloy" / "TiangongAlloy.png"
     terminal_path = ROOT / "Textures" / "Things" / "Building" / "Research" / "TiangongArchiveTerminal" / "TiangongArchiveTerminal.png"
     furnace_path = ROOT / "Textures" / "Things" / "Building" / "Production" / "TiangongAlloyFurnace" / "TiangongAlloyFurnace.png"
     ring_path = ROOT / "Textures" / "Things" / "Building" / "TiangongSuperconductingRing" / "TiangongSuperconductingRing.png"
+    sc_alloy_path = ROOT / "Textures" / "Things" / "Item" / "Resource" / "TiangongSuperconductingAlloy" / "TiangongSuperconductingAlloy.png"
+    reconstructor_path = ROOT / "Textures" / "Things" / "Building" / "Production" / "TiangongMatterReconstructor" / "TiangongMatterReconstructor.png"
+    printer_path = ROOT / "Textures" / "Things" / "Building" / "Production" / "TiangongComponentPrinter" / "TiangongComponentPrinter.png"
+    listener_path = ROOT / "Textures" / "Things" / "Building" / "TiangongSignalListener" / "TiangongSignalListener.png"
+    guardian_path = ROOT / "Textures" / "Things" / "Building" / "TiangongPowerGuardian" / "TiangongPowerGuardian.png"
     preview_path = ROOT / "About" / "Preview.png"
     icon_path = ROOT / "About" / "ModIcon.png"
-    for output in (texture_path, alloy_path, terminal_path, furnace_path, ring_path, preview_path, icon_path):
+    for output in (texture_path, alloy_path, terminal_path, furnace_path, ring_path, sc_alloy_path, reconstructor_path, printer_path, listener_path, guardian_path, preview_path, icon_path):
         output.parent.mkdir(parents=True, exist_ok=True)
 
     icon = draw_icon()
@@ -828,6 +1142,16 @@ def main() -> None:
     furnace.save(furnace_path, format="PNG", optimize=True)
     ring = draw_superconducting_ring_icon()
     ring.save(ring_path, format="PNG", optimize=True)
+    sc_alloy = draw_superconducting_alloy_icon()
+    sc_alloy.save(sc_alloy_path, format="PNG", optimize=True)
+    reconstructor = draw_matter_reconstructor_icon()
+    reconstructor.save(reconstructor_path, format="PNG", optimize=True)
+    printer = draw_component_printer_icon()
+    printer.save(printer_path, format="PNG", optimize=True)
+    listener = draw_signal_listener_icon()
+    listener.save(listener_path, format="PNG", optimize=True)
+    guardian = draw_power_guardian_icon()
+    guardian.save(guardian_path, format="PNG", optimize=True)
     preview = make_series_preview()
     preview.save(preview_path, format="PNG", optimize=True)
     mod_icon = make_mod_icon()
@@ -836,7 +1160,7 @@ def main() -> None:
     workshop_dir = ROOT.parent / "docs" / "workshop"
     workshop_dir.mkdir(parents=True, exist_ok=True)
     workshop_overview = workshop_dir / "Modules_Overview.png"
-    make_workshop_modules_overview(icon, alloy, terminal, furnace, ring).save(workshop_overview, format="PNG", optimize=True)
+    make_workshop_modules_overview(icon, alloy, terminal, furnace, ring, sc_alloy, reconstructor, printer, listener).save(workshop_overview, format="PNG", optimize=True)
     # Uniform 160x160 module icons for inline Steam Workshop [img] links (native size on Steam, no text scaling).
     icons_dir = workshop_dir / "icons"
     icons_dir.mkdir(parents=True, exist_ok=True)
@@ -846,10 +1170,22 @@ def main() -> None:
         ("TiangongPowerSupply.png", icon),
         ("TiangongSuperconductingRing.png", ring),
         ("TiangongArchiveTerminal.png", terminal),
+        ("TiangongSuperconductingAlloy.png", sc_alloy),
+        ("TiangongMatterReconstructor.png", reconstructor),
+        ("TiangongComponentPrinter.png", printer),
+        ("TiangongSignalListener.png", listener),
+        ("TiangongPowerGuardian.png", guardian),
     ]
     for fname, sprite in inline_icons:
-        sprite.resize((160, 160), Image.Resampling.LANCZOS).save(icons_dir / fname, format="PNG", optimize=True)
-    for path in (texture_path, alloy_path, terminal_path, furnace_path, ring_path, preview_path, icon_path, workshop_overview):
+        if sprite.width > sprite.height:
+            # Preserve 5:2 aspect ratio on a square canvas instead of squashing the wide sprite.
+            sq = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+            fitted = sprite.resize((156, max(1, int(round(156 * sprite.height / sprite.width)))), Image.Resampling.LANCZOS)
+            sq.alpha_composite(fitted, (2, (160 - fitted.height) // 2))
+            sq.save(icons_dir / fname, format="PNG", optimize=True)
+        else:
+            sprite.resize((160, 160), Image.Resampling.LANCZOS).save(icons_dir / fname, format="PNG", optimize=True)
+    for path in (texture_path, alloy_path, terminal_path, furnace_path, ring_path, sc_alloy_path, reconstructor_path, printer_path, listener_path, guardian_path, preview_path, icon_path, workshop_overview):
         with Image.open(path) as im:
             print(f"Wrote {path} ({im.size[0]}x{im.size[1]}, {im.mode})")
 

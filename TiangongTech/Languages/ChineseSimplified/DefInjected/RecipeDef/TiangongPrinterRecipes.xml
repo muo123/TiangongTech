@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+<Print_TiangongComponentIndustrial.label>打印工业零部件</Print_TiangongComponentIndustrial.label>
+  <Print_TiangongComponentIndustrial.description>将纯净的天宫合金送入龙门打印腔，拉成微米级合金晶丝并编织出传动齿轮、微型活塞与轴承等精细结构，直接凝成一件完整的工业零件。</Print_TiangongComponentIndustrial.description>
+  <Print_TiangongComponentIndustrial.jobString>正在打印工业零部件。</Print_TiangongComponentIndustrial.jobString>
+
+  <Print_TiangongComponentSpacer.label>打印高级零部件</Print_TiangongComponentSpacer.label>
+  <Print_TiangongComponentSpacer.description>把超导合金磁心与天宫合金外层共同拉成极细的晶丝，在强约束磁场中逐层堆叠熔合，凝成能够承受深空环境的精密构件。</Print_TiangongComponentSpacer.description>
+  <Print_TiangongComponentSpacer.jobString>正在打印高级零部件。</Print_TiangongComponentSpacer.jobString>
+</LanguageData>

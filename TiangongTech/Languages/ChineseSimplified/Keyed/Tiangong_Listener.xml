@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+<Tiangong_Listener.LetterTitle>监听到轨道窄带信号片段</Tiangong_Listener.LetterTitle>
+  <Tiangong_Listener.Lore1>天线滤除掉冰巨星磁层低沉的电磁嘶鸣后，一段有规律的机械节拍浮现出来：那是一份关于闭环热交换的早期档案摘要。虽然几何参数仍不完整，但实验室已顺着它的拓扑结构核对了一页旧图纸。</Tiangong_Listener.Lore1>
+  <Tiangong_Listener.Lore2>在窄带信号重播的间隙里，监听站捕捉到一小段失落的校验序列。记录深处反复回荡着一句含义模糊的话：「让一切在循环中延续，直到有人回应」。研究员们把校验序列里藏着的算式抄进了研究笔记。</Tiangong_Listener.Lore2>
+  <Tiangong_Listener.Lore3>一段极微弱的脉冲穿透电离层，像是从冰巨星轨道背面某座环形阵列发来的呼吸灯。解码出的零星公式已被立即送进研究终端，与档案库里残存的片段拼接在了一起。</Tiangong_Listener.Lore3>
+  <Tiangong_Listener.ProgressLine>线索已同步至「{0}」，额外推进约{1}点研究进度。</Tiangong_Listener.ProgressLine>
+  <Tiangong_Listener.NoActiveResearchLine>当前没有正在推进的研究项目，这段信号已完整录入档案库备查。</Tiangong_Listener.NoActiveResearchLine>
+  <Tiangong_Listener.InspectProgress>监听进度：还需{0}小时通电解码</Tiangong_Listener.InspectProgress>
+</LanguageData>

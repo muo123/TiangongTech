@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    Tiangong Component Printer recipes: PURE Tiangong alloy raw materials (no vanilla minerals).
+    Anti-arbitrage rule (validated against vanilla MarketValues and implicit smelting costs):
+      1 TiangongAlloy = 9 mineral implicit cost (18 value -> 2 alloy); 1 SC alloy = 5 base alloys = 45.
+      output market value is strictly below the implicit mineral-equivalent cost of the alloy inputs.
+    List ONLY on TiangongComponentPrinter's <recipes> (never patched onto vanilla FabricationBench).
+  -->
+  <RecipeDef>
+    <defName>Print_TiangongComponentIndustrial</defName>
+    <label>print industrial component</label>
+    <description>Feed pure base alloy carriers through the printer gantry, weaving phase-condensed alloy threads directly into drive cogs, actuators and a complete industrial component.</description>
+    <jobString>Printing industrial components.</jobString>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>2400</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>TiangongAlloy</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>TiangongAlloy</li></thingDefs></fixedIngredientFilter>
+    <products><ComponentIndustrial>1</ComponentIndustrial></products>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongComponentPrintingTech</researchPrerequisite>
+    <displayPriority>10</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Print_TiangongComponentSpacer</defName>
+    <label>print spacer component</label>
+    <description>Draw superconducting alloy cores and base alloy sheaths into microscopic lattice threads, stacking them inside a magnetic mould into a spacer-grade precision component.</description>
+    <jobString>Printing spacer components.</jobString>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>4800</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>TiangongSuperconductingAlloy</li></thingDefs></filter><count>4</count></li>
+      <li><filter><thingDefs><li>TiangongAlloy</li></thingDefs></filter><count>6</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>TiangongSuperconductingAlloy</li><li>TiangongAlloy</li></thingDefs></fixedIngredientFilter>
+    <products><ComponentSpacer>1</ComponentSpacer></products>
+    <skillRequirements><Crafting>12</Crafting></skillRequirements>
+    <workSkill>Crafting</workSkill>
+    <researchPrerequisite>TiangongComponentPrintingTech</researchPrerequisite>
+    <displayPriority>20</displayPriority>
+  </RecipeDef>
+</Defs>

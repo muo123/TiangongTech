@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+<TiangongSignalListener.label>深空信号监听站</TiangongSignalListener.label>
+  <TiangongSignalListener.description>一台架设在低矮合金底座上的超导抛物面天线，专门调谐到天宫旧频段反复播送的窄带信号。接通电网后，低温线圈会在嘈杂的静电干扰中缓缓过滤出清晰的回波；天线持续受电的时间越久，能解出的档案片段就越完整。</TiangongSignalListener.description>
+</LanguageData>

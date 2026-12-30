@@ -11,7 +11,7 @@
   <ResearchProjectDef>
     <defName>TiangongAlloySmelting</defName>
     <label>tiangong alloy smelting</label>
-    <description>The archive's basic metallurgical blueprint, known to your colony from the beginning. Allows smelting tiangong alloy at a tiangong alloy furnace.</description>
+    <description>Master closed-loop alloy smelting, refining common minerals into dense Tiangong Alloy in a dedicated self-powered arc furnace.</description>
     <baseCost>1200</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>TiangongTechTab</tab>
@@ -30,8 +30,8 @@
   <!-- Unlocks TiangongPowerSupply construction. NOT auto-completed by TiangongGameComponent. -->
   <ResearchProjectDef>
     <defName>TiangongPowerSupplyTech</defName>
-    <label>tiangong power supply</label>
-    <description>Decodes the closed-flow containment blueprint for the tiangong power supply, unlocking its construction from tiangong alloy.</description>
+    <label>tiangong power core</label>
+    <description>Decode the magnetic confinement pattern of the fusion core to unlock clean continuous power generation and grid protection.</description>
     <baseCost>1600</baseCost>
     <techLevel>Industrial</techLevel>
     <prerequisites>
@@ -39,10 +39,10 @@
       <li>TiangongAlloySmelting</li>
     </prerequisites>
     <tab>TiangongTechTab</tab>
-    <researchViewX>2.5</researchViewX>
-    <researchViewY>1.5</researchViewY>
+    <researchViewX>0</researchViewX>
+    <researchViewY>0.7</researchViewY>
     <discoveredLetterTitle>Blueprint decoded: tiangong power supply</discoveredLetterTitle>
-    <discoveredLetterText>Your researchers have decoded the Tiangong power supply blueprint. You can now build tiangong power supplies from tiangong alloy in the Power architect category.</discoveredLetterText>
+    <discoveredLetterText>Your researchers have decoded the Tiangong power supply blueprint.\n\nCategory: Power\nCost: 30 Tiangong Alloy (Standard)\nOutput: 5,000W continuous, no fuel\nTraits: non-flammable, Beauty +50, briefly stunned by EMP</discoveredLetterText>
     <generalRules>
       <rulesStrings>
         <li>subject->tiangong power supply</li>
@@ -56,7 +56,7 @@
   <ResearchProjectDef>
     <defName>TiangongArchiveTerminal</defName>
     <label>tiangong archive terminal</label>
-    <description>Build tiangong archive terminals. When linked to a hi-tech research bench and powered, an archive terminal increases research speed and lets researchers approach deeper Tiangong archive pages.</description>
+    <description>Restore the terminal decoding array so it can resonate alongside a hi-tech research bench, accelerating blueprint research and opening deeper archive branches.</description>
     <baseCost>2400</baseCost>
     <techLevel>Industrial</techLevel>
     <prerequisites>
@@ -65,10 +65,10 @@
     </prerequisites>
     <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
     <tab>TiangongTechTab</tab>
-    <researchViewX>2.5</researchViewX>
+    <researchViewX>1</researchViewX>
     <researchViewY>0</researchViewY>
     <discoveredLetterTitle>About: Tiangong archive terminal</discoveredLetterTitle>
-    <discoveredLetterText>Your researchers have deciphered the signal structure of the Tiangong archive and can now build a Tiangong archive terminal.\n\nPlace an archive terminal near a hi-tech research bench and connect both to your power grid. Once linked, the terminal increases research speed by 0.25 (stacking with a multi-analyzer). Each hi-tech research bench can use only one archive terminal, and the terminal consumes 500 W.</discoveredLetterText>
+    <discoveredLetterText>Your researchers have deciphered the archive signal structure. You can now build the terminal.\n\nPlacement: near a hi-tech research bench, connected to power\nBonus: +0.15 research speed (stacks with multi-analyzer)\nLimit: one terminal per hi-tech bench\nDraw: 500W</discoveredLetterText>
     <generalRules>
       <rulesStrings>
         <li>subject->Tiangong archive decoding</li>
@@ -79,27 +79,127 @@
     </generalRules>
   </ResearchProjectDef>
 
+  <!-- Unlocks Make_TiangongSuperconductingAlloy recipe on TiangongAlloyFurnace. Prereq TiangongArchiveTerminal (deeper archive pages). -->
+  <ResearchProjectDef>
+    <defName>TiangongSuperconductingAlloyTech</defName>
+    <label>tiangong superconducting alloy</label>
+    <description>Decipher phase-quenching ratios to refine pure Tiangong Alloy into superconducting alloy, laying the material foundation for advanced machinery.</description>
+    <baseCost>1800</baseCost>
+    <techLevel>Industrial</techLevel>
+    <prerequisites>
+      <li>TiangongArchiveTerminal</li>
+    </prerequisites>
+    <tab>TiangongTechTab</tab>
+    <researchViewX>2</researchViewX>
+    <researchViewY>0</researchViewY>
+    <discoveredLetterTitle>Blueprint decoded: tiangong superconducting alloy</discoveredLetterTitle>
+    <discoveredLetterText>Your researchers have decoded the phase-quenching blueprint.\n\nBill: add refine superconducting alloy manually on the furnace (never auto-queued)\nRatio: 10 Tiangong Alloy to 2 superconducting alloy per batch\nReclaim: 2 superconducting alloy back to 6 base alloy at a loss\nInputs: pure Tiangong Alloy only, no extra minerals</discoveredLetterText>
+    <generalRules>
+      <rulesStrings>
+        <li>subject->tiangong superconducting alloy</li>
+        <li>subject_story->decoded the phase-quenching ratios hidden in a Tiangong broadcast</li>
+        <li>subject_story->drew a zero-resistance vein from a two-stage alloy lattice</li>
+        <li>subject_gerund->quenching Tiangong superconducting alloy</li>
+      </rulesStrings>
+    </generalRules>
+  </ResearchProjectDef>
+
+  <!-- Unlocks TiangongMatterReconstructor construction. Prereq TiangongSuperconductingAlloyTech. -->
+  <ResearchProjectDef>
+    <defName>TiangongMatterReconstructorTech</defName>
+    <label>tiangong matter reconstructor</label>
+    <description>Decode the induction lattice pattern of a workbench that converts common minerals into one another using grid power.</description>
+    <baseCost>2400</baseCost>
+    <techLevel>Industrial</techLevel>
+    <prerequisites>
+      <li>TiangongSuperconductingAlloyTech</li>
+    </prerequisites>
+    <tab>TiangongTechTab</tab>
+    <researchViewX>3</researchViewX>
+    <researchViewY>0</researchViewY>
+    <discoveredLetterTitle>Blueprint decoded: tiangong matter reconstructor</discoveredLetterTitle>
+    <discoveredLetterText>Your researchers have decoded the matter reconstructor blueprint.\n\nFootprint: 2x2 (Production category)\nCost: 40 alloy + 10 superconducting alloy\nDraw: 1,500W (switchable, pauses when unpowered)\nRecipes: 12 fixed conversions across 6 common minerals\nEfficiency: ~90% one-way, ~80% round trip, plus labor work</discoveredLetterText>
+    <generalRules>
+      <rulesStrings>
+        <li>subject->tiangong matter reconstructor</li>
+        <li>subject_story->decoded the induction lattice pattern from a Tiangong broadcast</li>
+        <li>subject_story->rebuilt the first induction lattice of a Tiangong matter reconstructor</li>
+        <li>subject_gerund->mapping the Tiangong matter recomposition tables</li>
+      </rulesStrings>
+    </generalRules>
+  </ResearchProjectDef>
+
   <!-- Unlocks TiangongSuperconductingRing construction. Requires TiangongPowerSupplyTech; any research bench. -->
   <ResearchProjectDef>
     <defName>TiangongSuperconductingRingTech</defName>
     <label>tiangong superconducting ring</label>
-    <description>Decodes the superconducting magnetic-flow blueprint of the tiangong superconducting ring, unlocking its construction from tiangong alloy to store surplus grid power.</description>
+    <description>Reconstruct the magnetic-flux coil topology for a high-capacity, non-explosive superconducting ring that buffers grid load spikes.</description>
     <baseCost>1100</baseCost>
     <techLevel>Industrial</techLevel>
     <prerequisites>
       <li>TiangongPowerSupplyTech</li>
     </prerequisites>
     <tab>TiangongTechTab</tab>
-    <researchViewX>5</researchViewX>
-    <researchViewY>1.5</researchViewY>
+    <researchViewX>1</researchViewX>
+    <researchViewY>0.7</researchViewY>
     <discoveredLetterTitle>Blueprint decoded: tiangong superconducting ring</discoveredLetterTitle>
-    <discoveredLetterText>Your researchers have decoded the tiangong superconducting ring blueprint. You can now build tiangong superconducting rings from tiangong alloy in the Power architect category to store surplus power on your grid.</discoveredLetterText>
+    <discoveredLetterText>Your researchers have decoded the Tiangong superconducting ring blueprint.\n\nCapacity: 2,000Wd\nEfficiency: 95% charge efficiency\nCost: 30 Tiangong Alloy (Standard)\nTraits: non-flammable, no rain short-circuits, no explosions, EMP-stunnable</discoveredLetterText>
     <generalRules>
       <rulesStrings>
         <li>subject->tiangong superconducting ring</li>
         <li>subject_story->decoded the superconducting magnetic-flow blueprint from a Tiangong broadcast</li>
         <li>subject_story->restored the first Tiangong superconducting ring blueprint</li>
         <li>subject_gerund->decoding the Tiangong superconducting ring blueprints</li>
+      </rulesStrings>
+    </generalRules>
+  </ResearchProjectDef>
+
+  <!-- Unlocks TiangongComponentPrinter (5x2, like vanilla FabricationBench). Prereq SC Alloy (sibling of Reconstructor). -->
+  <ResearchProjectDef>
+    <defName>TiangongComponentPrintingTech</defName>
+    <label>tiangong component printer</label>
+    <description>Decode the phase-moulding gantry blueprint for a workbench that weaves Tiangong alloys directly into precision components.</description>
+    <baseCost>2600</baseCost>
+    <techLevel>Industrial</techLevel>
+    <prerequisites>
+      <li>TiangongSuperconductingAlloyTech</li>
+    </prerequisites>
+    <tab>TiangongTechTab</tab>
+    <researchViewX>3</researchViewX>
+    <researchViewY>0.7</researchViewY>
+    <discoveredLetterTitle>Blueprint decoded: tiangong component printer</discoveredLetterTitle>
+    <discoveredLetterText>Your researchers have decoded the phase-moulding printer blueprint.\n\nFootprint: 5x2 (matches vanilla fabrication bench)\nCost: 30 alloy + 15 superconducting alloy\nDraw: 2,000W (pauses when unpowered or switched off)\nRecipes: pure Tiangong alloy inputs into industrial or spacer components</discoveredLetterText>
+    <generalRules>
+      <rulesStrings>
+        <li>subject->tiangong component printer</li>
+        <li>subject_story->decoded the phase-moulding gantry pattern from a Tiangong broadcast</li>
+        <li>subject_story->aligned the first phase-moulding print heads</li>
+        <li>subject_gerund->calibrating Tiangong component printing</li>
+      </rulesStrings>
+    </generalRules>
+  </ResearchProjectDef>
+
+  <!-- Unlocks TiangongSignalListener (1x1). Prereq TiangongArchiveTerminal (Archive line branch at (2,0.7)). -->
+  <ResearchProjectDef>
+    <defName>TiangongSignalListenerTech</defName>
+    <label>tiangong signal listener</label>
+    <description>Decode cryogenic coil tuning parameters for an array that listens to residual Tiangong narrowband broadcasts and resolves archive fragments.</description>
+    <baseCost>1200</baseCost>
+    <techLevel>Industrial</techLevel>
+    <prerequisites>
+      <li>TiangongArchiveTerminal</li>
+    </prerequisites>
+    <tab>TiangongTechTab</tab>
+    <researchViewX>2</researchViewX>
+    <researchViewY>0.7</researchViewY>
+    <discoveredLetterTitle>Blueprint decoded: tiangong signal listener</discoveredLetterTitle>
+    <discoveredLetterText>Your researchers have decoded the signal listener blueprint.\n\nFootprint: 1x1 (Production category)\nCost: 20 alloy + 6 superconducting alloy\nDraw: 1,000W (accumulation pauses when unpowered or switched off)\nReward: periodic lore letters plus research progress on active project</discoveredLetterText>
+    <generalRules>
+      <rulesStrings>
+        <li>subject->tiangong signal listener</li>
+        <li>subject_story->decoded the narrowband cryogenic coil schematic</li>
+        <li>subject_story->pointed a dish at the old orbital frequency</li>
+        <li>subject_gerund->listening to the Tiangong narrowband signal</li>
       </rulesStrings>
     </generalRules>
   </ResearchProjectDef>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <TiangongPowerGuardian.label>天宫欠压保护器</TiangongPowerGuardian.label>
+  <TiangongPowerGuardian.description>一台串接在主电网与下游设备之间的保护装置，能够持续感知储能电池的余量。当电池电量过低时主动切断下游支路，优先保住照明、冷藏与研究用电，待电量回升后再重新恢复供电。</TiangongPowerGuardian.description>
+</LanguageData>

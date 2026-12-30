@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <Tiangong_Recipe.AlloyBillSummary>Mineral input (target market value {0}): {1}</Tiangong_Recipe.AlloyBillSummary>
-  <Tiangong_Recipe.AlloyRatioLine>Each batch yields 2 tiangong alloy and needs roughly: 2 plasteel / 10 steel / 3 uranium / 18 silver / 2 gold / 4 jade (converted automatically by market value; mixing minerals is allowed).</Tiangong_Recipe.AlloyRatioLine>
+  <Tiangong_Recipe.AlloyBillSummary>Minerals (target value {0}): {1}</Tiangong_Recipe.AlloyBillSummary>
+  <Tiangong_Recipe.AlloyRatioLine>Yields 2 alloy per batch, typical minerals:\n2 plasteel / 10 steel / 3 uranium\n18 silver / 2 gold / 4 jade</Tiangong_Recipe.AlloyRatioLine>
+  <Tiangong_Recipe.AlloyBatchRatioLine>Yields 10 alloy per batch, typical minerals:\n10 plasteel / 48 steel / 15 uranium\n90 silver / 9 gold / 18 jade</Tiangong_Recipe.AlloyBatchRatioLine>
+<Tiangong_Recipe.RingFlowCharging>Flow: charging +{0}W</Tiangong_Recipe.RingFlowCharging>
+  <Tiangong_Recipe.RingFlowDischarging>Flow: discharge {0}W</Tiangong_Recipe.RingFlowDischarging>
+  <Tiangong_Recipe.RingFlowIdle>Flow: steady idle</Tiangong_Recipe.RingFlowIdle>
 </LanguageData>

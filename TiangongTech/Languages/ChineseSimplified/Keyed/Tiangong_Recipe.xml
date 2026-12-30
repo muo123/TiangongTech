@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <Tiangong_Recipe.AlloyBillSummary>矿物原料（目标市场价值 {0}）：{1}</Tiangong_Recipe.AlloyBillSummary>
-  <Tiangong_Recipe.AlloyRatioLine>每批产出 2 天宫合金，约需：2 玻璃钢 / 10 钢铁 / 3 铀 / 18 白银 / 2 黄金 / 4 翡翠（按各矿物市场价值自动折算，可混用多种矿物）。</Tiangong_Recipe.AlloyRatioLine>
+  <Tiangong_Recipe.AlloyBillSummary>矿物原料（目标价值{0}）：{1}</Tiangong_Recipe.AlloyBillSummary>
+  <Tiangong_Recipe.AlloyRatioLine>每批产2合金，约耗矿物（可按价值混料）：\n2玻璃钢/10钢铁/3铀\n18白银/2黄金/4翡翠</Tiangong_Recipe.AlloyRatioLine>
+  <Tiangong_Recipe.AlloyBatchRatioLine>每批产10合金，约耗矿物（可按价值混料）：\n10玻璃钢/48钢铁/15铀\n90白银/9黄金/18翡翠</Tiangong_Recipe.AlloyBatchRatioLine>
+<Tiangong_Recipe.RingFlowCharging>外环能流：充电+{0}W</Tiangong_Recipe.RingFlowCharging>
+  <Tiangong_Recipe.RingFlowDischarging>外环能流：放电{0}W</Tiangong_Recipe.RingFlowDischarging>
+  <Tiangong_Recipe.RingFlowIdle>外环能流：电网平稳</Tiangong_Recipe.RingFlowIdle>
 </LanguageData>

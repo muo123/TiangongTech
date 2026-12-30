@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <TiangongPowerGuardian.label>tiangong power guardian</TiangongPowerGuardian.label>
+  <TiangongPowerGuardian.description>An inline protection node placed between the main power bus and secondary machinery. It senses storage reserves continuously, releasing the branch circuit when charge runs too low to keep primary lights, refrigeration and research benches running, and restoring supply once reserves recover.</TiangongPowerGuardian.description>
+</LanguageData>

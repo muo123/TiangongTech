@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Reconstruct_PlasteelFromSteel.label>reconstruct plasteel from steel</Reconstruct_PlasteelFromSteel.label>
+  <Reconstruct_PlasteelFromSteel.description>Rebind dense steel feedstock inside the induction chamber until its crystal lattice settles into plasteel.</Reconstruct_PlasteelFromSteel.description>
+  <Reconstruct_PlasteelFromSteel.jobString>Reconstructing plasteel from steel.</Reconstruct_PlasteelFromSteel.jobString>
+
+  <Reconstruct_UraniumFromSteel.label>reconstruct uranium from steel</Reconstruct_UraniumFromSteel.label>
+  <Reconstruct_UraniumFromSteel.description>Drive steel feedstock through a heavy-field compression cycle to precipitate dense uranium metal.</Reconstruct_UraniumFromSteel.description>
+  <Reconstruct_UraniumFromSteel.jobString>Reconstructing uranium from steel.</Reconstruct_UraniumFromSteel.jobString>
+
+  <Reconstruct_SteelFromPlasteel.label>reconstruct steel from plasteel</Reconstruct_SteelFromPlasteel.label>
+  <Reconstruct_SteelFromPlasteel.description>Strip plasteel lattice bonds in the recomposition chamber and condense the freed mass into familiar steel.</Reconstruct_SteelFromPlasteel.description>
+  <Reconstruct_SteelFromPlasteel.jobString>Reconstructing steel from plasteel.</Reconstruct_SteelFromPlasteel.jobString>
+
+  <Reconstruct_UraniumFromPlasteel.label>reconstruct uranium from plasteel</Reconstruct_UraniumFromPlasteel.label>
+  <Reconstruct_UraniumFromPlasteel.description>Seed a heavy-element cascade inside plasteel feedstock and harvest the uranium that condenses out of the lattice.</Reconstruct_UraniumFromPlasteel.description>
+  <Reconstruct_UraniumFromPlasteel.jobString>Reconstructing uranium from plasteel.</Reconstruct_UraniumFromPlasteel.jobString>
+
+  <Reconstruct_JadeFromPlasteel.label>reconstruct jade from plasteel</Reconstruct_JadeFromPlasteel.label>
+  <Reconstruct_JadeFromPlasteel.description>Re-order plasteel feedstock along slow silicate-like growth fronts to form deep-cut jade blocks.</Reconstruct_JadeFromPlasteel.description>
+  <Reconstruct_JadeFromPlasteel.jobString>Reconstructing jade from plasteel.</Reconstruct_JadeFromPlasteel.jobString>
+
+  <Reconstruct_SteelFromUranium.label>reconstruct steel from uranium</Reconstruct_SteelFromUranium.label>
+  <Reconstruct_SteelFromUranium.description>Dissolve uranium ingots in a confined induction field and recrystallize their lattice into workable steel.</Reconstruct_SteelFromUranium.description>
+  <Reconstruct_SteelFromUranium.jobString>Reconstructing steel from uranium.</Reconstruct_SteelFromUranium.jobString>
+
+  <Reconstruct_PlasteelFromUranium.label>reconstruct plasteel from uranium</Reconstruct_PlasteelFromUranium.label>
+  <Reconstruct_PlasteelFromUranium.description>Refine uranium through layered containment fields to draw out a clean plasteel lattice without ore smelting.</Reconstruct_PlasteelFromUranium.description>
+  <Reconstruct_PlasteelFromUranium.jobString>Reconstructing plasteel from uranium.</Reconstruct_PlasteelFromUranium.jobString>
+
+  <Reconstruct_GoldFromSilver.label>reconstruct gold from silver</Reconstruct_GoldFromSilver.label>
+  <Reconstruct_GoldFromSilver.description>Compress silver lattices within the reconstructor's field coils until heavier golden crystals nucleate.</Reconstruct_GoldFromSilver.description>
+  <Reconstruct_GoldFromSilver.jobString>Reconstructing gold from silver.</Reconstruct_GoldFromSilver.jobString>
+
+  <Reconstruct_JadeFromSilver.label>reconstruct jade from silver</Reconstruct_JadeFromSilver.label>
+  <Reconstruct_JadeFromSilver.description>Cool ionized silver vapor along the archival crystallization path to grow pale green jade stone.</Reconstruct_JadeFromSilver.description>
+  <Reconstruct_JadeFromSilver.jobString>Reconstructing jade from silver.</Reconstruct_JadeFromSilver.jobString>
+
+  <Reconstruct_SilverFromGold.label>reconstruct silver from gold</Reconstruct_SilverFromGold.label>
+  <Reconstruct_SilverFromGold.description>Unbind the close-packed structure of gold inside the chamber and draw off bright threads of silver.</Reconstruct_SilverFromGold.description>
+  <Reconstruct_SilverFromGold.jobString>Reconstructing silver from gold.</Reconstruct_SilverFromGold.jobString>
+
+  <Reconstruct_PlasteelFromJade.label>reconstruct plasteel from jade</Reconstruct_PlasteelFromJade.label>
+  <Reconstruct_PlasteelFromJade.description>Grind jade down to its elemental resonance in the chamber and reforge it into resilient plasteel.</Reconstruct_PlasteelFromJade.description>
+  <Reconstruct_PlasteelFromJade.jobString>Reconstructing plasteel from jade.</Reconstruct_PlasteelFromJade.jobString>
+
+  <Reconstruct_SilverFromJade.label>reconstruct silver from jade</Reconstruct_SilverFromJade.label>
+  <Reconstruct_SilverFromJade.description>Break jade's mineral weave in the recomposition field and refine its metallic fraction into silver.</Reconstruct_SilverFromJade.description>
+  <Reconstruct_SilverFromJade.jobString>Reconstructing silver from jade.</Reconstruct_SilverFromJade.jobString>
+</LanguageData>

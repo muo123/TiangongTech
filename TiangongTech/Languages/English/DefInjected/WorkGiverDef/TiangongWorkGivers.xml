@@ -3,4 +3,10 @@
   <DoBillsTiangongAlloyFurnace.label>smelt tiangong alloy</DoBillsTiangongAlloyFurnace.label>
   <DoBillsTiangongAlloyFurnace.verb>smelt at</DoBillsTiangongAlloyFurnace.verb>
   <DoBillsTiangongAlloyFurnace.gerund>smelting at</DoBillsTiangongAlloyFurnace.gerund>
+  <DoBillsTiangongMatterReconstructor.label>reconstruct minerals</DoBillsTiangongMatterReconstructor.label>
+  <DoBillsTiangongMatterReconstructor.verb>reconstruct at</DoBillsTiangongMatterReconstructor.verb>
+  <DoBillsTiangongMatterReconstructor.gerund>reconstructing at</DoBillsTiangongMatterReconstructor.gerund>
+<DoBillsTiangongComponentPrinter.label>print components</DoBillsTiangongComponentPrinter.label>
+  <DoBillsTiangongComponentPrinter.verb>print at</DoBillsTiangongComponentPrinter.verb>
+  <DoBillsTiangongComponentPrinter.gerund>printing at</DoBillsTiangongComponentPrinter.gerund>
 </LanguageData>

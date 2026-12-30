@@ -3,6 +3,21 @@
   <Make_TiangongAlloy.label>smelt tiangong alloy</Make_TiangongAlloy.label>
   <Make_TiangongAlloy.description>Smelt minerals together in a tiangong alloy furnace, following the archival value ratios to form dense tiangong alloy.</Make_TiangongAlloy.description>
   <Make_TiangongAlloy.jobString>Smelting tiangong alloy.</Make_TiangongAlloy.jobString>
+  <Make_TiangongAlloyBatch.label>batch smelt tiangong alloy</Make_TiangongAlloyBatch.label>
+  <Make_TiangongAlloyBatch.description>Load several racks of mineral feedstock into the deepened arc crucible and fuse them in one sustained burn into a full batch of dense tiangong alloy ingots, sparing the crucible repeated heat-up cycles.</Make_TiangongAlloyBatch.description>
+  <Make_TiangongAlloyBatch.jobString>Batch smelting tiangong alloy.</Make_TiangongAlloyBatch.jobString>
+
+  <Make_TiangongSuperconductingAlloy.label>refine tiangong superconducting alloy</Make_TiangongSuperconductingAlloy.label>
+  <Make_TiangongSuperconductingAlloy.description>Reforge dense tiangong alloy alone in the arc furnace and quench it inside a ring crucible until its lattice reorders into pure superconducting coil cores.</Make_TiangongSuperconductingAlloy.description>
+  <Make_TiangongSuperconductingAlloy.jobString>Refining tiangong superconducting alloy.</Make_TiangongSuperconductingAlloy.jobString>
+
+  <Make_TiangongSuperconductingAlloyBatch.label>batch refine superconducting alloy</Make_TiangongSuperconductingAlloyBatch.label>
+  <Make_TiangongSuperconductingAlloyBatch.description>Load a full rack of dense tiangong alloy bars into the deep crucible and quench five ring cores in a single continuous arc cycle, sparing the crucible repeated cooldowns.</Make_TiangongSuperconductingAlloyBatch.description>
+  <Make_TiangongSuperconductingAlloyBatch.jobString>Batch refining superconducting alloy.</Make_TiangongSuperconductingAlloyBatch.jobString>
+
+  <Reclaim_TiangongSuperconductingAlloy.label>reclaim superconducting alloy</Reclaim_TiangongSuperconductingAlloy.label>
+  <Reclaim_TiangongSuperconductingAlloy.description>Melt surplus superconducting coil rings back down in the arc crucible and recover a portion of their base alloy matrix, losing some mass to flash and heat.</Reclaim_TiangongSuperconductingAlloy.description>
+  <Reclaim_TiangongSuperconductingAlloy.jobString>Reclaiming surplus superconducting alloy.</Reclaim_TiangongSuperconductingAlloy.jobString>
 
   <Destroy_TiangongAlloy.label>destroy surplus alloy</Destroy_TiangongAlloy.label>
   <Destroy_TiangongAlloy.description>Use intense arc heat to ionize and completely destroy surplus alloy. Faster than smelting minerals, and leaves no residue or reusable material.</Destroy_TiangongAlloy.description>

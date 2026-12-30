@@ -3,6 +3,21 @@
   <Make_TiangongAlloy.label>熔炼天宫合金</Make_TiangongAlloy.label>
   <Make_TiangongAlloy.description>在天宫合金熔炉中把矿物按档案中的价值配比熔炼，凝成纯净的致密合金。</Make_TiangongAlloy.description>
   <Make_TiangongAlloy.jobString>正在熔炼天宫合金。</Make_TiangongAlloy.jobString>
+  <Make_TiangongAlloyBatch.label>批量熔炼天宫合金</Make_TiangongAlloyBatch.label>
+  <Make_TiangongAlloyBatch.description>把多架矿物原料一次性装入加深的电弧坩埚，在持续高温下熔合成整批致密的天宫合金锭，省去反复升降温的等待。</Make_TiangongAlloyBatch.description>
+  <Make_TiangongAlloyBatch.jobString>正在批量熔炼天宫合金。</Make_TiangongAlloyBatch.jobString>
+
+  <Make_TiangongSuperconductingAlloy.label>精炼天宫超导合金</Make_TiangongSuperconductingAlloy.label>
+  <Make_TiangongSuperconductingAlloy.description>只将基础天宫合金投入电弧熔炉再次精炼，在环形磁腔中缓慢淬火，使其晶格重排为纯净的超导环组。</Make_TiangongSuperconductingAlloy.description>
+  <Make_TiangongSuperconductingAlloy.jobString>正在精炼天宫超导合金。</Make_TiangongSuperconductingAlloy.jobString>
+
+  <Make_TiangongSuperconductingAlloyBatch.label>批量精炼超导合金</Make_TiangongSuperconductingAlloyBatch.label>
+  <Make_TiangongSuperconductingAlloyBatch.description>把满满一架致密的天宫合金锭装入深层坩埚，在一次连续的电弧循环中同时淬炼出多枚超导环心，省去反复升降温的开销。</Make_TiangongSuperconductingAlloyBatch.description>
+  <Make_TiangongSuperconductingAlloyBatch.jobString>正在批量精炼超导合金。</Make_TiangongSuperconductingAlloyBatch.jobString>
+
+  <Reclaim_TiangongSuperconductingAlloy.label>回炉多余超导合金</Reclaim_TiangongSuperconductingAlloy.label>
+  <Reclaim_TiangongSuperconductingAlloy.description>把多余的超导环组重新熔回电弧坩埚，回收一部分基础合金基质，但总有一部分质量会在刺目的电弧辉光中逸散损耗。</Reclaim_TiangongSuperconductingAlloy.description>
+  <Reclaim_TiangongSuperconductingAlloy.jobString>正在回炉超导合金。</Reclaim_TiangongSuperconductingAlloy.jobString>
 
   <Destroy_TiangongAlloy.label>销毁多余合金</Destroy_TiangongAlloy.label>
   <Destroy_TiangongAlloy.description>用高温电弧把多余的合金彻底电离分解。这个过程比熔炼矿物更快，而且不会留下任何残渣或可用材料。</Destroy_TiangongAlloy.description>

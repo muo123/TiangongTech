@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    Tiangong Superconducting Alloy: second-tier closed-loop intermediate.
+    Same non-tradeable, value-zero, non-smeltable rules as TiangongAlloy.
+  -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>TiangongSuperconductingAlloy</defName>
+    <label>tiangong superconducting alloy</label>
+    <description>A compact superconducting coil ring cast from phase-quenched tiangong alloy around a levitating zero-resistance core. Cryogenic windings inside its frame carry current in endless loops, giving off a steady blue-white glow even in deep shadow. The orbital consortium used these small magnetic hearts as building blocks for lenses, containment rings, and instruments meant to outlast their makers.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/TiangongSuperconductingAlloy/TiangongSuperconductingAlloy</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <soundInteract>Metal_Drop</soundInteract>
+    <soundDrop>Metal_Drop</soundDrop>
+    <stackLimit>75</stackLimit>
+    <useHitPoints>false</useHitPoints>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <techLevel>Spacer</techLevel>
+    <tradeability>None</tradeability>
+    <allowedArchonexusCount>0</allowedArchonexusCount>
+    <statBases>
+      <MarketValue>0</MarketValue>
+      <Mass>0.5</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <burnableByRecipe>false</burnableByRecipe>
+    <smeltable>false</smeltable>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+  </ThingDef>
+</Defs>
