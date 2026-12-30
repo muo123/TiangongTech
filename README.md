@@ -293,7 +293,7 @@ python TiangongTech/Tools/sync_targets.py
   - `Defs/`、`Patches/`、`Languages/`、`Textures/`：全部 XML 定义、补丁、中英双语本地化与贴图（贴图由 `Tools/generate_assets.py` 程序绘制，内置像素宽度断言）。
   - [Source/TiangongTech](TiangongTech/Source/TiangongTech)：C# 源码与 `TiangongTech.csproj`（含 `TiangongMod` 设置窗口与 `TiangongDefTuner` 多材料造价调整、`TiangongGameComponent` 开局解锁/赠炉、`TiangongAlloyValueGetter` 基础合金原料计量、`TiangongSuperconductingRingBuilding` 圆环充电动画与外圈充放电光环、`TiangongSignalListenerBuilding` 通电信号解码与剧情信件；`Source/` 不进游戏运行包）。
   - [Tools](TiangongTech/Tools)：素材生成 `generate_assets.py`、离线校验 `validate_mod.py`、打包 `package.py`、游戏目录同步 `sync_targets.py`、一键检查 `run_checks.ps1`。
-- [docs/workshop](docs/workshop)：创意工坊展示物料（中英文工坊 bbcode、中文 About 简介、模块图鉴 `Modules_Overview.png`、5 个 160×160 外链图标 `icons/`），不属于 Mod 运行目录。
+- [docs/workshop](docs/workshop)：创意工坊展示物料（中英文工坊 bbcode、中文 About 简介、模块图鉴 `Modules_Overview.png`、10 个外链模块图标 `icons/`），不属于 Mod 运行目录。
 - [ROADMAP.md](ROADMAP.md)：长期版本规划、模块设计方案与完整 1.7 避坑清单。
 
 > 已移除重复的 `TiangongTech_Workshop/` 目录与内层 `TiangongTech/README.md`，仓库只保留这一份 README 与两目录同步流程。

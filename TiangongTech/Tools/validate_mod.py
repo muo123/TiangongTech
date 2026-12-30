@@ -925,19 +925,37 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
             for cn_needle in ("纯闭环", "天宫合金", "天宫科技", "难度", "无外部或 DLC 依赖", "RimWorld 1.7", PACKAGE_ID):
                 require(cn_needle in cn_desc, f"Chinese About_Description_CN.txt missing {cn_needle!r}")
 
-        # CN and EN Workshop bbcode pair in docs/workshop/ (full store pages list modules separately).
-        for fname, needles in (
-            ("SteamWorkshop_Description_CN.bbcode.txt", ("天宫科技", "天宫合金", mod_version, PACKAGE_ID)),
-            ("SteamWorkshop_Description_EN.bbcode.txt", ("Tiangong Tech", "Tiangong Alloy", mod_version, PACKAGE_ID)),
+        # CN and EN Workshop bbcode pair in docs/workshop/ (full store pages list all 10 modules/items with icons).
+        bbcode_icons = [
+            "TiangongAlloy", "TiangongAlloyFurnace", "TiangongPowerSupply", "TiangongPowerGuardian",
+            "TiangongSuperconductingRing", "TiangongArchiveTerminal", "TiangongSuperconductingAlloy",
+            "TiangongMatterReconstructor", "TiangongComponentPrinter", "TiangongSignalListener",
+        ]
+        for fname, needles, forbidden in (
+            (
+                "SteamWorkshop_Description_CN.bbcode.txt",
+                ("天宫科技", "天宫合金", mod_version, PACKAGE_ID, "天宫聚能核心", "精炼天宫超导合金", "批量熔炼天宫合金", "单阈值"),
+                ("恢复阈值", "熔炼天宫超导合金", "不可回炉成普通金属", "熔炉、电源、"),
+            ),
+            (
+                "SteamWorkshop_Description_EN.bbcode.txt",
+                ("Tiangong Tech", "Tiangong Alloy", mod_version, PACKAGE_ID, "Tiangong power core", "Power Core", "Batch smelt tiangong alloy"),
+                ("recovery threshold", "Power Supply"),
+            ),
         ):
             bb_path = ws_dir / fname
             require(bb_path.is_file(), f"docs/workshop/{fname} missing")
             if bb_path.is_file():
                 bb = bb_path.read_text(encoding="utf-8")
-                require(bb.count("[img]") == 5 and bb.count("[/img]") == 5, f"{fname} must contain 5 balanced [img] tags")
+                require(bb.count("[img]") == 10 and bb.count("[/img]") == 10, f"{fname} must contain 10 balanced [img] tags (one per module/item icon)")
                 require(bb.count("[list]") == bb.count("[/list]") and bb.count("[b]") == bb.count("[/b]"), f"{fname} BBCode tags must be balanced")
+                for icon_name in bbcode_icons:
+                    icon_url = f"https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/{icon_name}.png"
+                    require(icon_url in bb and (ws_dir / "icons" / f"{icon_name}.png").is_file(), f"{fname} missing icon URL or local icon file for {icon_name}")
                 for needle in needles:
                     require(needle in bb, f"{fname} missing {needle!r}")
+                for bad in forbidden:
+                    require(bad not in bb, f"{fname} contains stale text {bad!r}")
 
     with Image.open(root / "About" / "Preview.png") as p:
         require(p.format == "PNG" and p.size == (1234, 500) and p.mode == "RGB", "Preview must be 1234x500 RGB")
