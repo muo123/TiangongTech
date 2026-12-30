@@ -278,10 +278,10 @@ python TiangongTech/Tools/sync_targets.py
 ### 上传 Steam 创意工坊
 - RimWorld 内置工坊上传器只能从本地 `RimWorld/Mods/` 中选择 Mod 上传。上传前跑一次 `python TiangongTech/Tools/sync_targets.py`（会顺手清理 `Assets.zip*` 缓存并同步最新文件），然后在游戏工坊上传器里选择 **Tiangong Tech** 即可。`About/PublishedFileId.txt` **已纳入 Git 版本控制**，固定为本 Mod 的既有工坊物品 ID `3866459846`；`sync_targets.py` 以源码中的该文件为准同步到游戏目录。因此换电脑克隆仓库后运行同步脚本，上传目标仍是同一个既有物品，不会因缺少该文件而被 Steam 分配全新物品 ID。请勿把其他物品的 ID 写进该文件。
 - 游戏内上传器只上传 `About/About.xml`、`About/Preview.png` 和运行文件，**不会自动读取仓库里的工坊文案**。工坊网页介绍需在 Steam 工坊网页端「编辑描述」中手动粘贴：
-  - 英文版：`docs/workshop/SteamWorkshop_Description_EN.bbcode.txt`
-  - 中文版：`docs/workshop/SteamWorkshop_Description_CN.bbcode.txt`
+  - 英文版（单份独立文件）：`docs/workshop/SteamWorkshop_Description_EN.bbcode.txt`
+  - 中文版（单份独立文件）：`docs/workshop/SteamWorkshop_Description_CN.bbcode.txt`
+  - Steam 工坊介绍的 **8,000 上限按 UTF-8 字节计算**（一个汉字占 3 字节，因此中文约 2,400–3,100 汉字就会接近 8,000 字节，而不是 8,000 个汉字！）。两份文件顶部各用一条 GitHub Raw 外链嵌入 `docs/workshop/Modules_Overview.png` 图鉴大图；校验器按 **UTF-8（CRLF）字节数 ≤ 7,800 字节** 硬断言防超限。
   - `About.xml` 内置英文简介；独立中文 About 简介在 `docs/workshop/About_Description_CN.txt`。
-  - 两张 bbcode 中的 10 张模块图标通过 GitHub Raw 外链引用 `docs/workshop/icons/`（文件已推送到 GitHub）。
 
 ---
 

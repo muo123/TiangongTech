@@ -936,12 +936,11 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
         if ov_path.is_file():
             with Image.open(ov_path) as ov_img:
                 require(ov_img.size == (1920, 1080), f"Modules_Overview.png must be 1920x1080 (5x2 grid 16:9 layout), got {ov_img.size}")
-        # CN and EN Workshop bbcode pair in docs/workshop/ (full store pages list all 10 modules/items with icons).
-        bbcode_icons = [
-            "TiangongAlloy", "TiangongAlloyFurnace", "TiangongPowerSupply", "TiangongPowerGuardian",
-            "TiangongSuperconductingRing", "TiangongArchiveTerminal", "TiangongSuperconductingAlloy",
-            "TiangongMatterReconstructor", "TiangongComponentPrinter", "TiangongSignalListener",
-        ]
+        # Separate CN and EN Workshop bbcode files. Steam Workshop's 8,000 limit is measured in BYTES (UTF-8:
+        # one Chinese char = 3 bytes), NOT Unicode code points. Enforce <= 7,800 UTF-8 bytes with CRLF endings.
+        ov_banner_url = "https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/Modules_Overview.png"
+        for icon_name in ("TiangongAlloy", "TiangongPowerSupply", "TiangongSuperconductingRing", "TiangongPowerGuardian"):
+            require((ws_dir / "icons" / f"{icon_name}.png").is_file(), f"docs/workshop icon missing: {icon_name}.png")
         for fname, needles, forbidden in (
             (
                 "SteamWorkshop_Description_CN.bbcode.txt",
@@ -950,7 +949,7 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
             ),
             (
                 "SteamWorkshop_Description_EN.bbcode.txt",
-                ("Tiangong Tech", "Tiangong Alloy", mod_version, PACKAGE_ID, "Tiangong power core", "Power Core", "Batch smelt tiangong alloy"),
+                ("Tiangong Tech", "Tiangong Alloy", mod_version, PACKAGE_ID, "Tiangong power core", "Power Core", "batch smelt tiangong alloy"),
                 ("recovery threshold", "Power Supply"),
             ),
         ):
@@ -958,11 +957,10 @@ def validate(root: Path, game_root: Path) -> dict[str, object]:
             require(bb_path.is_file(), f"docs/workshop/{fname} missing")
             if bb_path.is_file():
                 bb = bb_path.read_text(encoding="utf-8")
-                require(bb.count("[img]") == 10 and bb.count("[/img]") == 10, f"{fname} must contain 10 balanced [img] tags (one per module/item icon)")
-                require(bb.count("[list]") == bb.count("[/list]") and bb.count("[b]") == bb.count("[/b]"), f"{fname} BBCode tags must be balanced")
-                for icon_name in bbcode_icons:
-                    icon_url = f"https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/icons/{icon_name}.png"
-                    require(icon_url in bb and (ws_dir / "icons" / f"{icon_name}.png").is_file(), f"{fname} missing icon URL or local icon file for {icon_name}")
+                crlf_utf8_bytes = len(bb.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+                require(crlf_utf8_bytes <= 7800, f"{fname} is {crlf_utf8_bytes} UTF-8 bytes (CRLF), must stay <= 7,800 bytes (Steam limit is 8,000 bytes)")
+                require(bb.count("[img]") == 1 and bb.count("[/img]") == 1 and ov_banner_url in bb, f"{fname} must embed exactly one Modules_Overview.png banner via GitHub Raw URL")
+                require(bb.count("[list]") == bb.count("[/list]") and bb.count("[b]") == bb.count("[/b]") and bb.count("[h2]") == bb.count("[/h2]"), f"{fname} BBCode tags must be balanced")
                 for needle in needles:
                     require(needle in bb, f"{fname} missing {needle!r}")
                 for bad in forbidden:
