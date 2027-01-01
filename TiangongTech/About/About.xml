@@ -7,9 +7,9 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>A modular technology archive from a long-silent orbital research consortium, built around a pure closed-loop alloy economy: structures and advanced materials are forged by your colony from value-zero, untradeable Tiangong alloys, never bought from traders or looted.
+  <description>This is a modular technology archive from a long-silent orbital research consortium. The mod is built around a pure closed-loop alloy economy: every structure and advanced material is forged by your colony from value-zero, untradeable Tiangong Alloy, never bought from traders or looted.
 
-Blueprints unlock gradually on a dedicated Tiangong research tab, and material costs scale under per-colony difficulty presets. No Harmony, no external mod or DLC dependencies.
+Blueprints unlock gradually on a dedicated Tiangong research tab, while material costs scale with the per-colony difficulty preset. The mod is self-contained, with no external mod or DLC dependencies.
 
 Supports RimWorld 1.7. Package ID: muo.tiangong.tech.</description>
 </ModMetaData>

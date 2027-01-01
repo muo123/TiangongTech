@@ -2,6 +2,15 @@
 [i]Blueprints from a silent orbit[/i]
 [img]https://raw.githubusercontent.com/muo123/TiangongTech/main/docs/workshop/Modules_Overview.png[/img]
 
+[b]About:[/b] Tiangong Tech is a closed-loop alloy tech line for any colony: [b]8 buildings, 2 alloys, 20 recipes and 8 research projects[/b].
+
+[list]
+[*][b]Smelt right away:[/b] smelting starts unlocked, with a free self-powered arc furnace.
+[*][b]Mix six minerals by value:[/b] plasteel, steel, uranium, silver, gold and jade all work as feedstock; batch smelting saves repeat orders.
+[*][b]Power that protects itself:[/b] the Power Core outputs 5,000 W, the Superconducting Ring buffers 2,000 Wd, and the Power Guardian cuts power to heavy branches when charge runs low.
+[*][b]More options as you grow:[/b] unlock superconducting alloy, 12 mineral conversions, pure-alloy components and a deep-space signal listener.
+[/list]
+
 [h2]A signal from a silent archive[/h2]
 
 Astronomers on the rimworlds once picked up a repeating narrowband signal on a dead frequency. It identified itself as Tiangong - an orbital research consortium circling an ice giant. It had no borders, no sovereign, no armies, only an indefatigable archive and thousands of technological blueprints prepared for different stages of civilization.
@@ -13,67 +22,34 @@ The colonists who followed the signal found that these blueprints explain "how" 
 The foundational chapters of manufacturing and energy have now been deciphered. Your story begins with an electric-arc furnace that needs no grid power, and a dense blue alloy.
 
 [h2]Core loop: closed-loop alloys[/h2]
-Tiangong buildings cost only Tiangong Alloy and Tiangong Superconducting Alloy, no steel or components. Both alloys have value 0, are untradeable and never sold or awarded; all Tiangong buildings are also untradeable and non-minifiable. Your colony smelts and builds every unit.
+Tiangong buildings cost only Tiangong Alloy and Tiangong Superconducting Alloy, with no steel or components. Both alloys are untradeable with zero value and never enter trader stock or quest rewards. Tiangong buildings are also untradeable and non-minifiable, and cannot be bought or looted. Superconducting reclaim loses 40% and mineral reconversion keeps about 80% round trip; no arbitrage loop.
 
-[h2]Tiangong Alloy Furnace (free starter)[/h2]
+[h2]Buildings and recipes at a glance[/h2]
+All Tiangong buildings have Beauty +50, are untradeable and cannot be minified. Costs and unlocks assume Standard difficulty.
+[h3]Starter and power line[/h3]
 [list]
-[*]2x2 in Production, 0 W self-powered (not the vanilla smelter). Pre-unlocked research, one furnace spawned at base start; extras cost 10 alloy. Crafting with mixing allowed: 2 alloy per batch for ~2 plasteel / 10 steel / 3 uranium or 18 silver / 2 gold / 4 jade.
-[*]Also offers "batch smelt tiangong alloy" (90 mineral value -> 10 alloy, 10% less labor), SC alloy refining/reclaim and a pure 10-alloy destroy bill (no residue).
+[*][b]Tiangong Alloy Furnace[/b] (2x2, 0 W self-powered, free starter): smelts six minerals by value, 2 Tiangong Alloy per batch from about 2 plasteel / 10 steel / 3 uranium, or 18 silver / 2 gold / 4 jade. It also runs "batch smelt tiangong alloy" (90 mineral value -> 10 alloy), refines superconducting alloy in single or batch bills, reclaims surplus at a loss, or destroys 10 alloy with no residue. Extra furnaces cost 10 Tiangong Alloy.
+[*][b]Tiangong Power Core[/b] (2x2): outputs 5,000 W steadily with no fuel or storage; non-flammable, briefly stunned by EMP. Cost: 30 Tiangong Alloy; research "Tiangong power core" (1,600 points; needs Electricity and Tiangong alloy smelting).
+[*][b]Tiangong Superconducting Ring[/b] (2x2): stores 2,000 Wd at 95% efficiency with no throughput cap; non-explosive, no rain short-circuits, non-flammable; twin rings show charge and live wattage. Cost: 30 Tiangong Alloy; research "Tiangong superconducting ring" (1,100 points; prerequisite: Tiangong power core; also unlocks the Power Guardian).
+[*][b]Tiangong Power Guardian[/b] (1x1, 0 W): an inline switch between the main grid and heavy branches. When charge runs low it cuts the downstream load, protecting main-grid lights and freezers. Its single cutoff has three presets, 20% / 30% / 45%: it cuts below and restores at that value. Auto switches are at least 1 hour apart; manual changes apply at once. The mode button cycles Auto protect / Manual power / Manual off. Cost: 20 Tiangong Alloy, Construction 4; unlocked by Tiangong superconducting ring research.
 [/list]
 
-[h2]Tiangong Power Core[/h2]
+[h3]Archive and manufacturing line[/h3]
 [list]
-[*]2x2 generator outputting [b]5,000 W[/b] steady with no fuel or storage - covers all four main Tiangong consumers at once. Non-flammable, Beauty +50, stunned briefly by EMP.
-[*]Cost 30 alloy, 2,400 work, no skill gate. Research "Tiangong power core" after Electricity and Alloy Smelting (1,600 points, any bench).
+[*][b]Tiangong Archive Terminal[/b] (2x2, 500 W): grants +0.15 research speed to a hi-tech research bench within 8 cells with clear line of sight, stacking with multi-analyzers to 1.25; one per research bench. Cost: 40 Tiangong Alloy; research "Tiangong archive terminal" (2,400 points; requires microelectronics, Tiangong alloy smelting and a hi-tech research bench).
+[*][b]Tiangong Superconducting Alloy[/b]: refined in the furnace from Tiangong Alloy only; add bills manually. "Refine tiangong superconducting alloy" turns 10 into 2 (1,800 work); "Batch refine superconducting alloy" turns 25 into 5 (4,200 work, 5:1). "Reclaim superconducting alloy" turns 2 superconducting alloy into 6 Tiangong Alloy (40% loss). Zero value, untradeable; research "Tiangong superconducting alloy" (1,800 points; prerequisite: Tiangong archive terminal).
+[*][b]Tiangong Matter Reconstructor[/b] (2x2, 1,500 W, switchable): has 12 fixed bills converting steel, plasteel, uranium, silver, gold and jade both ways. One-way efficiency is 89%-90%, round trips keep about 80%; each batch takes 1,000 work. Cost: 40 Tiangong Alloy + 10 superconducting alloy; research "Tiangong matter reconstructor" (2,400 points; prerequisite: Tiangong superconducting alloy).
+[*][b]Tiangong Component Printer[/b] (5x2, 2,000 W, switchable): prints components using only Tiangong alloys. Industrial components: 8 Tiangong Alloy per batch (2,400 work, Crafting 8); spacer components: 4 superconducting alloy + 6 Tiangong Alloy (4,800 work, Crafting 12). Cost: 30 Tiangong Alloy + 15 superconducting alloy; research "Tiangong component printer" (2,600 points; prerequisite: Tiangong superconducting alloy).
+[*][b]Tiangong Signal Listener[/b] (1x1, 1,000 W, switchable): accumulates progress while powered, decoding first after 6 powered game hours, then every 3 powered game days. Each decode sends a lore letter and adds 300 research points to your active project. Cost: 20 Tiangong Alloy + 6 superconducting alloy; research "Tiangong signal listener" (1,200 points; prerequisite: Tiangong archive terminal).
 [/list]
 
-[h2]Tiangong Power Guardian[/h2]
+[h2]Compatibility, difficulty and version info[/h2]
 [list]
-[*]1x1 inline switch (Power category) placed between main grid and heavy branches (2,000 W Printer, 1,500 W Reconstructor) to cut them automatically when battery charge runs low and keep main-grid lights and freezers on.
-[*]Single-cutoff fuel-bar gauge on [b]20% / 30% (default) / 45%[/b] ticks: cuts below, restores at or above; 1-hour auto-switch cooldown, manual tier changes apply instantly. Mode cycles Auto protect / Manual power / Manual off.
-[*]Cost 20 alloy, 0 W draw, non-flammable. Unlocked by Tiangong superconducting ring research.
-[/list]
-
-[h2]Tiangong Superconducting Ring[/h2]
-[list]
-[*]2x2 battery: [b]2,000 Wd[/b] at [b]95%[/b] efficiency, no throughput cap, inner charge ring and outer cyan/amber flow halo with live wattage readout. Non-flammable, no rain shorts or explosions; EMP only stuns briefly.
-[*]Cost 30 alloy, Construction 4. Prerequisite: Power Core; 1,100 points (also unlocks Power Guardian).
-[/list]
-
-[h2]Tiangong Archive Terminal[/h2]
-[list]
-[*]2x2 facility: [b]+0.15 research speed[/b] within 8 cells and clear line of sight of a Hi-tech bench (stacks with multi-analyzers to 1.25, one per bench); draws 500 W.
-[*]Cost 40 alloy, Construction 6. After Microelectronics Basics and Alloy Smelting; 2,400 points (researched at a Hi-tech bench).
-[/list]
-
-[h2]Tiangong Superconducting Alloy[/h2]
-[list]
-[*]Pure base-alloy furnace bills (manual, never auto-queued): refine 10 -> 2 superconducting alloy (1,800 work) or batch 25 -> 5 (4,200 work, 5:1), no skill gate. Plus lossy 2 SC -> 6 base alloy reclaim (40% loss, zero round-trip profit). Value 0, untradeable.
-[*]Unlock: after Tiangong archive terminal, 1,800 points.
-[/list]
-
-[h2]Tiangong Matter Reconstructor[/h2]
-[list]
-[*]2x2 workbench: 12 fixed bills converting steel, plasteel, uranium, silver, gold and jade in 6 pairs (grouped by source mineral in Add bill). ~89%-90% value efficiency (~80% round trip), 1,000 work/batch; [b]1,500 W[/b] draw with switch (pauses unpowered), EMP-stunnable.
-[*]Cost [b]40 alloy + 10 superconducting alloy[/b], Construction 6. Prerequisite: superconducting alloy; 2,400 points.
-[/list]
-
-[h2]Tiangong Component Printer[/h2]
-[list]
-[*]5x2 bench (vanilla Fabrication Bench size), pure-alloy input only: industrial components at 8 alloy (2,400 work, Crafting 8), spacer at 4 SC + 6 alloy (4,800 work, Crafting 12). Draws [b]2,000 W[/b] with switch; vanilla benches untouched.
-[*]Cost [b]30 alloy + 15 superconducting alloy[/b], Construction 6. Prerequisite: superconducting alloy; 2,600 points.
-[/list]
-
-[h2]Tiangong Signal Listener[/h2]
-[list]
-[*]1x1 array drawing [b]1,000 W[/b] (switchable); progress builds only while powered. First decode after 6 game hours powered, then every 3 game days powered: a lore letter plus [b]300 research points[/b] on your active project (knowledge only).
-[*]Cost [b]20 alloy + 6 superconducting alloy[/b], Construction 6. Prerequisite: Archive Terminal; 1,200 points.
-[/list]
-
-[h2]Difficulty and compatibility[/h2]
-[list]
-[*][b]Cost presets (locked per colony):[/b] Easy 50% / Standard 100% / Hardcore 200% material (75% refund), or custom 10%-500% material and 0%-100% refund. Scales alloy costs on the eight alloy buildings only, never work or stats.
-[*]RimWorld 1.7; lightweight C#, no Harmony patches, no mod/DLC dependencies. Dedicated Tiangong Tech tab, CN & EN localization; muo.tiangong.tech (v[b]1.5.0[/b]).
+[*][b]Compatibility:[/b] Built for RimWorld 1.7. It uses no Harmony and has no external mod or DLC dependencies. No vanilla definitions are overwritten and the electric smelter is untouched; one added XML patch lets hi-tech research benches recognize the Archive Terminal.
+[*][b]Existing saves:[/b] Supported. On first load, it unlocks Tiangong alloy smelting and grants one starter furnace near your base (once only).
+[*][b]Difficulty:[/b] Easy 50%, Standard 100%, Hardcore 200% material costs (75% refund), or custom 10%-500% material and 0%-100% refund. Only Tiangong material costs of the eight buildings scale; work, power, storage and research stay fixed. The preset is locked at colony creation, so later global changes never affect existing saves.
+[*][b]New in 1.5.0:[/b] Tiangong Superconducting Alloy, Matter Reconstructor, Component Printer, Signal Listener, the single-threshold Power Guardian, plus batch smelting and batch superconducting alloy refining recipes.
+[*][b]Mod info:[/b] Author: muo. Package ID: muo.tiangong.tech. Version: [b]1.5.0[/b].
 [/list]
 
 [i]Energy is only the first layer. Deeper archives are still broadcasting quietly in orbit around the ice giant.[/i]
